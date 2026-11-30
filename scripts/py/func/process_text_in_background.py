@@ -25,6 +25,9 @@ from .audio.handle_tts_fallback import handle_tts_fallback
 from .auto_fix_module import try_auto_fix_module
 from .checks.trigger_aura_maintenance import trigger_aura_maintenance
 
+from .scratchpad.get_scratchpad_initial_lt_mode import (
+    get_scratchpad_initial_lt_mode,
+)
 from .scratchpad.route_to_scratchpad import route_to_scratchpad
 
 # from .config.regex_cache import REGEX_COMPILE_CACHE
@@ -1554,20 +1557,31 @@ def process_text_in_background(logger,
 
                 # sys.stderr.write(f"1339 new_processed_text={new_processed_text}\n")
                 # sys.stderr.flush()
-                try:
-                    # scripts/py/func/process_text_in_background.py:1494
-                    result_languagetool = correct_text_by_languagetool(
-                        logger,
-                        active_lt_url,
-                        LT_LANGUAGE,
-                        new_processed_text).lstrip('\uFEFF')
-                except Exception as e:
-                    logger.error(f"LanguageTool failed (DB error?), skipping correction: {e}")
+                
+                skip_sync_lt_for_scratchpad = (
+                    not settings.DEV_MODE
+                    and custom_rules is None
+                    and not regex_pre_is_replacing_all_maybe
+                    and getattr(settings, "SCRATCHPAD_REVIEW_MODE_ENABLED", False)
+                    and get_scratchpad_initial_lt_mode(settings) in ("async", "skip")
+                )
+                if skip_sync_lt_for_scratchpad:
+                    log4DEV("Skipping sync LanguageTool for Scratchpad.", logger)
                     result_languagetool = new_processed_text
-
+                else:
+                    try:
+                        # scripts/py/func/process_text_in_background.py:1494
+                        result_languagetool = correct_text_by_languagetool(
+                            logger,
+                            active_lt_url,
+                            LT_LANGUAGE,
+                            new_processed_text).lstrip('\uFEFF')
+                    except Exception as e:
+                        logger.error(f"LanguageTool failed (DB error?), skipping correction: {e}")
+                        result_languagetool = new_processed_text                        
+                        
                 # sys.stderr.write(f"1349 result_languagetool={result_languagetool}\n")
                 # sys.stderr.flush()
-
 
                 if getattr(settings, "DEV_MODE_memory", False):
                     from scripts.py.func.log_memory_details import log_memory_details
