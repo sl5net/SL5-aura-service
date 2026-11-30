@@ -326,6 +326,8 @@ LANGUAGETOOL_RELATIVE_PATH = "LanguageTool-6.6/languagetool-server.jar"
 SCRATCHPAD_REVIEW_MODE_ENABLED = False
 # SCRATCHPAD_REVIEW_MODE_ENABLED = True
 
+# Initial LanguageTool mode for Scratchpad: "sync" | "async" | "skip"
+SCRATCHPAD_INITIAL_LT_MODE = "async"
 
 
 NOTIFY_SEND_PATH = "/usr/bin/notify-send"

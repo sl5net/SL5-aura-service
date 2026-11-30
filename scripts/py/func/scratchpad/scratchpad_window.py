@@ -11,7 +11,12 @@ from .resolve_keysym_char import resolve_keysym_char
 from typing import Optional, Tuple
 from .scratchpad_layout import create_scratchpad_layout
 from .scratchpad_state_io import load_scratchpad_state, save_scratchpad_state
+
+from .get_scratchpad_initial_lt_mode import (
+    get_scratchpad_initial_lt_mode,
+)
 from .scratchpad_suggestions_panel import render_suggestions_panel
+from ..config.dynamic_settings import settings
 from ..gui.tk_root_manager import run_on_tk_thread
 
 KP_CODE_MAP = {
@@ -71,7 +76,8 @@ class ScratchpadWindow:
                 inserted = self.text_area.get("1.0", "end-1c")
                 f.write(f"after insert, text_area content: {inserted.encode('unicode_escape')!r}\n")
                 f.flush()
-            self.refresh_analysis()
+            if get_scratchpad_initial_lt_mode(settings) != "skip":
+                self.refresh_analysis()
             
         with open("/tmp/aura_overlay_debug.log", "a") as f:
             f.write(f"tcl encoding system={self.root.tk.call('encoding', 'system')}\n")
@@ -183,15 +189,22 @@ class ScratchpadWindow:
         prefix = " " if prev_char and not prev_char.isspace() else ""
         self.text_area.insert("insert", prefix + text)
         self.text_area.see("insert")
+
         # Explicit pause to stabilize GUI event queue on incoming speech chunks
         time.sleep(0.05)
-        self.refresh_analysis()
+        if get_scratchpad_initial_lt_mode(settings) != "skip":
+            self.refresh_analysis()
+        else:
+            self.text_area.edit_modified(False)
 
     def get_text(self) -> str:
         return self.text_area.get("1.0", "end-1c")
 
     def _on_text_modified(self, event=None) -> None:
+        if not self.text_area.edit_modified():
+            return
         self.text_area.edit_modified(False)
+        
         if self._debounce_id is not None:
             self.root.after_cancel(self._debounce_id)
         self._debounce_id = self.root.after(1000, self._trigger_debounced_refresh)
@@ -199,7 +212,6 @@ class ScratchpadWindow:
     def _trigger_debounced_refresh(self) -> None:
         self._debounce_id = None
         self.refresh_analysis()
-
 
     def refresh_analysis(self) -> None:
         self._analysis_generation += 1
