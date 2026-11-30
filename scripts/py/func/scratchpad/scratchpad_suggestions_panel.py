@@ -41,6 +41,7 @@ def render_suggestions_panel(
     on_toggle_mode: Callable[[], None],
     shortcut_mode: str = "direct",
     max_badges: int = 8,
+    on_replace_all_and_accept: Optional[Callable[[], None]] = None,
 ) -> Tuple[List[Callable[[], None]], Optional[Callable[[], None]]]:
     for child in container.winfo_children():
         child.destroy()
@@ -48,7 +49,7 @@ def render_suggestions_panel(
         return [], None
         
     actions: List[Callable[[], None]] = []
-    mode_labels = {"alt": "[Tab: Alt+1-9]", "numpad": "[Tab: NumPad]", "direct": "[Tab: 1-9]"}
+    mode_labels = {"alt": "[Tab: Alt+0-9]", "numpad": "[Tab: NumPad]", "direct": "[Tab: 0-9]"}
     mode_btn = tk.Button(
         container,
         text=mode_labels.get(shortcut_mode, "[Tab: 1-9]"),
@@ -82,6 +83,10 @@ def render_suggestions_panel(
     if len(actions) > 1:
         all_prefix = _format_button_prefix(shortcut_mode, 9) + "All"
         apply_all_action = on_replace_all
+
         _build_panel_button(container, all_prefix, on_replace_all)
+    if on_replace_all_and_accept is not None and actions:
+        all_accept_prefix = _format_button_prefix(shortcut_mode, 0) + "All & Inject"
+        _build_panel_button(container, all_accept_prefix, on_replace_all_and_accept)
 
     return actions, apply_all_action

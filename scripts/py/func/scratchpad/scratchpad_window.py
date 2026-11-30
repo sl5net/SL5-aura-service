@@ -26,18 +26,19 @@ KP_CODE_MAP = {
     97: 1, 98: 2, 99: 3,
     100: 4, 101: 5, 102: 6,
     103: 7, 104: 8, 105: 9,
+    90: 0, 96: 0,
 }
-
 
 def _resolve_digit_key(event: tk.Event) -> Tuple[Optional[int], bool]:
     code = getattr(event, "keycode", 0)
     if code in KP_CODE_MAP:
         return KP_CODE_MAP[code], True
-    if event.keysym.startswith("KP_") and event.keysym[3:] in "123456789":
+    if event.keysym.startswith("KP_") and event.keysym[3:] in set("0123456789"):
         return int(event.keysym[3:]), True
-    if event.keysym in "123456789":
+    if event.keysym in set("0123456789"):
         return int(event.keysym), False
     return None, False
+
 class ScratchpadWindow:
     def __init__(
         self,
@@ -151,7 +152,10 @@ class ScratchpadWindow:
             self._toggle_shortcut_mode()
             return "break"
         num, is_kp = _resolve_digit_key(event)
-        if self._current_matches and num is not None:
+        
+        # if self._current_matches and num is not None:
+        if num is not None:
+        
             alt_pressed = bool(event.state & 0x0008 or event.state & 0x20000)
             if self._shortcut_mode == "alt":
                 should_trigger = alt_pressed
@@ -159,13 +163,19 @@ class ScratchpadWindow:
                 should_trigger = is_kp and not alt_pressed and not (event.state & 4)
             else:
                 should_trigger = not alt_pressed and not (event.state & 4)
+
+
             if should_trigger:
-                if num == 9:
-                    self._on_replace_all()
+                if num == 0 and (self._current_matches or self._shortcut_mode == "alt"):
+                    self._on_replace_all_and_accept()
                     return "break"
-                if 1 <= num <= len(self._suggestion_actions):
-                    self._suggestion_actions[num - 1]()
-                    return "break"
+                if self._current_matches:
+                    if num == 9:
+                        self._on_replace_all()
+                        return "break"
+                    if 1 <= num <= len(self._suggestion_actions):
+                        self._suggestion_actions[num - 1]()
+                        return "break"
                 
                 
                 if 1 <= num <= len(self._suggestion_actions):
@@ -276,9 +286,12 @@ class ScratchpadWindow:
             self._on_replace_all,
             self._toggle_shortcut_mode,
             self._shortcut_mode,
+            on_replace_all_and_accept=self._on_replace_all_and_accept,
         )
 
-    def _on_replace_all(self) -> None:
+
+
+    def _on_replace_all(self, refresh: bool = True) -> None:
         text = self.get_text()
         sorted_matches = sorted(self._current_matches, key=lambda m: m.get("offset", 0), reverse=True)
         for m in sorted_matches:
@@ -287,8 +300,15 @@ class ScratchpadWindow:
                 text = apply_match_replacement(text, m.get("offset", 0), m.get("length", 0), reps[0])
         self.text_area.delete("1.0", "end")
         self.text_area.insert("1.0", text)
-        self.refresh_analysis()
 
+        if refresh:
+            self.refresh_analysis()
+
+    def _on_replace_all_and_accept(self) -> None:
+        if self._current_matches:
+            self._on_replace_all(refresh=False)
+        self._on_accept()
+        
     def _on_replace(self, offset: int, length: int, rep: str) -> None:
         new_text = apply_match_replacement(
             self.get_text(), offset, length, rep
