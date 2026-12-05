@@ -169,13 +169,17 @@ do_type() {
     local text="$1"
     local len=${#text}
 
-    if [ "$len" -gt 300 ]; then
+
+    # Use clipboard paste for long texts or dead-key chars (dotool type has only heuristic dead-key support)
+    local dead_key_pattern='[~^`´¨]'
+    if [ "$len" -gt 300 ] || [[ "$text" =~ $dead_key_pattern ]]; then      
+      
         if [[ "$DISPLAY_SERVER" == "wayland" ]] && command -v wl-copy &>/dev/null; then
             printf '%s' "$text" | wl-copy
             if [[ "$INPUT_METHOD" == "dotool" ]]; then
                 { echo "key ctrl+v"; sleep 0.05; } | dotool
             else
-                LC_ALL=C.UTF-8 timeout 1 xdotool key ctrl+v
+                LC_ALL=C.UTF-8 timeout 1 xdotool key --clearmodifiers ctrl+v
             fi
             return
         elif [[ "$DISPLAY_SERVER" == "x11" ]] && command -v xclip &>/dev/null; then
@@ -183,7 +187,7 @@ do_type() {
             if [[ "$INPUT_METHOD" == "dotool" ]]; then
                 { echo "key ctrl+v"; sleep 0.05; } | dotool
             else
-                LC_ALL=C.UTF-8 timeout 1 xdotool key ctrl+v
+                LC_ALL=C.UTF-8 timeout 1 xdotool key --clearmodifiers ctrl+v
             fi
             return
         fi
