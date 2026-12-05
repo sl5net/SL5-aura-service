@@ -323,8 +323,13 @@ LANGUAGETOOL_RELATIVE_PATH = "LanguageTool-6.6/languagetool-server.jar"
 
 # Scratchpad Review Mode (Eloquent-style buffer with interactive corrections)
 # experimental (s, 11.9.'26 21:34 Fri)
-SCRATCHPAD_REVIEW_MODE_ENABLED = False
-# SCRATCHPAD_REVIEW_MODE_ENABLED = True
+
+
+# Full-match rules in FUZZY_MAP_pre bypass Scratchpad and inject directly (e.g. commands/forms).
+# Normal dictation, FUZZY_MAP rules, and non-fullmatch text route to Scratchpad.
+# CLI/API requests with output_dir_override always bypass Scratchpad.
+SCRATCHPAD_REVIEW_MODE_ENABLED = True
+# SCRATCHPAD_REVIEW_MODE_ENABLED = False
 
 # Initial LanguageTool mode for Scratchpad: "sync" | "async" | "skip"
 SCRATCHPAD_INITIAL_LT_MODE = "async"

@@ -545,7 +545,14 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
                 for item in raw_map:
                     item_len = len(item)
 
-                    if item_len == 3:
+
+                    if item_len == 2:
+                        # Normalize 2-tuple (replacement, pattern) to 4-tuple like FUZZY_MAP_pre
+                        _, _, threshold, opts = normalize_fuzzy_map_rule_entry(item)
+                        opts.update(injection_data)
+                        standardized_map.append((item[0], item[1], threshold, opts))
+
+                    elif item_len == 3:
 
                         if is_private:
                             standardized_map.append(item + (injection_data.copy(),))
@@ -1558,13 +1565,18 @@ def process_text_in_background(logger,
                 # sys.stderr.write(f"1339 new_processed_text={new_processed_text}\n")
                 # sys.stderr.flush()
                 
+
+                # Do not skip sync LanguageTool for CLI/override calls that bypass Scratchpad
                 skip_sync_lt_for_scratchpad = (
                     not settings.DEV_MODE
                     and custom_rules is None
+                    and output_dir_override is None
                     and not regex_pre_is_replacing_all_maybe
                     and getattr(settings, "SCRATCHPAD_REVIEW_MODE_ENABLED", False)
                     and get_scratchpad_initial_lt_mode(settings) in ("async", "skip")
                 )
+                
+                
                 if skip_sync_lt_for_scratchpad:
                     log4DEV("Skipping sync LanguageTool for Scratchpad.", logger)
                     result_languagetool = new_processed_text
@@ -1887,9 +1899,12 @@ def process_text_in_background(logger,
 
                 if not settings.DEV_MODE and custom_rules is None:
                     # scripts/py/func/process_text_in_background.py:1885 
-                    
-                    if (not regex_pre_is_replacing_all_maybe 
-                            and getattr(settings, "SCRATCHPAD_REVIEW_MODE_ENABLED", False) and route_to_scratchpad(new_current_text, active_lt_url, LT_LANGUAGE)):
+
+                    # Bypass Scratchpad for CLI/test requests that provide output_dir_override
+                    if (output_dir_override is None
+                            and not regex_pre_is_replacing_all_maybe
+                            and getattr(settings, "SCRATCHPAD_REVIEW_MODE_ENABLED", False)
+                            and route_to_scratchpad(new_current_text, active_lt_url, LT_LANGUAGE)):                        
                         return
 
                 if not SEQUENCE_LOCK.execute_only_event.is_set():

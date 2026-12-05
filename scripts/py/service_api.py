@@ -15,9 +15,13 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from pydantic import BaseModel
 
+# Use full package path because Uvicorn imports from the project root
+from scripts.py.func.is_probable_password import is_probable_password
+
 from scripts.py.func.process_text_in_background import process_text_in_background
 from scripts.py.func.threema.send_to_threema_window import send_to_threema_window
 
+from scripts.py.func import global_state
 
 def timestamp():
     return datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -289,7 +293,7 @@ def process_text_cli(request: ProcessRequest, valid: bool = Depends(verify_api_k
                 latest_file = max(output_files, key=os.path.getctime)
                 with open(latest_file, 'r', encoding='utf-8-sig') as f:
                     actual_result_text = f.read().lstrip()
-
+                    
                 os.remove(latest_file)
                 request_output_dir.rmdir()
                 break
@@ -302,7 +306,15 @@ def process_text_cli(request: ProcessRequest, valid: bool = Depends(verify_api_k
         time.sleep(0.05)
 
     actual_result_text = actual_result_text.strip()
-    app_logger.info(f"API-CLI-Call: Finished. Input='…{raw_text[:20]}', Result='{actual_result_text[:20]}'")
+
+    is_private = is_probable_password(actual_result_text)
+        
+    if is_private:
+        if global_state.LOGGING_ENABLED:
+            app_logger.info(f"API-CLI-Call: Finished. Input='…{raw_text[:2]}***', Result='{actual_result_text[:1]}***'")
+    else:
+        if global_state.LOGGING_ENABLED:
+            app_logger.info(f"API-CLI-Call: Finished. Input='…{raw_text[:20]}', Result='{actual_result_text[:20]}'")
 
     return {
         "status": "completed" if actual_result_text != "[NO OUTPUT FILE CREATED]" else "timeout",
