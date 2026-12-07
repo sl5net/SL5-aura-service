@@ -84,7 +84,7 @@ def run_relay(
     """Run the periodic GUI polling loop in both directions."""
     configure_x11_screensaver()
     LOGGER.info(
-        "Starting relay (poll %.1fs, Threema->Element: %s)...",
+        "Starting relay (poll %.1fs, Threema->Element: %s)…",
         poll_interval_seconds, threema_to_element,
     )
     history = RelayHistory()

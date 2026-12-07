@@ -1567,9 +1567,10 @@ def process_text_in_background(logger,
                 
 
                 # Do not skip sync LanguageTool for CLI/override calls that bypass Scratchpad
+                # Allow Scratchpad in DEV_MODE=1; guard against self-tests and CLI overrides
                 skip_sync_lt_for_scratchpad = (
-                    not settings.DEV_MODE
-                    and custom_rules is None
+                    not os.getenv("AURA_SELF_TEST_RUNNING") != "1"
+                    and custom_rules is None                
                     and output_dir_override is None
                     and not regex_pre_is_replacing_all_maybe
                     and getattr(settings, "SCRATCHPAD_REVIEW_MODE_ENABLED", False)
@@ -1896,8 +1897,8 @@ def process_text_in_background(logger,
 
             
             if custom_rules is None:
-
-                if not settings.DEV_MODE and custom_rules is None:
+                if os.getenv("AURA_SELF_TEST_RUNNING") != "1" and custom_rules is None:
+                    
                     # scripts/py/func/process_text_in_background.py:1885 
 
                     # Bypass Scratchpad for CLI/test requests that provide output_dir_override

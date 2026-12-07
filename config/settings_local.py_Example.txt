@@ -117,6 +117,9 @@ signatur_ja = f""
 signatur_pt_br = f""
 
 # Scratchpad Review Mode (Eloquent-style buffer with interactive corrections)
+
+# Bypassed during AURA_SELF_TEST_RUNNING or CLI/test output_dir_override (works with DEV_MODE = 1)
+
 # experimental (s, 11.9.'26 21:34 Fri)
 SCRATCHPAD_REVIEW_MODE_ENABLED = False
 

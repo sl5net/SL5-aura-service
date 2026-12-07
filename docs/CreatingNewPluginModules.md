@@ -8,6 +8,8 @@ A module is simply a folder within the `config/maps/` directory. The system auto
 
 ### Step-by-Step Guide to Creating a Module
 
+> **Quick Tip (`Ctrl+N` in Interactive Rule Search):** On Linux, you can press `Ctrl+N` in `run_rule.sh` / `search_rules.sh` to auto-generate a window-scoped blueprint rule from your current prompt under `config/maps/_privat/quick_rules/<app>/<lang>/FUZZY_MAP_pre.py` (including `__init__.py` files, `_common_meta`, and `# EXAMPLE:`) and open it directly in your editor. See [Interactive Rule Search & Run](./Feature_Spotlight/Interactive_Rule_Search_and_Run.md).
+
 Follow these steps to create a new module, for example, to hold macros for a specific game.
 
 **1. Navigate to the Maps Directory**

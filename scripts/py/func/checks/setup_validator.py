@@ -107,8 +107,17 @@ def check_for_unused_functions(parsed_trees, project_root, logger):
     all_calls = set()
 
     # Pass 1: Collect definitions
+
     for file_path, tree in parsed_trees.items():
-        visitor = DefinitionVisitor()
+        # Skip test files here (unittest/pytest invoke test_* dynamically);
+        # keep them in Pass 2 so tested production functions still count as used
+        if (
+            file_path.name.startswith("test_")
+            or file_path.name.endswith("_test.py")
+            or "/test/" in file_path.as_posix()
+        ):
+            continue
+        visitor = DefinitionVisitor()        
         visitor.visit(tree)
         for func_name in visitor.defined_functions:
             all_definitions[func_name] = file_path

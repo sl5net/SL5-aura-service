@@ -8,6 +8,7 @@ This spotlight highlights the interactive rule-searching and execution system, b
 [3] **Direct Editing (`Ctrl+E`):** Launches the editor (CudaText with `@line`, Kate/VS Code with `--line`) directly at the targeted line.
 [4] **Floating Window Hotkey:** Bound to `Super+S` for a fast, desktop-integrated workspace workflow.
 [5] **Voice-Command Powered:** Numerous voice commands pre-configure search patterns in `search_rules.sh` for fast, targeted lookups.
+[6] **Blueprint Rule Creation (`Ctrl+N`):** Creates or appends a window-scoped `FUZZY_MAP_pre.py` blueprint rule (with `__init__.py`, `_common_meta`, `only_in_windows`, and `# EXAMPLE:`) from the current prompt under `config/maps/_privat/quick_rules/<app>/<lang>/` and opens it in your editor.
 
 ## Cross-Platform Support
 - **Linux Bash (`run_rule.sh` / `search_rules.sh`):** Fully-featured implementation with history tracking and clipboard operations (`Ctrl+X` / `Ctrl+A`).

@@ -325,6 +325,7 @@ LANGUAGETOOL_RELATIVE_PATH = "LanguageTool-6.6/languagetool-server.jar"
 # experimental (s, 11.9.'26 21:34 Fri)
 
 
+# Bypassed during AURA_SELF_TEST_RUNNING or CLI/test output_dir_override (works with DEV_MODE = 1)
 # Full-match rules in FUZZY_MAP_pre bypass Scratchpad and inject directly (e.g. commands/forms).
 # Normal dictation, FUZZY_MAP rules, and non-fullmatch text route to Scratchpad.
 # CLI/API requests with output_dir_override always bypass Scratchpad.

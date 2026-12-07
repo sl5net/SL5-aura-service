@@ -203,7 +203,7 @@ while true; do
             --bind="alt-r:execute-silent(bash \$SCRIPT_DIR/func/common/proot_control.sh reset \$SL5NET_AURA_PROJECT_ROOT/config/maps; echo restart > $RESTART_MARKER)+abort" \
             --history="$H_FILE" --query="$CURRENT_QUERY" \
             --with-nth=1 \
-            --header="Caller:${AURA_ACTIVE_WINDOW_TITLE:0:3}… |Enter: EXAMPLE / Ctrl+R: prompt | Ctrl+E: Edit | Alt+G: Ditto | Alt+F: 1/File | Ctrl+L: Lang | 2xClick: Set | RClick: Up | Alt+R: Reset | Alt+E: +EXAMPLE | F1: Legend"  \
+            --header="Caller:${AURA_ACTIVE_WINDOW_TITLE:0:3}… |Enter⇨EXAMPLE / Ctrl+R⇨prompt | Ctrl+N⇨New …E⇨Edit | Alt+G⇨Ditto | Alt+F⇨1/File | Ctrl+L⇨Lang | 2xClick: Set | RClick⇨Up | Alt+R⇨Reset | Alt+E⇨+EXAMPLE | F1⇨Legend"  \
             --bind="f1:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_legend.sh)+refresh-preview" \
             --bind="ctrl-z:previous-history" \
             --bind="ctrl-y:next-history" \
@@ -216,7 +216,7 @@ while true; do
             --bind="home:beginning-of-line" \
             --bind="end:end-of-line" \
             --bind="ctrl-g:execute-silent(f={2}; rel=\${f#\$SL5NET_AURA_PROJECT_ROOT/}; systemd-run --user --collect --quiet xdg-open \"\$REPO_URL/\$rel#L{3}\")" \
-            --expect="ctrl-e,ctrl-r" \
+            --expect="ctrl-e,ctrl-r,ctrl-n" \
             --preview='python3 '"$SCRIPT_DIR"'/func/common/preview_rule.py {2} {3}' \
     )
 
@@ -281,7 +281,15 @@ if [[ -z "$KEY" || "$KEY" = "ctrl-r" ]]; then
     exit 0
 fi
 
-if [[ "$KEY" = "ctrl-e" && -n "$SEL" ]]; then
+
+if [[ "$KEY" = "ctrl-n" ]]; then
+    py_bin="$SL5NET_AURA_PROJECT_ROOT/.venv/bin/python3"
+    [ -x "$py_bin" ] || py_bin="python3"
+    BP_OUT=$("$py_bin" "$SCRIPT_DIR/func/common/create_blueprint_rule.py" "$QUERY_TYPED" "$CURRENT_SEARCH_LANGUAGE" "${AURA_ACTIVE_WINDOW_TITLE:-}" 2>> "$LOGFILE" || true)
+    IFS=$'\t' read -r F_PATH L_NUM <<< "$BP_OUT"
+fi
+
+if [[ ( "$KEY" = "ctrl-e" && -n "$SEL" ) || ( "$KEY" = "ctrl-n" && -n "$F_PATH" ) ]]; then
     logger_info "178: ctrl-e entered editor='$PREFERRED_EDITOR' path='$F_PATH' line='$L_NUM'"
     if [[ "$PREFERRED_EDITOR" = "cudatext" ]]; then
       nohup "$PREFERRED_EDITOR" "$F_PATH@$L_NUM" >> "$LOGFILE" 2>&1 &

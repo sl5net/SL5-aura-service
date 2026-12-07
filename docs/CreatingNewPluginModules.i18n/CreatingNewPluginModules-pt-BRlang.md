@@ -1,32 +1,36 @@
-## Criando novos módulos de plug-in ( docs/CreatingNewPluginModules.md )
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../CreatingNewPluginModules.md).*
 
-Nossa estrutura usa um poderoso sistema de descoberta automática para carregar módulos de regras. Isso torna a adição de novos conjuntos de comandos simples e limpa, sem a necessidade de registrar manualmente cada novo componente. Este guia explica como criar, estruturar e gerenciar seus próprios módulos personalizados.
+## Criando Novos Módulos de Plugin ( docs/CreatingNewPluginModules.md )
 
-### O conceito central: módulos baseados em pastas
+Nosso framework usa um poderoso sistema de descoberta automática para carregar módulos de regras. Isso torna a adição de novos conjuntos de comandos simples e limpa, sem a necessidade de registrar manualmente cada novo componente. Este guia explica como criar, estruturar e gerenciar seus próprios módulos personalizados.
 
-Um módulo é simplesmente uma pasta dentro do diretório `config/maps/`. O sistema verifica automaticamente esse diretório e trata cada subpasta como um módulo carregável.
+### O Conceito Central: Módulos Baseados em Pastas
 
-### Guia passo a passo para criar um módulo
+Um módulo é simplesmente uma pasta dentro do diretório `config/maps/`. O sistema escaneia automaticamente este diretório e trata cada subpasta como um módulo carregável.
 
-Siga estas etapas para criar um novo módulo, por exemplo, para armazenar macros de um jogo específico.
+Guia passo a passo para criar um módulo
 
-**1. Navegue até o Diretório de Mapas**
-Todos os módulos de regras residem na pasta `config/maps/` do projeto.
+> ** Dica Rápida (`Ctrl+N` em Pesquisa Interativa de Regras):** No Linux, você pode pressionar `Ctrl+N` em `run_rule.sh` / `search_rules.sh` para gerar automaticamente uma regra de projeto com escopo de janela de seu prompt atual em `config/maps/_privat/quick_rules/<app>/<lang>/FUZZY_MAP_pre.py` (incluindo arquivos `__init__.py`, `_common_meta` e `# EXAMPLE:`) e abri-la diretamente em seu editor. Ver [Interactive Rule Search & Run](.././Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-pt-BRlang.md).
 
-**2. Crie a pasta do seu módulo **
-Crie uma nova pasta. O nome deve ser descritivo e usar sublinhados em vez de espaços (por exemplo, `my_game_macros`, `custom_home_automation`).
+Siga estes passos para criar um novo módulo, por exemplo, para segurar macros para um jogo específico.
 
-**3. Adicionar subpastas de idiomas (etapa crítica)**
-Dentro da pasta do novo módulo, você deve criar subpastas para cada idioma que pretende oferecer suporte.
+**1. Navegue para o diretório de mapas * *
+   Todos os módulos de regra residem na pasta `config/maps/` do projeto.
 
-* **Convenção de nomenclatura:** Os nomes dessas subpastas **devem ser códigos de localidade de idioma válidos**. O sistema utiliza esses nomes para carregar as regras corretas para o idioma ativo.
-* **Exemplos corretos:** `de-DE`, `en-US`, `en-GB`, `pt-BR`
-* **Aviso:** Se você usar um nome não padrão como `german` ou `english_rules`, o sistema irá ignorar a pasta ou tratá-la como um módulo separado, não específico do idioma.
+Criar sua pasta do módulo * *
+   Criar uma nova pasta. O nome deve ser descritivo e usar sublinhados em vez de espaços (por exemplo, `my_game_macros`, `custom_home_automation`).
 
-**4. Adicione seus arquivos de regras**
-Coloque seus arquivos de regras (por exemplo, `FUZZY_MAP_pre.py`) dentro da subpasta de idioma apropriada. A maneira mais fácil de começar é copiar o conteúdo de uma pasta de módulo de idioma existente para usar como modelo.
+Adicionar Subpastas de Idiomas (Passo Crítico)**
+   Dentro de sua nova pasta de módulo, você deve criar subpastas para cada idioma que você pretende suportar.
 
-### Exemplo de estrutura de diretório
+   *   ** Convenção de Naming:** Os nomes destas subpastas ** devem ser códigos de idioma-locale válidos**. O sistema usa esses nomes para carregar as regras corretas para a linguagem ativa.
+   *   ** Exemplos Correctos:** `de-DE`, `en-US`, `en-GB`, `pt-BR`
+   *   ** Aviso: ** Se você usar um nome não padrão como `german` ou `english_rules`, o sistema irá ignorar a pasta ou tratá-la como um módulo separado, não específico da linguagem.
+
+Adicione seus arquivos de regras * *
+   Coloque seus arquivos de regras (por exemplo, `FUZZY_MAP_pre.py`) dentro da subpasta de idioma apropriada. A maneira mais fácil de começar é copiar o conteúdo de uma pasta de módulo de idioma existente para usar como modelo.
+
+### Estrutura de Diretório de Exemplo
 
 ```
 config/
@@ -47,13 +51,13 @@ config/
 
 O sistema foi projetado para exigir configuração mínima.
 
-#### Habilitando Módulos (O Padrão)
+#### Ativando Módulos (O Padrão)
 
-Os módulos estão **ativados por padrão**. Enquanto existir uma pasta de módulo em `config/maps/`, o sistema irá encontrá-la e carregar suas regras. **Você não precisa adicionar uma entrada ao seu arquivo de configurações para ativar um novo módulo.**
+Os módulos estão **ativados por padrão**. Enquanto uma pasta de módulo existir em `config/maps/`, o sistema irá encontrá-la e carregar suas regras. **Você não precisa adicionar uma entrada ao seu arquivo de configurações para ativar um novo módulo.**
 
 #### Desativando Módulos
 
-Para desabilitar um módulo, você deve adicionar uma entrada para ele no dicionário `PLUGINS_ENABLED` em seu arquivo de configurações e definir seu valor como `False`.
+Para desativar um módulo, você deve adicionar uma entrada para ele no dicionário `PLUGINS_ENABLED` dentro do seu arquivo de configurações e definir seu valor como `False`.
 
 (Opcional) Para Verdadeiro/Falso, você também pode usar 1/0. No entanto, isso é incomum e pode reduzir a legibilidade.
 
@@ -82,36 +86,36 @@ PLUGINS_ENABLED = {
 
 
 ```
-### Notas importantes de design
+Notas de Desenho Importantes
 
-* **Comportamento padrão: Nenhuma entrada é igual a `True`**
-Se um módulo não estiver listado no dicionário `PLUGINS_ENABLED`, ele será considerado **ativo** por padrão. Este design mantém o arquivo de configuração limpo, pois você só precisa listar as exceções.
+*   ** Comportamento padrão: Nenhuma entrada é igual a `True`*
+    Se um módulo não estiver listado no dicionário `PLUGINS_ENABLED`, ele é considerado **active** por padrão. Este design mantém o arquivo de configuração limpo, pois você só precisa listar as exceções.
 
-* **Abreviação de Habilitação**
-Seu sistema de configuração também entende que listar uma chave de módulo sem valor implica que ela está habilitada. Por exemplo, adicionar `"wannweil"` ao dicionário é o mesmo que adicionar `"wannweil": True`. Isso fornece um atalho conveniente para habilitar módulos.
-  
-(Opcional) Para Verdadeiro/Falso, você também pode usar 1/0. No entanto, isso é incomum e pode reduzir a legibilidade.
+*   Shorthand para habilitar *
+    Seu sistema de configuração também entende que listar uma chave de módulo sem um valor implica que ela está habilitada. Por exemplo, adicionar `"wannweil"` ao dicionário é o mesmo que adicionar `"wannweil": True`. Isso fornece uma abreviação conveniente para permitir módulos.
+    
+    (Opcional) Para Verdadeiro / Falso, você também pode usar 1/0. No entanto, isso é incomum e pode reduzir a legibilidade.
 
-* **Desabilitando Módulos Pai:** O comportamento pretendido é que desabilitar um módulo pai deve   
-desabilita automaticamente todos os seus módulos filhos e subpastas de idioma. Por exemplo, definir `"standard_actions": False` deve impedir o carregamento de `de-DE` e `en-US`. (27.10.'25 seg)
-  
-*   **meta**
-O objetivo é aprimorar ainda mais esse sistema. Por exemplo, fornecer uma maneira de respeitar as configurações do módulo filho mesmo se o pai estiver desabilitado ou introduzir regras de herança mais complexas. (27.10.'25 seg)
-
-
-  
-  
-  
-t1- Es ist in der Tat wesentlich benutzerfreundlicher und komfortabler, die Steuerung über die Sprachbefehle direkt in diesem Dokumentationsabschnitt hervorzuheben [1].
-
-t2- Wir erweitern den Entwurf um eine klare Beschreibung der Tasten- bzw. Sprachsteuerungsbefehle (como „Aura, Lernmodus einschalten / ausschalten“) e erklären kurz, como `toggle_learning.py` das Aus- und Einkommentieren automatisiert [2].
+*   **Desactivar os Módulos Pais:** O comportamento pretendido é que desactivar um módulo pai deve          
+    Desactivar automaticamente todos os seus módulos filhos e subpastas linguísticas. Por exemplo, a configuração do `"standard_actions": False` deve impedir o carregamento do `de-DE` e do `en-US`. (27.10.'25 Mon)
+    
+*   * Gol * *
+    O objectivo é melhorar ainda mais este sistema. Por exemplo, fornecendo uma maneira para que as configurações do módulo filho sejam respeitadas mesmo que o pai esteja desativado, ou introduzindo regras de herança mais complexas. (27.10.25 seg)
 
 
-### Habilitando o modo de aprendizagem (treinamento incomparável)
+    
+    
+    
+t1- É realmente muito mais fácil e conveniente destacar o controle através dos comandos de voz diretamente nesta seção de documentação [1].
 
-Para permitir que seu módulo personalizado aprenda automaticamente frases não reconhecidas quando o "Lernmodus" (modo de aprendizagem) estiver ativo, você pode anexar uma regra abrangente no **parte inferior** da sua lista `FUZZY_MAP_pre`.
+t2- Extendemos o rascunho com uma descrição clara dos comandos chave ou controle de voz (como “Aura, ligue / desligue o modo de aprendizagem”) e explicamos brevemente como `toggle_learning.py` automatiza o animal desligado e de renda [2].
 
-Esta regra invoca o plugin de treinamento incomparável quando nenhuma outra regra específica em seu arquivo corresponde:
+
+Habilitando o Modo de Aprendizagem (Formação Inigualável)
+
+Para permitir que seu módulo personalizado aprenda automaticamente frases não reconhecidas quando o "Modo de aprendizagem" estiver ativo, você pode adicionar uma regra catch-all no **muito inferior** de sua lista `FUZZY_MAP_pre`.
+
+Esta regra invoca o plugin de treino incomparável quando nenhuma outra regra específica no seu ficheiro corresponde:
 
 ```python
     # --- Training-Plugin (dynamically toggled by the learning mode) ---
@@ -120,18 +124,19 @@ Esta regra invoca o plugin de treinamento incomparável quando nenhuma outra reg
     }),
 ```
 
-O plugin de treinamento usa `f'{str(__file__)}'` para localizar seu arquivo e anexar automaticamente a frase não reconhecida ao primeiro grupo de regras disponível (como seu grupo de comando principal).
+O plugin de treinamento usa `f'{str(__file__)}'` para localizar seu arquivo e automaticamente adicionar a frase não reconhecida ao primeiro grupo de regras disponível (como seu grupo de comando principal).
 
-#### Alternando o modo de aprendizagem por meio de comandos de voz
+Alternando o modo de aprendizagem através de comandos de voz
 
-Em vez de editar arquivos manualmente, a maneira mais confortável de gerenciar esse recurso é por meio de comandos de voz integrados:
+Em vez de editar arquivos manualmente, a maneira mais confortável de gerenciar este recurso é através de comandos de voz embutidos:
 
-* **Para ativar:** Diga *"Aura, modo de aprendizagem ativado"* ou *"Aura, Lernmodus starten"*.
-* **Para desativar:** Diga *"Aura, modo de aprendizagem desativado"* ou *"Aura, Lernmodus stoppen"*.
+*   **Ativar:**Diga *"Aura, modo de aprendizagem em"* ou *"Aura, iniciar o modo de aprendizagem"*.
+*   ** Desactivar:** Dizer *"Aura, modo de aprendizagem desligado"* ou *"Aura, parar o modo de aprendizagem"*.
 
-Esses comandos acionam `toggle_learning.py` nos bastidores, que comenta ou descomenta automaticamente as linhas abrangentes em seus arquivos de mapa ativos.
-  
-  
-  
-  
-*Dica: depois de definir seus padrões regex, execute `python3 tools/map_tagger.py` para gerar automaticamente exemplos pesquisáveis para as ferramentas CLI. Consulte [Map Maintenance Tools](../../Developer_Guide/Map_Maintenance_Tools-pt-BRlang.md) para obter detalhes.*
+Esses comandos disparam `toggle_learning.py` nos bastidores, que automaticamente comenta ou descomenta as linhas catch-all através de seus arquivos de mapa ativos.
+    
+    
+    
+    
+Dica: Depois de definir seus padrões de regex, execute `python3 tools/map_tagger.py` para gerar automaticamente exemplos pesquisáveis para as ferramentas CLI. Consulte [Map Maintenance Tools](../Developer_Guide/Map_Maintenance_Tools.i18n/Map_Maintenance_Tools-pt-BRlang.md) para detalhes. *
+

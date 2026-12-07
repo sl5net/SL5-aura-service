@@ -1,0 +1,43 @@
+{
+  "6f8d50030457c1c181a91d94191dd49e08db399554a66faa4d10e32db4485d0b": {
+    "ar": ":ﺐﻳﻮﺒﺗ-ﻞﻳﺪﺒﺗ #\n\n                                                     9-1 :ﻞﻳﺪﺑ #\n",
+    "de": "# Tab-Umschalten:\n\n# Alt: 1-9\n",
+    "es": "# Alternar-Pestaña:\n\n# Alt: 1-9\n",
+    "fr": "# Onglet-Bascule :\n\n# Alt : 1-9\n",
+    "hi": "# टैब-स्विच:\n\n# विकल्प: 1-9\n",
+    "ja": "# タブ切り替え:\n\n# 代替: 1-9\n",
+    "ko": "# 탭-토글:\n\n# 대체: 1-9\n"
+  },
+  "50a3d616ec2f8d92095f123010096d09062097f54561489fc3ddebe70beb485e": {
+    "ar": "## Alt+9 ﺭﺍﺭﺯﻷ﻿ﺍ ﻊﻴﻤﺟ ﻞﻐّﺸﻳ\n\n                                                    9-1 :ﺐﻳﻮﺒﺗ #\n",
+    "de": "## Alt+9 löst alle Tasten aus\n\n# Tab: 1-9\n",
+    "es": "## Alt+9 activa todos los botones\n\n# Pestaña: 1-9\n",
+    "fr": "## Alt+9 déclenche tous les boutons\n\n# Onglet : 1-9\n",
+    "hi": "## Alt+9 सभी बटनों को सक्रिय करता है\n\n# टैब: 1-9\n",
+    "ja": "## Alt+9 がすべてのボタンを起動します\n\n# タブ: 1-9\n"
+  },
+  "34e19897f04b8b1fc2bcfd6d95dec6dd7fed7efee1f758dad1bfbfa463397270": {
+    "ar": "ﺭﺍﺭﺯﻷ﻿ﺍ ﻊﻴﻤﺟ ﻞﻌّﻔﻳُ 9 ##\n\n                                              9-1 :ﻡﺎﻗﺭﻷ﻿ﺍ ﺔﺣﻮﻟ #\n",
+    "de": "## 9 löst alle Tasten aus\n\n# Ziffernblock: 1-9\n",
+    "es": "## 9 activa todos los botones\n\n# Teclado numérico: 1-9\n",
+    "fr": "## 9 active tous les boutons\n\n# Pavé numérique : 1-9\n",
+    "hi": "## 9 सभी बटनों को ट्रिगर करता है\n\n# नंबरपैड: 1-9\n",
+    "ja": "## 9 はすべてのボタンを起動します\n\n# テンキー: 1-9\n"
+  },
+  "153d5c512e087f94249fdb9c904f86d1cfa30f3f5bc4c4faabcac864e9fb3948": {
+    "ar": "ﺭﺍﺭﺯﻷ﻿ﺍ ﻞﻛ ﻞﻌﻔﻳُ NumPad+9 ﺡﺎﺘﻔﻣ ##\n\n",
+    "de": "## NumPad+9 löst alle Tasten aus\n\n",
+    "es": "## NumPad+9 activa todos los botones\n\n",
+    "fr": "## NumPad+9 active tous les boutons\n\n",
+    "hi": "## NumPad+9 सभी बटनों को सक्रिय करता है\n\n",
+    "ja": "## NumPad+9 がすべてのボタンを起動します\n\n"
+  },
+  "73197a46e2a18683deb0af1d66c23619dff5ce9c0998d0dcf420f9c271c30b70": {
+    "ar": "# Routing &quot; Rule Behavior\n- **Settings**: `SCRATCHPAD_REVIEW_MODE_ENABLED` (`True`/`False`, active even when `DEV_MODE = 1`; bypassed during `AURA_SELF_TEST_RUNNING`) and `SCRATCHPAD_INITIAL_LT_MODE` (`\"sync\"` | `\"async\"` | `\"skip\"`).\n\n- ** E`FUZZY_MAP_pre` تطابق كامل**: Bypasses Scratchpad and injects directly (useful for commands and form fields).\n- ** خطاب غير رسمي: `FUZZY_MAP`**: يفتح أو يذيع لـ(سكراتشباد) عندما يُمكن استعراض (مود).\n- ** CLI / API (`output_dir_override`)**: وتطلب شركة `/process_cli` التجاوز عن طريق شركة Scratchpad وكتابة ملفات النواتج مباشرة.\n\n",
+    "de": "Routing & Regelverhalten\n- **Einstellungen**: `SCRATCHPAD_REVIEW_MODE_ENABLED` (`True`/`False`, aktiv, auch wenn `DEV_MODE = 1`; während `AURA_SELF_TEST_RUNNING` umgangen) und `SCRATCHPAD_INITIAL_LT_MODE` (`\"sync\"` | `\"async\"` | `\"skip\"`).\n\n- **`FUZZY_MAP_pre` Full-Match**: Umgeht Scratchpad und injiziert direkt (nützlich für Befehle und Formularfelder).\n- **Normale Rede & `FUZZY_MAP`**: Öffnet oder fügt Scratchpad hinzu, wenn der Überprüfungsmodus aktiviert ist.\n- **CLI / API (`output_dir_override`)**: `/process_cli` fordert, Scratchpad zu umgehen und Ausgabedateien direkt zu schreiben.\n\n",
+    "es": "## Routing &apos; Rule Behavior\n- **Configuración**: `SCRATCHPAD_REVIEW_MODE_ENABLED` (`True`/`False`, activo incluso cuando `DEV_MODE = 1`; pasado por `AURA_SELF_TEST_RUNNING`) y `SCRATCHPAD_INITIAL_LT_MODE` (`\"sync\"` ANTE XINLINLINECODE7X ANTE `\"skip\"`).\n\n- **`FUZZY_MAP_pre` full-match**: Bypasses Scratchpad e injects directly (useful for commands and form fields).\n- **Normal speech &quot; `FUZZY_MAP`**: Abre o anexa a Scratchpad cuando el modo de revisión está habilitado.\n- **CLI / API (`output_dir_override`)**: `/process_cli` pide bypass Scratchpad y escriba archivos de salida directamente.\n\n",
+    "fr": "## Routage et comportement des règles\n- **Paramètres**: `SCRATCHPAD_REVIEW_MODE_ENABLED` (`True`/`False`, actif même lorsque `DEV_MODE = 1`; contourné pendant `AURA_SELF_TEST_RUNNING`) et `SCRATCHPAD_INITIAL_LT_MODE` (`\"sync\"`) `\"async\"`.\n\n- **`FUZZY_MAP_pre` Full-match**: Bypasse Scratchpad et injecte directement (utile pour les commandes et les champs de formulaire).\n- **Discours normal et `FUZZY_MAP`**: Ouvre ou ajoute à Scratchpad lorsque le mode d'examen est activé.\n- **CLI / API (`output_dir_override`)**: `/process_cli` requêtes contourner Scratchpad et écrire des fichiers de sortie directement.\n\n",
+    "hi": "##Routing & Rule Behavior\n- **सेटिंग*: `SCRATCHPAD_REVIEW_MODE_ENABLED` (XINlineCODE1X/`False`) जब XINlineCODE3X (`AURA_SELF_TEST_RUNNING`) और `SCRATCHPAD_INITIAL_LT_MODE` (`\"sync\"`) के दौरान बाईपास।\n\n- ** XINlineCODE9X पूर्ण-मैच*: बाईपास स्क्रैचपैड और इंजेक्षन करता है (प्रयोगों और फार्म क्षेत्रों के लिए उपयोगी)।\n- ** सामान्य भाषण और `FUZZY_MAP`*: जब समीक्षा मोड सक्षम हो जाता है तो स्क्रैचपैड में खुलता है या appends करता है।\n- **CLI / API (`output_dir_override`)*: `/process_cli` ने स्क्रैचपैड को बायपास करने और सीधे आउटपुट फ़ाइलों को लिखने का अनुरोध किया।\n\n",
+    "ja": "## ルーティング&ルール行動\n- **設定**:`SCRATCHPAD_REVIEW_MODE_ENABLED`(`True`/`False`)、`DEV_MODE = 1`(`AURA_SELF_TEST_RUNNING`)、`SCRATCHPAD_INITIAL_LT_MODE`(`\"sync\"`)、`\"async\"`(`\"async\"`)\n\n- **`FUZZY_MAP_pre` フルマッチ**:スクラッチパッドをバイパスし、直接注入します(コマンドとフォームフィールドに便利です)。\n- **正常なスピーチ及び`FUZZY_MAP`**: レビューモードを有効にすると、Scratchpadに開くか、または追加します。\n- **CLI/API (`output_dir_override`)**: `/process_cli` リクエストは Scratchpad をバイパスし、出力ファイルを直接書きます。\n\n"
+  }
+}

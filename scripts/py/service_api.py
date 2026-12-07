@@ -353,7 +353,7 @@ async def threema_web_interface():
         <label for="apiKey">API Key:</label>
         <input type="password" id="apiKey" placeholder="Enter API Key" autocomplete="current-password">
         <label for="message">Message:</label>
-        <textarea id="message" placeholder="Type message here..."></textarea>
+        <textarea id="message" placeholder="Type message here…"></textarea>
         <label style="margin-top: 10px; font-weight: normal;">
             <input type="checkbox" id="pressEnter" checked style="width: auto; margin-right: 6px;">
             Press Enter (Send immediately)
@@ -384,7 +384,7 @@ async def threema_web_interface():
                 }
                 localStorage.setItem("aura_api_key", apiKey);
                 statusDiv.style.color = "#ccc";
-                statusDiv.innerText = "Sending...";
+                statusDiv.innerText = "Sending…";
                 try {
                     const response = await fetch("/threema/send", {
                         method: "POST",
