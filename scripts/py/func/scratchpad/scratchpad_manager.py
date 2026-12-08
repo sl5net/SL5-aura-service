@@ -32,7 +32,10 @@ _op_lock = threading.Lock()      # held by the CALLING thread for a WHOLE
 _generation = 0
 
 
-def _pad_alive() -> bool:
+
+def _pad_alive_on_tk_thread() -> bool:
+    """Must only be called from the Tk thread."""
+    
     with _state_lock:
         ref = _window_ref
     if ref is None:
@@ -67,12 +70,18 @@ def _create_scratchpad(
     _log(f"[gen={gen}] _create_scratchpad called")
     try:
         root = ensure_tk_root_running()
+
+        # Keep Toplevel hidden until widgets and geometry are laid out to avoid blank X11/KWin paints
         top = tk.Toplevel(root)
+        top.withdraw()
         window = ScratchpadWindow(top, target_win_id, server_url, language, initial_text)
+        top.update_idletasks()
+        top.deiconify()
         top.attributes("-topmost", True)
         top.lift()
         top.focus_force()
         window.text_area.focus_set()
+        top.update_idletasks()        
 
         def _on_destroy(event: tk.Event) -> None:
             global _window_ref
@@ -98,12 +107,8 @@ def _append_locked(text: str, timeout: float) -> bool:
     """Assumes _op_lock is already held by the caller."""
     with _state_lock:
         ref = _window_ref
+
     if ref is None:
-        return False
-    try:
-        if not ref.root.winfo_exists():
-            return False
-    except Exception:
         return False
 
     done = threading.Event()
@@ -140,24 +145,51 @@ def deliver_text(text: str, server_url: str, language: str, timeout: float = 2.0
     safely instead of racing to create duplicate pads or silently
     dropping text. Returns True only once delivery is confirmed.
     """
-    global _generation
+    # global _generation
     os.environ['LANG'] = 'de_DE.UTF-8'
     os.environ['PYTHONUTF8'] = '1'
-    with _op_lock:
-        if _pad_alive():
-            return _append_locked(text, timeout)
-        _generation += 1
-        gen = _generation
-        ready = threading.Event()
-        _log(f"[gen={gen}] deliver_text: no pad open, creating with initial text")
-        target_win = get_active_window_id()
-        run_on_tk_thread(lambda: _create_scratchpad(gen, ready, server_url, language, text, target_win))
-        ok = ready.wait(timeout)
-        success = ok and _pad_alive()
-        if not success:
-            _log(f"[gen={gen}] deliver_text: create TIMED OUT or FAILED (ok={ok})")
-        return success
 
+
+    with _op_lock:
+        with _state_lock:
+            has_ref = _window_ref is not None
+        target_win = None if has_ref else get_active_window_id()
+        done = threading.Event()
+        result = {"ok": False}
+
+        def _deliver_on_tk() -> None:
+            global _generation
+            try:
+                if _pad_alive_on_tk_thread():
+                    with _state_lock:
+                        ref = _window_ref
+                    if ref is not None:
+                        ref.append_text(text)
+                        ref.root.attributes("-topmost", True)
+                        ref.root.lift()
+                        ref.root.focus_force()
+                        ref.text_area.focus_set()
+                        result["ok"] = True
+                        return
+                _generation += 1
+                gen = _generation
+                _log(f"[gen={gen}] deliver_text: no pad open, creating with initial text")
+                win_id = target_win or get_active_window_id()
+                create_done = threading.Event()
+                _create_scratchpad(gen, create_done, server_url, language, text, win_id)
+                result["ok"] = _pad_alive_on_tk_thread()
+            except Exception as ex:
+                _log(f"deliver_text on Tk thread FAILED: {ex!r}")
+            finally:
+                done.set()
+
+        run_on_tk_thread(_deliver_on_tk)
+        ok = done.wait(timeout)
+        success = ok and result["ok"]
+        if not success:
+            _log(f"deliver_text TIMED OUT or FAILED (ok={ok}, result={result['ok']})")
+        return success
+    
 
 # def open_scratchpad(
 #     server_url: str,

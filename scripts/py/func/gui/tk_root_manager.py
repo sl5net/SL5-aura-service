@@ -23,9 +23,14 @@ _POLL_INTERVAL_MS = 30
 def _safe_run_callback(callback: Callable[[], None]) -> None:
     try:
         callback()
-    except Exception:
-        pass
-
+    except Exception as exc:
+        try:
+            with open("/tmp/aura_overlay_debug.log", "a", encoding="utf-8") as f:
+                f.write(f"tk_root_manager callback FAILED: {exc!r}\n")
+                f.flush()
+        except OSError:
+            pass
+        
 def _poll_pending_callbacks() -> None:
     try:
         while True:

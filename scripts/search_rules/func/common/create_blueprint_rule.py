@@ -25,17 +25,17 @@ def setup_logger(project_root: Path) -> logging.Logger:
     return logger
 
 
-def extract_app_name(window_title: str) -> str:
-    """Extract the trailing application name from a window title."""
-    cleaned = " ".join(window_title.split())
-    if not cleaned:
-        return ""
-    for sep in (" — ", " - "):
-        if sep in cleaned:
-            candidate = cleaned.rsplit(sep, 1)[-1].strip()
-            if candidate:
-                return candidate
-    return cleaned
+# def extract_app_name(window_title: str) -> str:
+#     """Extract the trailing application name from a window title."""
+#     cleaned = " ".join(window_title.split())
+#     if not cleaned:
+#         return ""
+#     for sep in (" — ", " - "):
+#         if sep in cleaned:
+#             candidate = cleaned.rsplit(sep, 1)[-1].strip()
+#             if candidate:
+#                 return candidate
+#     return cleaned
 
 
 def slugify_app_name(app_name: str) -> str:
