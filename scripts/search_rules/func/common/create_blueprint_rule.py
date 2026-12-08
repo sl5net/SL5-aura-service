@@ -53,11 +53,21 @@ def sanitize_lang_code(lang_code: str) -> str:
         return cleaned
     return "de-DE"
 
+def normalize_window_title(raw_title: str) -> str:
+    if raw_title is None:
+        return ""
+    cleaned = " ".join(str(raw_title).split())
+    return cleaned
 
 def build_blueprint_header(app_name: str, full_title: str) -> str:
-    """Build initial FUZZY_MAP_pre.py module content with _common_meta."""
-    escaped_win = repr(re.escape(app_name)) if app_name else ""
-    win_entry = f"    'only_in_windows': [{escaped_win}],\n" if escaped_win else ""
+    """Build initial FUZZY_MAP_pre.py module content with _common_meta.
+
+    Use the full window title (escaped) in 'only_in_windows' so the exact title
+    is available for disambiguation and pattern matching.
+    """
+    
+    escaped_full = repr(re.escape(full_title)) if full_title else ""
+    win_entry = f"    'only_in_windows': [{escaped_full}],\n" if escaped_full else ""
     title_note = f"# Detected window: {full_title}\n" if full_title else ""
     return (
         "import re  # noqa: F401\n\n"
@@ -110,6 +120,24 @@ def ensure_package_inits(base_dir: Path, leaf_dir: Path) -> None:
             break
         current = current.parent
 
+def extract_title_parts(window_title: str) -> tuple[str, str]:
+    """Return (title_prefix, app_name) where title_prefix is the left part before the separator."""
+    cleaned = " ".join(window_title.split())
+    if not cleaned:
+        return "", ""
+    for sep in (" — ", " - "):
+        if sep in cleaned:
+            left, right = cleaned.rsplit(sep, 1)
+            return left.strip(), right.strip()
+    return cleaned, ""
+
+def slugify_folder(name: str) -> str:
+    """Slugify folder name; remove common file extensions like .py."""
+    base = name
+    # entferne Dateiendungen, z.B. ".py"
+    base = re.sub(r"\.[a-zA-Z0-9]+$", "", base)
+    slug = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
+    return slug or "untitled"
 
 def create_or_append_blueprint_rule(
     project_root: Path,
@@ -119,19 +147,32 @@ def create_or_append_blueprint_rule(
     logger: logging.Logger,
 ) -> Tuple[Path, int]:
     """Ensure package/file exists, append blueprint rule, and return path/line."""
-    app_name = extract_app_name(window_title)
+    
+    # app_name = extract_app_name(window_title)
+    # app_slug = slugify_app_name(app_name)
+
+    title_prefix, app_name = extract_title_parts(window_title)
     app_slug = slugify_app_name(app_name)
+    title_slug = slugify_folder(title_prefix)
+    
+    
+    
     safe_lang = sanitize_lang_code(lang_code)
 
     private_root = project_root / "config" / "maps" / "_privat"
-    target_dir = private_root / "quick_rules" / app_slug / safe_lang
+    # target_dir = private_root / "quick_rules" / app_slug / safe_lang
+
+    target_dir = private_root / "quick_rules" / app_slug / title_slug / safe_lang
+    
     ensure_package_inits(private_root, target_dir)
 
     target_file = target_dir / "FUZZY_MAP_pre.py"
     if target_file.exists():
         content = target_file.read_text(encoding="utf-8")
     else:
-        content = build_blueprint_header(app_name, " ".join(window_title.split()))
+        full_title = normalize_window_title(window_title)
+        content = build_blueprint_header(app_name, full_title)
+        # content = build_blueprint_header(app_name, " ".join(window_title.split()))
 
     updated_content, rule_line = insert_rule_into_content(
         content, build_rule_block(query)
