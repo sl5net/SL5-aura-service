@@ -131,13 +131,15 @@ def extract_title_parts(window_title: str) -> tuple[str, str]:
             return left.strip(), right.strip()
     return cleaned, ""
 
-def slugify_folder(name: str) -> str:
-    """Slugify folder name; remove common file extensions like .py."""
-    base = name
-    # entferne Dateiendungen, z.B. ".py"
-    base = re.sub(r"\.[a-zA-Z0-9]+$", "", base)
+def slugify_folder(name: str, maxlen: int = 100) -> str:
+    base = re.sub(r"\.[a-zA-Z0-9]+$", "", name)
     slug = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
-    return slug or "untitled"
+    if not slug:
+        slug = "untitled"
+    # avoid reserved names
+    if slug.upper() in {"CON","PRN","AUX","NUL"} or re.match(r"COM[1-9]$", slug.upper()):
+        slug = f"_{slug}"
+    return slug[:maxlen]
 
 def create_or_append_blueprint_rule(
     project_root: Path,
