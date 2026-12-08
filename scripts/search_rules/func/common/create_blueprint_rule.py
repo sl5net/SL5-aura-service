@@ -132,14 +132,10 @@ def extract_title_parts(window_title: str) -> tuple[str, str]:
     return cleaned, ""
 
 def slugify_folder(name: str, maxlen: int = 100) -> str:
-    base = re.sub(r"\.[a-zA-Z0-9]+$", "", name)
-    slug = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
-    if not slug:
-        slug = "untitled"
-    # avoid reserved names
-    if slug.upper() in {"CON","PRN","AUX","NUL"} or re.match(r"COM[1-9]$", slug.upper()):
-        slug = f"_{slug}"
-    return slug[:maxlen]
+    # base = re.sub(r"\.[a-zA-Z0-9]+$", "", name)
+    # slug = re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
+    slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+    return slug or "untitled"
 
 def create_or_append_blueprint_rule(
     project_root: Path,
