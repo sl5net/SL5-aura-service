@@ -85,9 +85,8 @@ import re
 
 def _to_multiline_literal(s: str, use_double_quotes: bool = False) -> str:
     """
-    Convert string s into a triple-quoted literal that can be pasted into Python source.
-    Each original line is encoded via repr() (without the surrounding quotes) to preserve escapes,
-    and joined with real newlines inside the triple quotes.
+    Convert string s into a triple-quoted literal
+    Each original line is encoded
     """
     quote = '"""' if use_double_quotes else "'''"
     # splitlines preserves lines without adding an extra trailing empty line
@@ -103,12 +102,7 @@ def build_rule_block(query: str) -> str:
     """
     clean_query = " ".join(query.split()) or "example"
     original = query or "example"
-    # use_triple = "\n" in original
-    # if use_triple:
     label_lit = _to_multiline_literal(original, use_double_quotes=False)
-    # else:
-        # safe single-line repr
-        # label_lit = repr(clean_query)
     pattern_lit = repr(f"^{re.escape(clean_query)}$")
     return (
         f"    # EXAMPLE: {clean_query}\n"
@@ -126,7 +120,6 @@ def build_rule_block_version20261209_1302(query: str) -> str:
         f"    ({label_lit}, {pattern_lit}, 100, {{**_common_meta}}),  "
         "# TODO: edit replacement\n"
     )
-
 
 def insert_rule_into_content(content: str, rule_block: str) -> Tuple[str, int]:
     """Insert rule_block before the closing bracket of FUZZY_MAP_pre."""
