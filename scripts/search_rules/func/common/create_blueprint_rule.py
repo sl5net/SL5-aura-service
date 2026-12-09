@@ -81,8 +81,42 @@ def build_blueprint_header(app_name: str, full_title: str) -> str:
         "]\n"
     )
 
+import re
+
+def _to_multiline_literal(s: str, use_double_quotes: bool = False) -> str:
+    """
+    Convert string s into a triple-quoted literal that can be pasted into Python source.
+    Each original line is encoded via repr() (without the surrounding quotes) to preserve escapes,
+    and joined with real newlines inside the triple quotes.
+    """
+    quote = '"""' if use_double_quotes else "'''"
+    # splitlines preserves lines without adding an extra trailing empty line
+    parts = [repr(line)[1:-1] for line in s.splitlines()]
+    # if original string ended with a trailing newline, keep that by adding an empty final part
+    if s.endswith('\n'):
+        parts.append('')
+    return quote + "\n".join(parts) + quote
 
 def build_rule_block(query: str) -> str:
+    """Build a safe blueprint rule block with # EXAMPLE header and dict copy.
+    Use triple-quoted literal for the replacement field.
+    """
+    clean_query = " ".join(query.split()) or "example"
+    original = query or "example"
+    # use_triple = "\n" in original
+    # if use_triple:
+    label_lit = _to_multiline_literal(original, use_double_quotes=False)
+    # else:
+        # safe single-line repr
+        # label_lit = repr(clean_query)
+    pattern_lit = repr(f"^{re.escape(clean_query)}$")
+    return (
+        f"    # EXAMPLE: {clean_query}\n"
+        f"    ({label_lit}, {pattern_lit}, 100, {{**_common_meta}}),  "
+        "# TODO: edit replacement\n"
+    )
+
+def build_rule_block_version20261209_1302(query: str) -> str:
     """Build a safe blueprint rule block with # EXAMPLE header and dict copy."""
     clean_query = " ".join(query.split()) or "example"
     label_lit = repr(clean_query)
