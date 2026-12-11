@@ -97,7 +97,7 @@ jobs:
 
 
       - name: Initialize Eco-CI
-        uses: green-coding-solutions/eco-ci-energy-estimation@v5
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: start-measurement
 
@@ -163,7 +163,7 @@ jobs:
           fi
 
       - name: Measure Core Logic Tests
-        uses: green-coding-solutions/eco-ci-energy-estimation@v5
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: get-measurement
           label: "Aura Core Logic (${{ env.TESTS_PASSED }} Tests across ${{ env.MAPS_COUNT }} Maps, avg ${{ env.TIME_PER_TEST_2 }}s warm / ${{ env.TIME_PER_TEST_1 }}s cold)"
@@ -187,7 +187,7 @@ jobs:
           ./.venv/bin/python3 -m scripts.py.func.checks.file4replacement_e2e_test
 
       - name: Display and Send Energy Results
-        uses: green-coding-solutions/eco-ci-energy-estimation@v5
+        uses: green-coding-solutions/eco-ci-energy-estimation@v7
         with:
           task: display-results
           pr-comment: true
