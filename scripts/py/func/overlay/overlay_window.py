@@ -4,7 +4,10 @@ import tkinter as tk
 from .calculate_overlay_position import calculate_overlay_position
 from .detect_monitor_bounds import detect_monitor_bounds
 from .render_idle_pentagon import render_idle_pentagon
+
+from .render_processing_badge import render_processing_badge
 from .render_recording_dot import render_recording_dot
+from .render_suspended_pause import render_suspended_pause
 
 
 class OverlayWindow:
@@ -61,3 +64,7 @@ class OverlayWindow:
             render_recording_dot(self.canvas, self.size)
         elif actual == "pentagon":
             render_idle_pentagon(self.canvas, self.size)
+        elif actual == "suspended":
+            render_suspended_pause(self.canvas, self.size)
+        elif actual == "processing":
+            render_processing_badge(self.canvas, self.size)

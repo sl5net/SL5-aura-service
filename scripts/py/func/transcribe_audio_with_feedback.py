@@ -107,8 +107,11 @@ VOSK_RATE = 16000
 
 
 # scripts/py/func/transcribe_audio_with_feedback.py:113
-def _handle_final_result(recognizer, logger):
-    result = json.loads(recognizer.Result())
+
+def _handle_final_result(recognizer, logger, use_final: bool = False):
+    raw = recognizer.FinalResult() if use_final else recognizer.Result()
+    result = json.loads(raw)
+    
     text = result.get('text')
     if text:
         logger.info(f"________________________________ {text} __________________________________________")
@@ -255,7 +258,9 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                                    , session_active_event
                                    , AUTO_ENTER_AFTER_DICTATION_global
                                    ):
+    
     from scripts.py.func.audio_manager import speak_inclusive_fallback
+    from .overlay.recording_overlay_manager import set_overlay_state
 
     last_toggle = 0
     ENABLE_WAKE_WORD = False
@@ -335,7 +340,10 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
 
     current_timeout = initial_silence_timeout
     last_activity_time = time.time()  # Our independent activity clock.
+
     last_word_time = 0.0
+    last_partial_text = ""
+    last_overlay_suspended_state = None
 
     max_recording_timeout = float(getattr(settings, "MAX_RECORDING_TIMEOUT", 60.0))
     _raw_wake_timeout = getattr(settings, "WAKE_WORD_MAX_RECORDING_TIMEOUT", 0)
@@ -406,7 +414,13 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                         # is_listen_persistent verwenden?
 
                         suspend_flag = (Path("C:/tmp") if platform.system() == "Windows" else Path("/tmp")) / "sl5_aura" / "aura_vosk_suspended.flag"
+
                         is_suspended = suspend_flag.exists()
+                        if is_suspended != last_overlay_suspended_state:
+                            last_overlay_suspended_state = is_suspended
+                            set_overlay_state(
+                                "suspended" if is_suspended else "recording"
+                            )
 
 
                         if not ENABLE_WAKE_WORD and is_suspended:
@@ -451,6 +465,7 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
 
                                     # Continue immediately (no need to yield or say "I'm awake")
                                     last_activity_time = time.time()
+                                    last_partial_text = ""
 
                                     # speak_fallback(f"Wake-Word", 'de-DE')
 
@@ -514,18 +529,40 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                             
                             #partial_result = json.loads(recognizer.PartialResult())
                             
-                            has_partial = bool(partial_result.get('partial'))
-                            if has_partial:
+                            # Advance clock only when partial text changes.
+                            current_partial = partial_result.get('partial', '').strip()
+                            if current_partial and current_partial != last_partial_text:
+                                last_partial_text = current_partial
                                 last_word_time = time.time()
                                 last_activity_time = time.time()
-                            elif is_voice_active_in_chunk:
-                                if last_word_time > 0.0 or (time.time() - session_start_time < max_noise_only_duration):
-                                    last_activity_time = time.time()
+                            elif is_voice_active_in_chunk and (
+                                last_word_time > 0.0
+                                or time.time() - session_start_time < max_noise_only_duration
+                            ):
+                                last_activity_time = time.time()                                    
+                                    
                             # Timeout-change when first activity
                             if not is_speech_started and (is_voice_active_in_chunk or partial_result.get('partial')):
                                 is_speech_started = True
                                 current_timeout = SPEECH_PAUSE_TIMEOUT
-                                logger.info(f"Speech detected. Switched to main SPEECH_PAUSE_TIMEOUT: {current_timeout}s.")
+
+                                logger.info(
+                                    f"Speech detected. Switched to main SPEECH_PAUSE_TIMEOUT: {current_timeout}s.")
+                            # Finalize on SPEECH_PAUSE_TIMEOUT in wake-word mode.
+                            if (
+                                    (ENABLE_WAKE_WORD or is_listen_persistent)
+                                    and not is_suspended
+                                    and not graceful_shutdown_initiated
+                                    and current_partial
+                                    and time.time() - last_activity_time >= SPEECH_PAUSE_TIMEOUT
+                            ):
+                                last_partial_text = ""
+                                last_activity_time = time.time()
+                                text = _handle_final_result(
+                                    recognizer, logger, use_final=True
+                                )
+                                if text:
+                                    yield text
 
                     except queue.Empty:
                         pass

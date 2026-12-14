@@ -163,7 +163,13 @@ def main():
 
 
     # payload = {"raw_text": query, "lang_code": "de-DE", "unmasked": False}
-    payload = {"raw_text": query, "lang_code": "de-DE", "unmasked": True, "interface": "speech"}
+
+    # Keep "speech" interface so plugins behave identically to voice mode;
+    # service_api.py sets input_source='cli' so suspend does not block it.
+    payload = {
+        "raw_text": query, "lang_code": "de-DE",
+        "unmasked": True, "interface": "speech",
+    }
     
     data = json.dumps(payload).encode("utf-8")
     url = "http://127.0.0.1:8830/process_cli"

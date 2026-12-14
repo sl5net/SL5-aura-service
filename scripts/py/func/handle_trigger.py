@@ -8,7 +8,6 @@ import time
 from pathlib import Path
 
 import vosk
-from vosk import SetLogLevel
 
 from .audio_manager import mute_microphone, unmute_microphone
 from .delayed_mic_unmute import (
@@ -28,8 +27,7 @@ PRE_RECORDING_TIMEOUT = settings.PRE_RECORDING_TIMEOUT
 SPEECH_PAUSE_TIMEOUT = settings.SPEECH_PAUSE_TIMEOUT
 SAMPLE_RATE = settings.SAMPLE_RATE
 
-
-SetLogLevel(-1) # sadly it changes nothing (se, 15.12.'25 15:10 Mon )
+vosk.SetLogLevel(-1)  # sadly it changes nothing (se, 15.12.'25 15:10 Mon )
 
 # In scripts/py/func/handle_trigger.py
 dictation_session_active = threading.Event()
@@ -149,7 +147,11 @@ def handle_trigger(
             selected_model = loaded_models[found_key]
 
     # --- Define the session logic inside a nested function ---
+
     def session_thread_target():
+        processing_lock = threading.Lock()
+        active_processing_count = 0
+        suspend_flag = TMP_DIR / "sl5_aura" / "aura_vosk_suspended.flag"
         try:
             # In session_thread_target()
             model_object = selected_model
@@ -164,6 +166,7 @@ def handle_trigger(
             silence_timeout = PRE_RECORDING_TIMEOUT if not suspicious_events else SPEECH_PAUSE_TIMEOUT
 
             global text_detected
+
             text_detected = 0
 
             text_chunk_iterator = transcribe_audio_with_feedback(
@@ -180,10 +183,36 @@ def handle_trigger(
                     
                     
                     
-                    thread = threading.Thread(target=process_text_in_background,
-                                              args=(logger, lt_language, text_chunk, output_dir,
-                                                    time.time(), active_lt_url),
-                                              kwargs = {'interface': 'speech'})
+
+                    def _run_background(chunk_text: str) -> None:
+                        nonlocal active_processing_count
+                        try:
+                            process_text_in_background(
+                                logger, lt_language, chunk_text, output_dir,
+                                time.time(), active_lt_url,
+                                interface='speech', input_source='mic',
+                            )
+                        finally:
+                            with processing_lock:
+                                active_processing_count -= 1
+                                remaining = active_processing_count
+                            if remaining == 0:
+                                if dictation_session_active.is_set():
+                                    state = (
+                                        "suspended"
+                                        if suspend_flag.exists()
+                                        else "recording"
+                                    )
+                                else:
+                                    state = "idle"
+                                set_overlay_state(state)
+
+                    with processing_lock:
+                        active_processing_count += 1
+                    set_overlay_state("processing")
+                    thread = threading.Thread(
+                        target=_run_background, args=(text_chunk,)
+                    )
                     thread.start()
 
                 if not dictation_session_active.is_set():
@@ -226,7 +255,11 @@ def handle_trigger(
             if settings.DEV_MODE:
                 logger.info("Session thread is finishing. Ensuring state is cleared. text_detected.")
             finalize_recording_session(logger)
+
             dictation_session_active.clear()
+            with processing_lock:
+                if active_processing_count == 0:
+                    set_overlay_state("idle")
 
     # --- Start the session in a new thread ---
     active_transcription_thread=threading.Thread(target=session_thread_target)

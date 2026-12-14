@@ -277,10 +277,11 @@ def process_text_cli(request: ProcessRequest, valid: bool = Depends(verify_api_k
         output_dir_override=request_output_dir,
         unmasked=unmasked,
         interface=request.interface,
+        input_source='cli',
     )
 
 
-    # Warten und Ergebnis lesen
+    # wait ant read result
     actual_result_text = "[NO OUTPUT FILE CREATED]"
     start_wait_time = time.time()
     MAX_WAIT_TIME = 5.0

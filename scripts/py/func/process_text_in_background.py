@@ -1054,8 +1054,10 @@ def process_text_in_background(logger,
        session_id: int = 0,
        unmasked = False,
        interface: str = 'speech',
-       custom_rules = None
+       custom_rules = None,
+       input_source: str = 'mic'
        ):
+    
     new_current_text = None
     processed_text = None
     if settings.DEV_MODE:
@@ -1790,10 +1792,11 @@ def process_text_in_background(logger,
         suspend_flag = (Path("C:/tmp") if platform.system() == "Windows" else Path("/tmp")) / "sl5_aura" / "aura_vosk_suspended.flag"
         is_suspended = suspend_flag.exists()
 
-        # Suspend live speech only; allow CLI/API (output_dir_override set).
+        # Suspend live microphone input only; allow CLI/API and overrides.
         is_live_speech_request = (
-            output_dir_override is None and interface == 'speech'
+            input_source == 'mic' and output_dir_override is None
         )
+        
         if is_suspended and is_live_speech_request:
             
             log4DEV("is_suspended -> dont execute -> ty sleep and wait for active command", logger)
