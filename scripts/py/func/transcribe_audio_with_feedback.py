@@ -108,11 +108,30 @@ VOSK_RATE = 16000
 
 # scripts/py/func/transcribe_audio_with_feedback.py:113
 
-def _handle_final_result(recognizer, logger, use_final: bool = False):
+
+def _is_silence_phantom(
+    text: str, seconds_since_voice: float, wake_phantoms: set[str]
+) -> bool:
+    """Return True when text is likely a Vosk silence hallucination."""
+    cleaned = text.strip().lower()
+    if not cleaned:
+        return False
+    # if cleaned in wake_phantoms and seconds_since_voice > 1.5:
+    if cleaned in wake_phantoms:
+        return True
+    return len(cleaned.split()) == 1 and seconds_since_voice > 3.0
+
+
+def _handle_final_result(
+    recognizer, logger, use_final: bool = False, is_phantom=None
+):
     raw = recognizer.FinalResult() if use_final else recognizer.Result()
     result = json.loads(raw)
-    
     text = result.get('text')
+    if text and is_phantom is not None and is_phantom(text):
+        logger.debug(f"Filtered silence phantom chunk: '{text}'")
+        recognizer.Reset()
+        return None    
     if text:
         logger.info(f"________________________________ {text} __________________________________________")
         logger.info(f"📢📢📢 ######################### {text} ##########################################")
@@ -207,11 +226,16 @@ def _is_voice_active2(data, vad, frame_bytes):
     return False
 
 
-def _is_voice_active(data, vad, frame_bytes, SAMPLE_RATE):
+
+def _is_voice_active(
+    data, vad, frame_bytes, SAMPLE_RATE, min_frames: int = 1
+):
+    voice_frames = 0
     for i in range(0, len(data), frame_bytes):
         frame = data[i:i + frame_bytes]
-        if len(frame) == frame_bytes:
-            if vad.is_speech(frame, SAMPLE_RATE):
+        if len(frame) == frame_bytes and vad.is_speech(frame, SAMPLE_RATE):
+            voice_frames += 1
+            if voice_frames >= min_frames:
                 return True
     return False
 
@@ -298,7 +322,7 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
     # scripts/py/func/transcribe_audio_with_feedback.py:262
     # --- NEU: VAD Initialisierung ---
     vad = webrtcvad.Vad()
-    vad.set_mode(2)  # Mode 2 is more aggressive against laptop fan and background noise    
+    vad.set_mode(3)  # Mode 2 is more aggressive against laptop fan and background noise    
     FRAME_DURATION_MS = 30  # VAD arbeitet am besten mit 10, 20 oder 30 ms Frames
     FRAME_SIZE = int(SAMPLE_RATE * FRAME_DURATION_MS / 1000)
     FRAME_BYTES = FRAME_SIZE * 2  # int16 = 2 bytes per sample
@@ -343,7 +367,10 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
 
     last_word_time = 0.0
     last_partial_text = ""
+
     last_overlay_suspended_state = None
+    last_voice_time = 0.0
+    wake_phantom_set = {w.lower() for w in WAKE_PHANTOM}
 
     max_recording_timeout = float(getattr(settings, "MAX_RECORDING_TIMEOUT", 60.0))
     _raw_wake_timeout = getattr(settings, "WAKE_WORD_MAX_RECORDING_TIMEOUT", 0)
@@ -405,7 +432,14 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                         raw_data = q.get(timeout=0.1)
                         data = _get_downsampled_data(raw_data, input_rate,logger)
                         # is_voice_active_in_chunk = _is_voice_active(data, vad, FRAME_BYTES,SAMPLE_RATE)
+
+
                         is_voice_active_in_chunk = _is_voice_active(data, vad, FRAME_BYTES,16000)
+                        if is_voice_active_in_chunk and _is_voice_active(
+                            data, vad, FRAME_BYTES, 16000, min_frames=3
+                        ):
+                            last_voice_time = time.time()
+                            
                         # rms = np.sqrt(np.mean(np.frombuffer(data, dtype=np.int16).astype(np.float32) ** 2))
                         # if transcribe_audio_with_feedback._debug_count % 20 == 0:
                         #     logger.info(f"DEBUG: RMS={rms:.2f} | Rate={input_rate}")
@@ -471,27 +505,27 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
 
                                     continue
 
-
-                            if is_listen_persistent:
-                                # TODO: how long nobody has spoken?
-
+                            if (
+                                (ENABLE_WAKE_WORD or is_listen_persistent)
+                                and not graceful_shutdown_initiated
+                            ):
                                 p_t_l = partial_text.lower()
-                                if time.time() - last_activity_time > 5.0 and len(p_t_l) < len(WAKE_WORD) and not p_t_l.strip().startswith("w"): # often this words are wie, warum, .. whey
+                                since_voice = time.time() - last_voice_time
+                                if (
+                                    p_t_l.strip()
+                                    and time.time() - last_activity_time > 5.0
+                                    and len(p_t_l) < len(WAKE_WORD)
+                                    and not p_t_l.strip().startswith("w")
+                                ):
                                     recognizer.Reset()
+                                    last_partial_text = ""
                                     continue
-
-
-                                if p_t_l.strip() in WAKE_PHANTOM:
-
-                                    #if any(w in p_t_l for w in WAKE_PHANTOM):
-
-                                    #if any(w in partial_text.lower() for w in
-                                    #       ["einen"]):
-                                    # partial_text = partial_text.replace("einen", "").strip()
+                                if _is_silence_phantom(
+                                    p_t_l, since_voice, wake_phantom_set
+                                ):
                                     recognizer.Reset()
+                                    last_partial_text = ""
                                     continue
-
-
 
                         # If we are in "waiting mode" (e.g. checked by your suspend_flag)
                         # Einen BantusMein nächstes Wetter
@@ -520,9 +554,22 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                                     continue
 
 
+
+                        is_wake_phantom = (
+                            (lambda t: _is_silence_phantom(
+                                t, time.time() - last_voice_time, wake_phantom_set
+                            ))
+                            if (ENABLE_WAKE_WORD or is_listen_persistent)
+                            and not graceful_shutdown_initiated
+                            else None
+                        )
                         if is_speech_finalized:
                             last_activity_time = time.time()
-                            text = _handle_final_result(recognizer, logger)
+                            last_partial_text = ""
+                            text = _handle_final_result(
+                                recognizer, logger, is_phantom=is_wake_phantom
+                            )
+                            
                             if text:
                                 yield text
                         else:
@@ -558,9 +605,12 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                             ):
                                 last_partial_text = ""
                                 last_activity_time = time.time()
+
                                 text = _handle_final_result(
-                                    recognizer, logger, use_final=True
+                                    recognizer, logger, use_final=True,
+                                    is_phantom=is_wake_phantom,
                                 )
+
                                 if text:
                                     yield text
 

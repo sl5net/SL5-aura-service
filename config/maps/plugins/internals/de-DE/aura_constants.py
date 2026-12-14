@@ -33,7 +33,7 @@ WAKE_PHANTOM = [
     "der disco", "nun", "haben", "morgen", "ln",
     "aachen", "neben", "bieten", "oben", "suchen", "machen", "nein",
     "frauen ab", "alan", "guten morgen", "an", "neben hugo", "finden",
-    "kommen", "boden", "ja", "ab", "obst", "kuchen", "es", "Essen"
+    "kommen", "boden", "ja", "ab", "obst", "kuchen", "es", "Essen", "dienen"
 ]
 
 WAKE_PHANTOM_REGEX = fr'({_wake_phantoms})'

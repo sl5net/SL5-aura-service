@@ -1759,11 +1759,14 @@ def process_text_in_background(logger,
         # 477: SkipList: ['LanguageTool'] regex_pre_is_replacing_all:True processed_text:git at new_processed_text:git add .
 
 
-        if re.match(r"^\w", processed_text) and time.time() - recording_time < 20:
-            processed_text = ' ' + processed_text
-            if settings.ADD_TO_SENCTENCE:
-                if len(processed_text)> 70 and re.match(r"\w\s*$", processed_text):
-                    processed_text +=  settings.ADD_TO_SENCTENCE
+        # if re.match(r"^\w", processed_text) and time.time() - recording_time < 20:
+        #     processed_text = ' ' + processed_text
+        #     if settings.ADD_TO_SENCTENCE:
+        #         if len(processed_text)> 70 and re.match(r"\w\s*$", processed_text):
+        #             processed_text +=  settings.ADD_TO_SENCTENCE
+
+        # Sentence punctuation/spacing is applied after final text selection below.
+                    
         recording_time = time.time()
 
         # file: scripts/py/func/process_text_in_background.py
@@ -1830,6 +1833,19 @@ def process_text_in_background(logger,
         if getattr(settings, "REMOVE_SPACES_BETWEEN_NUMBERS", False):
             processed_text = re.sub(r'(?<=\d)\s+(?=\d)', '', processed_text)
 
+        if (
+            is_live_speech_request
+            and os.getenv("AURA_SELF_TEST_RUNNING") != "1"
+            and not regex_pre_is_replacing_all_maybe
+            and isinstance(processed_text, str)
+            and processed_text
+        ):
+            end_char = getattr(settings, "ADD_TO_SENCTENCE", "")
+            if end_char and re.search(r"\w$", processed_text):
+                processed_text += end_char
+            if re.search(r"[\w.!?]$", processed_text):
+                processed_text += " "
+                
         if not privacy_taint_occurred:
             log4DEV(f"SkipList:{skip_list}"
                 f" new_processed_text:{new_processed_text}"

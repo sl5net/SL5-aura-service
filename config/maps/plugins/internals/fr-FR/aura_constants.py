@@ -47,6 +47,7 @@ _wake_phantoms = (
     r'matin|voir laisser peut|dans|Aix-la-Chapelle|près de|offre|au-dessus de|chercher|faire|'
     r'Non|femmes loin|Alain|bien matin|à|près de Hugo|trouver|viens|sol|'
     r'Oui|loin|fruit|gâteau|il'
+    r'ja|ab|obst|kuchen|es|dienen|ich'
 )
 
 WAKE_PHANTOM = [
@@ -54,7 +55,7 @@ WAKE_PHANTOM = [
     "der disco", "nun", "haben", "morgen", "ln",
     "aachen", "neben", "bieten", "oben", "suchen", "machen", "nein",
     "frauen ab", "alan", "guten morgen", "an", "neben hugo", "finden",
-    "kommen", "boden", "ja", "ab", "obst", "kuchen", "es", "Essen"
+    "kommen", "boden", "ja", "ab", "obst", "kuchen", "es", "Essen", "dienen", "ich"
 ]
 
 WAKE_PHANTOM_REGEX = fr'({_wake_phantoms})'
