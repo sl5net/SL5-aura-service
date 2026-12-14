@@ -10,7 +10,9 @@ cd "$SL5NET_AURA_PROJECT_ROOT" || { echo "Error cd $SL5NET_AURA_PROJECT_ROOT to 
 
 
 SERVER_SCRIPT="$SCRIPT_DIR/activate-venv_and_run-server.sh"
+
 SERVICE_NAME_MAIN="aura_engine.py"
+SERVICE_NAME_API="scripts.py.service_api"
 
 os_type=$(uname -s)
 if [[ "$os_type" == "MINGW"* || "$os_type" == "CYGWIN"* || "$os_type" == "MSYS"* ]]; then
@@ -37,7 +39,9 @@ echo "Requesting restart for all services…"
 
 # --- Step 1: Check if any of the target processes are running ---
 # The -f flag for pgrep searches the full command line.
-if ! pgrep -f "$SERVICE_NAME_MAIN" > /dev/null && ! pgrep -f "$SERVICE_NAME_WATCHER" > /dev/null; then
+
+if ! pgrep -f "$SERVICE_NAME_MAIN" > /dev/null && ! pgrep -f "$SERVICE_NAME_WATCHER" > /dev/null && ! pgrep -f "$SERVICE_NAME_API" > /dev/null; then
+  
     echo "Info: No running server or watcher processes found. Starting fresh."
 else
     # --- Step 2: Kill ALL old processes (Main Service AND Watcher) ---
@@ -48,6 +52,10 @@ else
     # Use -f to match the full command line, just like in pgrep.
     pkill -9 -f "$SERVICE_NAME_MAIN"
     pkill -f "$SERVICE_NAME_WATCHER"
+
+    # Stop stale API process (restarts on demand via run_palette_command.py)
+    pkill -f "$SERVICE_NAME_API"
+
 
     # realpath /tmp/../tmp/../tmp
     # /tmp
@@ -80,7 +88,10 @@ else
     TIMEOUT_SECONDS=10
     for (( i=0; i<TIMEOUT_SECONDS; i++ )); do
         # The loop continues as long as EITHER the main service OR the watcher is found.
-        if ! pgrep -f "$SERVICE_NAME_MAIN" > /dev/null && ! pgrep -f "$SERVICE_NAME_WATCHER" > /dev/null; then
+
+        # Wait until main service, watcher, and API process are all stopped.
+        if ! pgrep -f "$SERVICE_NAME_MAIN" > /dev/null && ! pgrep -f "$SERVICE_NAME_WATCHER" > /dev/null && ! pgrep -f "$SERVICE_NAME_API" > /dev/null; then
+          
             echo -e "\nInfo: All services have been terminated."
             break # Exit the loop, we are done waiting.
         fi

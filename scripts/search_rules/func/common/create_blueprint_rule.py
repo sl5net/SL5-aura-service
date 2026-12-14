@@ -110,16 +110,16 @@ def build_rule_block(query: str) -> str:
         "# TODO: edit replacement\n"
     )
 
-def build_rule_block_version20261209_1302(query: str) -> str:
-    """Build a safe blueprint rule block with # EXAMPLE header and dict copy."""
-    clean_query = " ".join(query.split()) or "example"
-    label_lit = repr(clean_query)
-    pattern_lit = repr(f"^{re.escape(clean_query)}$")
-    return (
-        f"    # EXAMPLE: {clean_query}\n"
-        f"    ({label_lit}, {pattern_lit}, 100, {{**_common_meta}}),  "
-        "# TODO: edit replacement\n"
-    )
+# def build_rule_block_version20261209_1302(query: str) -> str:
+#     """Build a safe blueprint rule block with # EXAMPLE header and dict copy."""
+#     clean_query = " ".join(query.split()) or "example"
+#     label_lit = repr(clean_query)
+#     pattern_lit = repr(f"^{re.escape(clean_query)}$")
+#     return (
+#         f"    # EXAMPLE: {clean_query}\n"
+#         f"    ({label_lit}, {pattern_lit}, 100, {{**_common_meta}}),  "
+#         "# TODO: edit replacement\n"
+#     )
 
 def insert_rule_into_content(content: str, rule_block: str) -> Tuple[str, int]:
     """Insert rule_block before the closing bracket of FUZZY_MAP_pre."""

@@ -1789,7 +1789,13 @@ def process_text_in_background(logger,
         # scripts/py/func/process_text_in_background.py:1394 process_text_in_background(...)
         suspend_flag = (Path("C:/tmp") if platform.system() == "Windows" else Path("/tmp")) / "sl5_aura" / "aura_vosk_suspended.flag"
         is_suspended = suspend_flag.exists()
-        if is_suspended:
+
+        # Suspend live speech only; allow CLI/API (output_dir_override set).
+        is_live_speech_request = (
+            output_dir_override is None and interface == 'speech'
+        )
+        if is_suspended and is_live_speech_request:
+            
             log4DEV("is_suspended -> dont execute -> ty sleep and wait for active command", logger)
             print("is_suspended -> dont execute -> ty sleep and wait for active command", logger)
             return ''

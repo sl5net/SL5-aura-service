@@ -336,7 +336,12 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
     current_timeout = initial_silence_timeout
     last_activity_time = time.time()  # Our independent activity clock.
     last_word_time = 0.0
+
     max_recording_timeout = float(getattr(settings, "MAX_RECORDING_TIMEOUT", 60.0))
+    _raw_wake_timeout = getattr(settings, "WAKE_WORD_MAX_RECORDING_TIMEOUT", 0)
+    wake_word_max_recording_timeout = (
+        float(_raw_wake_timeout) if _raw_wake_timeout else 0.0
+    )    
     max_noise_only_duration = 3.5    
     session_start_time = time.time()
     
@@ -548,8 +553,27 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                         logger.info(f"Graceful shutdown initiated. Final timeout set to {current_timeout}s.")
 
                     # 2. Check for timeout or hard safety limit
-                    is_timed_out = not is_listen_persistent and (time.time() - last_activity_time > current_timeout)
-                    is_hard_limit_reached = (time.time() - session_start_time > max_recording_timeout)
+
+
+                    # Keep wake-word/persistent sessions alive until manual stop.
+                    is_wake_or_persistent = (
+                        ENABLE_WAKE_WORD or is_listen_persistent
+                    ) and not graceful_shutdown_initiated
+                    is_timed_out = (
+                        not is_wake_or_persistent
+                        and (time.time() - last_activity_time > current_timeout)
+                    )
+                    active_hard_limit = (
+                        wake_word_max_recording_timeout
+                        if is_wake_or_persistent
+                        else max_recording_timeout
+                    )
+                    is_hard_limit_reached = (
+                        not graceful_shutdown_initiated
+                        and active_hard_limit > 0
+                        and (time.time() - session_start_time > active_hard_limit)
+                    )                    
+                    
                     if is_hard_limit_reached or is_timed_out:
                         if is_suspended:
                             # log4DEV(f"is_suspended -> dont execute -> ty sleep and wait for active command", logger)

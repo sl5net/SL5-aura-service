@@ -286,24 +286,28 @@ PRE_RECORDING_TIMEOUT = 12
 # SPEECH_PAUSE_TIMEOUT = 2.0 # Standardwert
 SPEECH_PAUSE_TIMEOUT = 1
 # SPEECH_PAUSE_TIMEOUT = 999999
-# may set if you want have permanent recording
+# Default value: 2
 
-# Standardwert 2
-
-
-# test start:
-# 1.2.'26 16:35 Sun cpu 6%,
-# okeineneineneineneineneineneineneineneinen
 
 AUDIO_INPUT_DEVICE = 'SYSTEM_DEFAULT'
 # AUDIO_INPUT_DEVICE = 'MIC_AND_DESKTOP'
 # PRE_RECORDING_TIMEOUT = 12
 # SPEECH_PAUSE_TIMEOUT = 5
 
-# SPEECH_PAUSE_TIMEOUT
-# Hebel, um Aura spürbar zu beschleunigen:
-# Reaktionszeit (Der wichtigste Hebel): Reduziere den SPEECH_PAUSE_TIMEOUT in der settings_local.py (z. B. auf 0.5 oder 0.8). Aura wartet dann kürzer nach dem Ende deines Satzes, bevor sie loslegt. Das fühlt sich sofort "snappy" an.
+# may set if you want to have permanent recording
+# Safety limit (seconds) for standard mode (ignored if ENABLE_WAKE_WORD=True).
+MAX_RECORDING_TIMEOUT = 60.0
 
+# Hard limit (seconds) for wake-word/persistent mode (6h); 0 or None disables.
+WAKE_WORD_MAX_RECORDING_TIMEOUT = MAX_RECORDING_TIMEOUT * 60 * 6
+
+
+
+# SPEECH_PAUSE_TIMEOUT
+# Lever to noticeably speed up Aura:
+# Response time (key lever): Lower SPEECH_PAUSE_TIMEOUT in settings_local.py
+# (e.g. 0.5 or 0.8). Aura starts processing sooner after a sentence, feeling
+# immediately "snappy".
 
 
 
