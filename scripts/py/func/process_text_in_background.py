@@ -748,7 +748,7 @@ def apply_all_rules_may_until_stable(processed_text, fuzzy_map_pre, logger,
     a_rule_matched = False
     if new_processed_text is False:
         #made_a_change_in_cycle = False
-        log4DEV("new_processed_text is return ... None", logger)
+        log4DEV("new_processed_text is return … None", logger)
 
         return new_processed_text, None, skip_list, privacy_taint_occurred
 
@@ -814,7 +814,6 @@ def apply_all_rules_may_until_stable(processed_text, fuzzy_map_pre, logger,
 
             # Track global taint for this function execution
 
-            # ... (Jetzt kommt dein if is_private: Block) ...
             # for replacement, match_phrase, threshold, options_dict in fuzzy_map_pre:
 
             # logger.info(f"252: 🔁??? threshold: '{threshold}' based on pattern '{match_phrase}'")
@@ -1539,7 +1538,7 @@ def process_text_in_background(logger,
                 log4DEV(f"if ({not regex_pre_is_replacing_all}"
                     f" and not {is_only_number}"
                     f" and 📚📚'LanguageTool'📚📚 not in SkipList:{skip_list} "
-                    f" and not ( ... {processed_text}",logger)
+                    f" and not ( … {processed_text}",logger)
 
             # print(f":st: \n new_processed_text={new_processed_text} processed_text={processed_text} 1317\n\n", logger)
 
@@ -1637,7 +1636,7 @@ def process_text_in_background(logger,
                     replacement = resolve_file_replacement(replacement, options_dict, logger)
 
                     if not privacy_taint_occurred:
-                        log4DEV(f'for {replacement}, {match_phrase} ... in fuzzy_map:', logger)
+                        log4DEV(f'for {replacement}, {match_phrase} … in fuzzy_map:', logger)
 
                     # logger.info(
                     #     f'process_text_in_background.py:549 in fuzzy_map:'
@@ -1659,7 +1658,6 @@ def process_text_in_background(logger,
 
                     #log4DEV(f"skip_list: {skip_list}", logger)
 
-                    # ... Rest deiner Logik
                     # logger.info(f"Flags: {flags}, Skip List: {skip_list}")
                     if skip_list:
                         log4DEV(f"Skip List:{skip_list} ==> sys.exit(1)",logger)
@@ -2130,7 +2128,9 @@ def sanitize_transcription_start(raw_text: str) -> str:
 
     It iterates through the string to find the first alphanumeric character
     (respecting Unicode, so it works for Cyrillic, CJK, etc.) and returns
-    the substring from that point onward. Also cleans BOM and ZWSP.
+
+    the substring from that point onward. Also cleans BOM and ZWSP,
+    preserving trailing whitespace (e.g. from ADD_TO_SENCTENCE).
     """
     #logging.info(f"Sanitizing raw text: '{raw_text[:50]}…'")
 
@@ -2149,7 +2149,9 @@ def sanitize_transcription_start(raw_text: str) -> str:
     # Slice from the first valid character and then perform other cleanup
     clean_text = raw_text[start_index:]
     clean_text = clean_text.lstrip('\uFEFF')
-    clean_text = clean_text.replace('\u200b', '').strip()
+
+    # Use lstrip() only; strip() would remove trailing sentence spaces.
+    clean_text = clean_text.replace('\u200b', '').lstrip()
 
     #logging.info(f"Returning sanitized text: '{clean_text[:50]}…'")
     return clean_text
@@ -2317,7 +2319,7 @@ def apply_all_rules_until_stable(text, rules_map, logger_instance, interface, ru
             # 4. Logging (Simplified)
             # if rule_is_private:
             # if settings.DEV_MODE:
-            #    logger_instance.info(f"🔒 Apply Private Rule (Source: ...)")
+            #    logger_instance.info(f"🔒 Apply Private Rule (Source: …)")
 
 
 
@@ -2595,7 +2597,7 @@ def apply_all_rules_until_stable(text, rules_map, logger_instance, interface, ru
                         if 'fullMatchStop' not in skip_list:
                             break
 
-                else:  # Dieser Block wird ausgeführt, wenn es KEIN fullmatch gab
+                else:  # used when not full-match 
 
                     # NO MATCH AT ALL
                     if is_inner_rule and replacement_text:

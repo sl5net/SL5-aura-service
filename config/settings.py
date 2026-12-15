@@ -239,7 +239,7 @@ PLUGINS_ENABLED = {
 # count_loud▉
 
 # needs restart. implemented in the python part:
-ADD_TO_SENCTENCE = "."
+ADD_TO_SENCTENCE = ". "
 # set ADD_TO_SENCTENCE = "" when you dont want it.
 
 FILE4REPLACEMENT_USE = True
