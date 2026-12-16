@@ -1,12 +1,14 @@
-# Acciones de reglas avanzadas: ejecución de scripts de Python
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../advanced-scripting.md).*
 
-Este documento describe cómo ampliar la funcionalidad de reglas simples de reemplazo de texto mediante la ejecución de scripts Python personalizados. Esta poderosa característica le permite crear respuestas dinámicas, interactuar con archivos, llamar a API externas e implementar lógica compleja directamente dentro de su flujo de trabajo de reconocimiento de voz.
+# Advanced Rule Actions: Executing Python Scripts
 
-## El concepto central: `on_match_exec`
+Este documento describe cómo ampliar la funcionalidad de reglas simples de reemplazo de texto ejecutando scripts Python personalizados. Esta potente característica le permite crear respuestas dinámicas, interactuar con archivos, llamar API externas e implementar lógica compleja directamente dentro de su flujo de trabajo de reconocimiento del discurso.
 
-En lugar de simplemente reemplazar texto, ahora puede indicarle a una regla que ejecute uno o más scripts de Python cuando su patrón coincida. Esto se hace agregando una clave `on_match_exec` al diccionario de opciones de la regla.
+## The Core Concept: `on_match_exec`
 
-La función principal del Servicio es recibir información sobre el partido:
+En lugar de simplemente reemplazar texto, ahora puedes decir una regla para ejecutar uno o más scripts Python cuando su patrón coincide. Esto se hace agregando una clave `on_match_exec` al diccionario de opciones de la regla.
+
+El trabajo primario del Servicio es recibir información sobre el partido:
 
 ```
 match_data = {
@@ -17,12 +19,12 @@ match_data = {
 }
 ```
 
-Y luego, realice una acción y devuelva una cadena final que se utilizará como nuevo texto.
+Y luego, realizar una acción, y devolver una cadena final que se utilizará como el nuevo texto.
 
 
-### Estructura de reglas
+### Rule Structure
 
-Una regla con una acción de script tiene este aspecto:
+Una regla con una acción de script se ve así:
 
 ```python
 # In your map file (e.g., config/maps/.../de-DE/my_rules.py)
@@ -44,43 +46,43 @@ FUZZY_MAP_pre = [
     ),
 ]
 ```
-**Puntos clave:**
-- El valor `on_match_exec` debe ser una **lista**.
-- Los scripts se encuentran en el mismo directorio que el archivo de mapa, por lo que `CONFIG_DIR / 'script_name.py'` es la forma recomendada de definir la ruta.
+*Puntos clave*
+- El valor `on_match_exec` debe ser una lista **.
+- Los scripts están ubicados en el mismo directorio que el archivo de mapa, por lo que `CONFIG_DIR / 'script_name.py'` es la forma recomendada para definir la ruta.
 
 ---
 
 ## Creando un script ejecutable
 
-Para que el sistema utilice su script, debe seguir dos reglas simples:
-1. Debe ser un archivo Python válido (por ejemplo, `my_script.py`).
-2. Debe contener una función denominada `ejecutar (match_data)`.
+Para que el sistema use su script, debe seguir dos reglas simples:
+1.  Debe ser un archivo Python válido (por ejemplo, `my_script.py`).
+2.  Debe contener una función llamada `execute(match_data)`.
 
-### La función `ejecutar(match_data)`
+### The `execute(match_data)` Function
 
-Este es el punto de entrada estándar para todos los scripts ejecutables. El sistema llamará automáticamente a esta función cuando la regla coincida.
+Este es el punto de entrada estándar para todos los scripts ejecutables. El sistema llamará automáticamente esta función cuando la regla coincida.
 
-- **`match_data` (dict):** Un diccionario que contiene todo el contexto sobre la coincidencia.
-- **Valor de retorno (cadena):** La función **debe** devolver una cadena. Esta cadena se convertirá en el nuevo texto procesado.
+- **`match_data` (dict):** Un diccionario que contiene todo el contexto del partido.
+- ** Valor de retorno (str):** La función ** debe devolver una cadena. Esta cadena se convertirá en el nuevo texto procesado.
 
-### El diccionario `match_data`
+### The `match_data` Dictionary
 
-Este diccionario es el puente entre la aplicación principal y su script. Contiene las siguientes claves:
+Este diccionario es el puente entre la aplicación principal y su script. Contiene las siguientes teclas:
 
-* `'original_text'` (cadena): La cadena de texto completo *antes* de aplicar cualquier reemplazo de la regla actual.
-* `'text_after_replacement'` (cadena): El texto *después* de que se aplicó la cadena de reemplazo básica de la regla, pero *antes* de que se llamara su script. (Si el reemplazo es ``, será lo mismo que `original_text`).
-* `'regex_match_obj'` (re.Match): El objeto oficial de coincidencia de expresiones regulares de Python. Esto es extremadamente poderoso para acceder a **grupos de captura**. Puede utilizar `match_obj.group(1)`, `match_obj.group(2)`, etc.
-* `'rule_options'` (dict): El diccionario de opciones completo para la regla que activó el script.
+*   `'original_text'` (str): Se aplicó la cadena completa de texto *antes* cualquier sustitución de la norma actual.
+*   `'text_after_replacement'` (str): El texto *después de* se aplicó la cadena de reemplazo básica de la regla, pero *antes* su script fue llamado. (Si el reemplazo es '`, this will be the same as `original text`).
+*   `'regex_match_obj'` (re.Match): El objeto de partido oficial Python regex. Esto es extremadamente poderoso para acceder a grupos **captura**. Puede utilizar `match_obj.group(1)`, `match_obj.group(2)`, etc.
+*   `'rule_options'` (dict): El diccionario de opciones completas para la regla que activa el script.
 
 ---
 
 ## Ejemplos
 
-### Ejemplo 1: Obtener la hora actual (respuesta dinámica)
+### Ejemplo 1: Consiguiendo el tiempo actual (Respuesta Dinámica)
 
-Este script devuelve un saludo personalizado según la hora del día.
+Este script devuelve un saludo personalizado basado en el tiempo del día.
 
-**1. La regla (en su archivo de mapa):**
+**1. La Regla (en su archivo del mapa):**
 ```python
 ('', r'\b(what time is it|uhrzeit)\b', 95, {
     'command_flags': re.IGNORECASE,
@@ -88,7 +90,7 @@ Este script devuelve un saludo personalizado según la hora del día.
 }),
 ```
 
-**2. El script (`get_current_time.py`):**
+**2. El Script (`get_current_time.py`):**
 ```python
 from datetime import datetime
 import random
@@ -112,15 +114,15 @@ def execute(match_data):
     ]
     return random.choice(responses)
 ```
-**Uso:**
-> **Entrada:** "qué hora es"
-> **Salida:** "¡Buenas tardes! Actualmente son las 14:30".
+**Usage:**
+> **Introducción: * ¿Qué hora es?
+> ¡Buenas tardes! Actualmente son las 14:30".
 
-### Ejemplo 2: Calculadora simple (usando grupos de captura)
+### Ejemplo 2: Calculadora simple (Usando grupos de captura)
 
-Este script utiliza grupos de captura de la expresión regular para realizar un cálculo.
+Este script utiliza grupos de captura del regex para realizar un cálculo.
 
-**1. La regla (en su archivo de mapa):**
+**1. La Regla (en su archivo del mapa):**
 ```python
 ('', r'calculate (\d+) (plus|minus) (\d+)', 98, {
     'command_flags': re.IGNORECASE,
@@ -128,7 +130,7 @@ Este script utiliza grupos de captura de la expresión regular para realizar un 
 }),
 ```
 
-**2. El script (`calculadora.py`):**
+**2. El Script (`calculator.py`):**
 ```python
 def execute(match_data):
     """Performs a simple calculation based on regex capture groups."""
@@ -150,15 +152,15 @@ def execute(match_data):
     except (ValueError, IndexError):
         return "I couldn't understand the numbers in your request."
 ```
-**Uso:**
-> **Entrada:** "calcular 55 más 10"
-> **Salida:** "El resultado es 65."
+**Usage:**
+> ** Entrada:** "calculado 55 más 10"
+> **Resultado:** "El resultado es 65".
 
-### Ejemplo 3: Lista de compras persistente (E/S de archivos)
+### Ejemplo 3: Lista de Compras Persistentes (File I/O)
 
-Este ejemplo muestra cómo un script puede manejar múltiples comandos (agregar, mostrar) inspeccionando el texto original del usuario y cómo puede conservar datos escribiendo en un archivo.
+Este ejemplo muestra cómo un script puede manejar múltiples comandos (cerrar, mostrar) inspeccionando el texto original del usuario, y cómo puede persistir datos escribiendo a un archivo.
 
-**1. Las reglas (en su archivo de mapa):**
+**1. The Rules (in your map file):**
 ```python
 # Rule for adding items
 ('', r'add (.*) to the shopping list', 95, {
@@ -173,7 +175,7 @@ Este ejemplo muestra cómo un script puede manejar múltiples comandos (agregar,
 }),
 ```
 
-**2. El guión (`shopping_list.py`):**
+**2. El Script (`shopping_list.py`):**
 ```python
 from pathlib import Path
 
@@ -202,18 +204,20 @@ def execute(match_data):
         
     return "I'm not sure what to do with the shopping list."
 ```
-**Uso:**
-> **Entrada 1:** "agregar leche a la lista de compras"
-> **Salida 1:** "Está bien, agregué 'leche' a la lista de compras".
+**Usage:**
+> **Introducción 1:** "Lleva leche a la lista de compras"
+> Producto 1: Bien, he añadido "leche" a la lista de compras.
 >
-> **Entrada 2:** "mostrar la lista de compras"
-> **Salida 2:** "En la lista tienes: leche."
+> ** Entrada 2:** "Mostrar la lista de compras"
+> Producto 2: En la lista que tienes: leche.
 
 ---
 
-## Mejores prácticas
+## Best Practices
 
-- **Un trabajo por script:** Mantenga los scripts enfocados en una sola tarea (por ejemplo, `calculator.py` solo calcula).
-- **Manejo de errores:** Siempre incluya la lógica de su script en un bloque `try...except` para evitar que bloquee toda la aplicación. Devuelve un mensaje de error fácil de usar del bloque "excepto".
-- **Bibliotecas externas:** Puede utilizar bibliotecas externas (como `solicitudes` o `wikipedia-api`), pero debe asegurarse de que estén instaladas en su entorno Python (`pip install <nombre-biblioteca>`).
-- **Seguridad:** Tenga en cuenta que esta función puede ejecutar cualquier código Python. Utilice únicamente scripts de fuentes confiables.
+-   *Un trabajo por guión* Mantenga los scripts enfocados en una sola tarea (por ejemplo, `calculator.py` solo calcula).
+-   **Manejo del espejo:** Envuelve siempre la lógica de tu script en un bloque `try...except` para evitar que se estrelle toda la aplicación. Devuelve un mensaje de error fácil de usar del bloque `except`.
+-   * Bibliotecas externas* Puede utilizar bibliotecas externas (como `requests` o `wikipedia-api`), pero debe asegurarse de que están instaladas en su entorno Python (`pip install <library-name>`).
+-   *Seguridad* Tenga en cuenta que esta característica puede ejecutar cualquier código Python. Sólo use scripts de fuentes de confianza.
+-   **Persistencia del ciclo de vida del usuario:** Los scripts registrados en `on_match_exec` se cargan a través de `spec.loader.exec_module` (`load_module_from_path`), por lo que las variables de nivel del módulo no persisten fiablemente en los desencadenantes. Estado persista en disco (por ejemplo a través de JSON en `Path(__file__).resolve().parent / "state.json"`), como se muestra en el ejemplo `shopping_list.py` y el plugin `random_reminder_loop`.
+

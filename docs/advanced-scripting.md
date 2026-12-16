@@ -217,5 +217,7 @@ def execute(match_data):
 -   **Error Handling:** Always wrap your script's logic in a `try...except` block to prevent it from crashing the entire application. Return a user-friendly error message from the `except` block.
 -   **External Libraries:** You can use external libraries (like `requests` or `wikipedia-api`), but you must ensure they are installed in your Python environment (`pip install <library-name>`).
 -   **Security:** Be aware that this feature can execute any Python code. Only use scripts from trusted sources.
+-   **Module Lifecycle & State Persistence:** Scripts registered in `on_match_exec` are loaded via `spec.loader.exec_module` (`load_module_from_path`), so module-level variables do not reliably persist across triggers. Persist state on disk (for example via JSON in `Path(__file__).resolve().parent / "state.json"`), as shown in the `shopping_list.py` example and the `random_reminder_loop` plugin.
+
 
 

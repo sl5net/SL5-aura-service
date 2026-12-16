@@ -1,16 +1,30 @@
-# Actions de règles avancées : exécution de scripts Python
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../advanced-scripting.md).*
 
-Ce document décrit comment étendre les fonctionnalités des règles simples de remplacement de texte en exécutant des scripts Python personnalisés. Cette fonctionnalité puissante vous permet de créer des réponses dynamiques, d'interagir avec des fichiers, d'appeler des API externes et de mettre en œuvre une logique complexe directement dans votre flux de travail de reconnaissance vocale.
+# Actions avancées de la règle: Exécution des scripts Python
 
-## Le concept de base : `on_match_exec`
+Ce document décrit comment étendre la fonctionnalité des règles de remplacement de texte simple en exécutant des scripts Python personnalisés. Cette fonctionnalité puissante vous permet de créer des réponses dynamiques, d'interagir avec des fichiers, d'appeler des API externes et de mettre en œuvre une logique complexe directement dans votre flux de travail de reconnaissance vocale.
 
-Au lieu de simplement remplacer du texte, vous pouvez désormais demander à une règle d'exécuter un ou plusieurs scripts Python lorsque son modèle correspond. Cela se fait en ajoutant une clé `on_match_exec` au dictionnaire d'options de la règle.
+## Le concept de base : `on_match_exec`
 
-La tâche principale du script consiste à recevoir des informations sur la correspondance, à effectuer une action et à renvoyer une chaîne finale qui sera utilisée comme nouveau texte.
+Au lieu de simplement remplacer le texte, vous pouvez maintenant dire à une règle d'exécuter un ou plusieurs scripts Python lorsque son motif correspond. Ceci est fait en ajoutant une clé `on_match_exec` au dictionnaire des options de la règle.
 
-### Structure des règles
+Le principal travail du Service consiste à recevoir des renseignements sur le match :
 
-Une règle avec une action de script ressemble à ceci :
+```
+match_data = {
+    'original_text': original_text_for_script,
+    'text_after_replacement': new_current_text,
+    'regex_match_obj': match_obj,  # Wir haben es bereits von re.fullmatch
+    'rule_options': options_dict
+}
+```
+
+Puis, exécutez une action et retournez une chaîne finale qui sera utilisée comme nouveau texte.
+
+
+Structure des règles
+
+Une règle avec une action de script ressemble à ceci:
 
 ```python
 # In your map file (e.g., config/maps/.../de-DE/my_rules.py)
@@ -21,7 +35,7 @@ CONFIG_DIR = Path(__file__).parent
 
 FUZZY_MAP_pre = [
     (
-        None,  # The replacement string is often None, as the script generates the final text.
+        '',  # The replacement string is often , as the script generates the final text.
         r'what time is it', # The regex pattern to match.
         95, # The confidence threshold.
         {
@@ -32,51 +46,51 @@ FUZZY_MAP_pre = [
     ),
 ]
 ```
-**Points clés :**
+** Points clés:**
 - La valeur `on_match_exec` doit être une **list**.
-- Les scripts se trouvent dans le même répertoire que le fichier map, c'est pourquoi `CONFIG_DIR / 'script_name.py'` est la manière recommandée pour définir le chemin.
+- Les scripts sont situés dans le même répertoire que le fichier map, c'est pourquoi `CONFIG_DIR / 'script_name.py'` est la manière recommandée pour définir le chemin.
 
 ---
 
-## Création d'un script exécutable
+Créer un script exécutable
 
-Pour que le système utilise votre script, il doit suivre deux règles simples :
-1. Il doit s'agir d'un fichier Python valide (par exemple, `my_script.py`).
-2. Il doit contenir une fonction nommée `execute(match_data)`.
+Pour que le système utilise votre script, il doit suivre deux règles simples:
+1.  Il doit être un fichier Python valide (par exemple, `my_script.py`).
+2.  Il doit contenir une fonction nommée `execute(match_data)`.
 
-### La fonction `execute(match_data)`
+La fonction `execute(match_data)`
 
-Il s'agit du point d'entrée standard pour tous les scripts exécutables. Le système appellera automatiquement cette fonction lorsque la règle correspond.
+C'est le point d'entrée standard pour tous les scripts exécutables. Le système appelle automatiquement cette fonction lorsque la règle correspond.
 
-- **`match_data` (dict) :** Un dictionnaire contenant tout le contexte de la correspondance.
-- **Valeur de retour (str) :** La fonction **doit** renvoyer une chaîne. Cette chaîne deviendra le nouveau texte traité.
+- **`match_data` (dict):** Un dictionnaire contenant tout le contexte de la correspondance.
+- **Valeur de retour (str):** La fonction **must** retourne une chaîne. Cette chaîne deviendra le nouveau texte traité.
 
-### Le dictionnaire `match_data`
+Le dictionnaire `match_data`
 
-Ce dictionnaire constitue le pont entre l'application principale et votre script. Il contient les clés suivantes :
+Ce dictionnaire est le pont entre l'application principale et votre script. Il contient les clés suivantes:
 
-* ``original_text'` (str) : La chaîne de texte intégral *avant* que tout remplacement de la règle actuelle soit appliqué.
-* ``text_after_replacement'` (str) : Le texte *après* la chaîne de remplacement de base de la règle a été appliqué, mais *avant* que votre script soit appelé. (Si le remplacement est « Aucun », ce sera la même chose que « original_text »).
-* ``regex_match_obj'` (re.Match) : L'objet officiel de correspondance d'expression régulière Python. Ceci est extrêmement puissant pour accéder aux **groupes de capture**. Vous pouvez utiliser `match_obj.group(1)`, `match_obj.group(2)`, etc.
-* `'rule_options'` (dict) : Le dictionnaire complet d'options pour la règle qui a déclenché le script.
+*   `'original_text'` (str): La chaîne de texte complète *avant* tout remplacement de la règle actuelle a été appliqué.
+*   `'text_after_replacement'` (str) : Le texte *après* la chaîne de remplacement de base de la règle a été appliqué, mais *avant* votre script a été appelé. (Si le remplacement est ``, this will be the same as `original text`).
+*   `'regex_match_obj'` (re.Match): L'objet de correspondance officiel de Python regex. C'est extrêmement puissant pour accéder à ** groupes de capture**. Vous pouvez utiliser `match_obj.group(1)`, `match_obj.group(2)`, etc.
+*   `'rule_options'` (dict): Le dictionnaire des options complètes pour la règle qui a déclenché le script.
 
 ---
 
-## Exemples
+Exemples
 
-### Exemple 1 : Obtenir l'heure actuelle (réponse dynamique)
+### Exemple 1: Obtenir l'heure actuelle (Réponse dynamique)
 
-Ce script renvoie un message d'accueil personnalisé en fonction de l'heure de la journée.
+Ce script renvoie une salutation personnalisée basée sur l'heure de la journée.
 
-**1. La règle (dans votre fichier carte) :**
+**1. La règle (dans votre fichier cartographique):**
 ```python
-(None, r'\b(what time is it|uhrzeit)\b', 95, {
+('', r'\b(what time is it|uhrzeit)\b', 95, {
     'command_flags': re.IGNORECASE,
     'on_match_exec': [CONFIG_DIR / 'get_current_time.py']
 }),
 ```
 
-**2. Le script (`get_current_time.py`) :**
+**2. Le Script (`get_current_time.py`):**
 ```python
 from datetime import datetime
 import random
@@ -100,23 +114,23 @@ def execute(match_data):
     ]
     return random.choice(responses)
 ```
-**Usage:**
-> **Entrée :** "quelle heure est-il"
-> **Sortie :** "Bon après-midi ! Il est actuellement 14h30."
+**Utilisation:**
+> **Input:** "quelle heure est-il"
+> **Output:** "Bon après-midi! Il est actuellement 14h30."
 
-### Exemple 2 : Calculatrice simple (utilisant des groupes de capture)
+Exemple 2: Calculatrice simple (utilisation des groupes de capture)
 
-Ce script utilise des groupes de capture de l'expression régulière pour effectuer un calcul.
+Ce script utilise des groupes de capture du regex pour effectuer un calcul.
 
-**1. La règle (dans votre fichier carte) :**
+**1. La règle (dans votre fichier cartographique):**
 ```python
-(None, r'calculate (\d+) (plus|minus) (\d+)', 98, {
+('', r'calculate (\d+) (plus|minus) (\d+)', 98, {
     'command_flags': re.IGNORECASE,
     'on_match_exec': [CONFIG_DIR / 'calculator.py']
 }),
 ```
 
-**2. Le script (`calculator.py`) :**
+**2. Le Script (`calculator.py`):**
 ```python
 def execute(match_data):
     """Performs a simple calculation based on regex capture groups."""
@@ -138,30 +152,30 @@ def execute(match_data):
     except (ValueError, IndexError):
         return "I couldn't understand the numbers in your request."
 ```
-**Usage:**
-> **Saisie :** "calculer 55 plus 10"
-> **Sortie :** "Le résultat est 65."
+**Utilisation:**
+> **Input:** "calculer 55 plus 10"
+> **Output:** "Le résultat est 65."
 
-### Exemple 3 : Liste d'achats persistante (E/S de fichier)
+Exemple 3 : Liste d'achats persistants (dossier E/S)
 
-Cet exemple montre comment un script peut gérer plusieurs commandes (ajout, affichage) en inspectant le texte original de l'utilisateur, et comment il peut conserver les données en écrivant dans un fichier.
+Cet exemple montre comment un script peut gérer plusieurs commandes (ajout, affichage) en inspectant le texte original de l'utilisateur, et comment il peut persister les données en écrivant dans un fichier.
 
-**1. Les règles (dans votre fichier carte) :**
+**1. Les Règles (dans votre fichier cartographique):**
 ```python
 # Rule for adding items
-(None, r'add (.*) to the shopping list', 95, {
+('', r'add (.*) to the shopping list', 95, {
     'command_flags': re.IGNORECASE,
     'on_match_exec': [CONFIG_DIR / 'shopping_list.py']
 }),
 
 # Rule for showing the list
-(None, r'show the shopping list', 95, {
+('', r'show the shopping list', 95, {
     'command_flags': re.IGNORECASE,
     'on_match_exec': [CONFIG_DIR / 'shopping_list.py']
 }),
 ```
 
-**2. Le script (`shopping_list.py`) :**
+**2. Le Script (`shopping_list.py`):**
 ```python
 from pathlib import Path
 
@@ -190,18 +204,20 @@ def execute(match_data):
         
     return "I'm not sure what to do with the shopping list."
 ```
-**Usage:**
-> **Entrée 1 :** "ajouter du lait à la liste de courses"
-> **Sortie 1 :** "D'accord, j'ai ajouté le "lait" à la liste de courses."
+**Utilisation:**
+> **Input 1:** "Ajouter du lait à la liste des achats"
+> ** Sortie 1:** "D'accord, j'ai ajouté "lait" à la liste des courses."
 >
-> **Entrée 2 :** "afficher la liste de courses"
-> **Sortie 2 :** "Sur la liste vous avez : du lait."
+> **Input 2:** "montrer la liste des achats"
+> ** Sortie 2:** "Sur la liste que vous avez: lait."
 
 ---
 
-## meilleures pratiques
+## Meilleures pratiques
 
-- **Un travail par script :** Gardez les scripts concentrés sur une seule tâche (par exemple, `calculator.py` calcule uniquement).
-- **Gestion des erreurs :** Enveloppez toujours la logique de votre script dans un bloc `try...sauf` pour l'empêcher de planter l'ensemble de l'application. Renvoie un message d'erreur convivial à partir du bloc `sauf`.
-- **Bibliothèques externes :** Vous pouvez utiliser des bibliothèques externes (comme `requests` ou `wikipedia-api`), mais vous devez vous assurer qu'elles sont installées dans votre environnement Python (`pip install <library-name>`).
-- **Sécurité :** Sachez que cette fonctionnalité peut exécuter n'importe quel code Python. Utilisez uniquement des scripts provenant de sources fiables.
+-   **Un emploi par scénario:** Gardez les scripts concentrés sur une seule tâche (par exemple, `calculator.py` calcule seulement).
+-   **Manipulation d'erreurs :** Enveloppez toujours la logique de votre script dans un bloc `try...except` pour l'empêcher de planter toute l'application. Retourne un message d'erreur convivial du bloc `except`.
+-   **Bibliothèques extérieures** Vous pouvez utiliser des bibliothèques externes (comme `requests` ou `wikipedia-api`), mais vous devez vous assurer qu'elles sont installées dans votre environnement Python (`pip install <library-name>`).
+-   **Sécurité** Soyez conscient que cette fonctionnalité peut exécuter n'importe quel code Python. Utilisez seulement des scripts de sources de confiance.
+-   **Module Lifecycle & State Persistence:** Les scripts enregistrés dans `on_match_exec` sont chargés via `spec.loader.exec_module` (`load_module_from_path`), de sorte que les variables de niveau module ne persistent pas de façon fiable sur les déclencheurs. État persiste sur disque (par exemple via JSON dans `Path(__file__).resolve().parent / "state.json"`), comme indiqué dans l'exemple `shopping_list.py` et le plugin `random_reminder_loop`.
+
