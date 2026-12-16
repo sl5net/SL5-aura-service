@@ -20,12 +20,18 @@ AURA ـﻟ Bergfreunde ﺕﺎﺠﺘﻨﻤﻟﺍ ﻦﻋ ﺚﺤﺒﻠﻟ ﺪﻋﺎ
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/import_catalog.py --source path/to/catalog.json
 ```
 
-ﺓﺩﻭﺪﺤﻣ ﺔﻴﺣ ﺔﻨﻴﻋ ﺭﺎﻀﺣﺇ ##
+# Bounded Live Sample Fetch
 
-:(ﻅﻮﻔﺤﻣ ﺮﺼﻨﻋ ﻞﻜﻟ ﺮﺷﺎﺒﻤﻟﺍ ﻡﺪﻘﺘﻟﺍ ﺔﻋﺎﺒﻃﻭ ،ﺔﻴﻧﺎﺛ 1.5 ﻦﻋ ﻞﻘﻳ ﻻ﻿ ﺮﻴﺧﺄﺗ
+(أ) عينة نصية صغيرة ومحدودة الأسعار (مجهزة بـ 200 بند، والحد الأدنى من التأخير البالغ 1.5 بندا، وطباعة التقدم المحرز في كل بند منقذ):
 
 ```bash
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 100
+```
+
+لاستقبال منتجات فريدة إضافية دون إعادة تحميلها من قبل على وحدات خفض الانبعاثات/الوحدات المملوكة للوحدات، تمرير `--append`:
+
+```bash
+PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 200 --append
 ```
 
 ```bash

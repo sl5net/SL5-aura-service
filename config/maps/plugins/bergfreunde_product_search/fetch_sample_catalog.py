@@ -275,6 +275,7 @@ def load_robots_parser(
     return rp
 
 
+
 def collect_candidate_urls(
     session: requests.Session,
     rp: urllib.robotparser.RobotFileParser,
@@ -282,23 +283,28 @@ def collect_candidate_urls(
     max_urls: int,
     delay: float,
     url_filter: str,
+    skip_urls: set[str] | None = None,
 ) -> list[str]:
     """Collect bounded candidate URLs from sitemap index or urlset."""
     if not rp.can_fetch(USER_AGENT, sitemap_url):
         return []
+    known = skip_urls or set()
     resp = session.get(sitemap_url, timeout=15)
     resp.raise_for_status()
     sub_sitemaps, direct_urls = parse_sitemap_urls(resp.content)
 
     pattern = re.compile(url_filter, re.IGNORECASE) if url_filter else None
     candidates = [
-        u for u in direct_urls
-        if (not pattern or pattern.search(u)) and rp.can_fetch(USER_AGENT, u)
+        u
+        for u in direct_urls
+        if u not in known
+        and (not pattern or pattern.search(u))
+        and rp.can_fetch(USER_AGENT, u)
     ]
     if len(candidates) >= max_urls:
         return candidates[:max_urls]
 
-    for child_url in sub_sitemaps[:5]:
+    for child_url in sub_sitemaps:
         if len(candidates) >= max_urls:
             break
         if not rp.can_fetch(USER_AGENT, child_url):
@@ -311,12 +317,29 @@ def collect_candidate_urls(
         for page_url in child_pages:
             if len(candidates) >= max_urls:
                 break
-            if (not pattern or pattern.search(page_url)) and rp.can_fetch(
-                USER_AGENT,
-                page_url,
+            if (
+                page_url not in known
+                and (not pattern or pattern.search(page_url))
+                and rp.can_fetch(USER_AGENT, page_url)
             ):
                 candidates.append(page_url)
     return candidates[:max_urls]
+
+
+def load_existing_records(output_path: Path) -> list[dict[str, str]]:
+    """Load existing sampled product records for incremental append mode."""
+    if not output_path.exists():
+        return []
+    try:
+        with output_path.open("r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        return (
+            [item for item in data if isinstance(item, dict)]
+            if isinstance(data, list)
+            else []
+        )
+    except (OSError, json.JSONDecodeError):
+        return []
 
 
 def fetch_products(
@@ -325,10 +348,14 @@ def fetch_products(
     delay: float,
     url_filter: str,
     logger: logging.Logger,
+    existing_records: list[dict[str, str]] | None = None,
 ) -> list[dict[str, str]]:
     """Fetch bounded JSON-LD product records respecting robots.txt."""
     safe_limit = max(1, min(limit, MAX_SAFE_LIMIT))
     safe_delay = max(delay, MIN_SAFE_DELAY)
+    prior = existing_records or []
+    seen_urls = {r.get("url", "") for r in prior if r.get("url")}
+    seen_skus = {r.get("sku", "") for r in prior if r.get("sku")}
 
     session = requests.Session()
     session.headers.update({"User-Agent": USER_AGENT})
@@ -345,9 +372,9 @@ def fetch_products(
         max_urls=safe_limit * 2,
         delay=safe_delay,
         url_filter=url_filter,
+        skip_urls=seen_urls,
     )
     records: list[dict[str, str]] = []
-
     total_urls = len(urls)
     for idx, page_url in enumerate(urls, start=1):
         if len(records) >= safe_limit:
@@ -360,16 +387,16 @@ def fetch_products(
         if resp.status_code != 200:
             continue
         record = build_product_record(resp.text, page_url)
-        if record is not None:
-            records.append(record)
-            print(
-                f"[{len(records)}/{safe_limit}] "
-                f"(checked {idx}/{total_urls}) {record['name']}",
-                flush=True,
-            )
-            
+        if record is None or record["sku"] in seen_skus:
+            continue
+        seen_skus.add(record["sku"])
+        records.append(record)
+        print(
+            f"[{len(records)}/{safe_limit}] "
+            f"(checked {idx}/{total_urls}) {record['name']}",
+            flush=True,
+        )
     return records
-
 
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments for bounded sample catalog fetching."""
@@ -400,11 +427,17 @@ def parse_args() -> argparse.Namespace:
         default="",
         help="Optional regex to filter product URLs.",
     )
+
     parser.add_argument(
         "--output",
         type=Path,
         default=base_dir / "sampled_products.json",
         help="Output JSON file compatible with import_catalog.py.",
+    )
+    parser.add_argument(
+        "--append",
+        action="store_true",
+        help="Skip previously sampled URLs/SKUs and append new items.",
     )
     return parser.parse_args()
 
@@ -413,17 +446,23 @@ def main() -> int:
     """Fetch bounded product sample and save JSON output."""
     logger = configure_logger()
     args = parse_args()
+    existing = load_existing_records(args.output) if args.append else []
     try:
-        records = fetch_products(
+        new_records = fetch_products(
             sitemap_url=args.sitemap,
             limit=args.limit,
             delay=args.delay,
             url_filter=args.url_filter,
             logger=logger,
+            existing_records=existing,
         )
+        records = existing + new_records
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("w", encoding="utf-8") as handle:
             json.dump(records, handle, ensure_ascii=False, indent=2)
+            
+            
+            
     except (requests.RequestException, ET.ParseError, OSError, ValueError) as exc:
 
         logger.error("Sample fetch failed: %s", exc)

@@ -102,17 +102,33 @@ def load_catalog_records(source_path: Path) -> list[dict[str, str]]:
     raise ValueError(f"Unsupported catalog extension: {suffix}")
 
 
+
+def deduplicate_by_sku(
+    records: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    """Return records deduplicated by non-empty SKU preserving order (pure)."""
+    seen: set[str] = set()
+    unique: list[dict[str, str]] = []
+    for record in records:
+        sku = record.get("sku", "")
+        if not sku or not record.get("name") or sku in seen:
+            continue
+        seen.add(sku)
+        unique.append(record)
+    return unique
+
+
 def rebuild_sqlite_index(
     db_path: Path,
     records: list[dict[str, str]],
 ) -> int:
     """Create or replace SQLite tables and rebuild FTS5 search index."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    unique_records = deduplicate_by_sku(records)
     rows = [
         tuple(record[field] for field in REQUIRED_FIELDS)
-        for record in records
-        if record["sku"] and record["name"]
-    ]
+        for record in unique_records
+    ]    
     with sqlite3.connect(db_path) as conn:
         conn.execute(
             """
