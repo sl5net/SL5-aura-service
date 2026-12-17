@@ -28,6 +28,12 @@ PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/import_catal
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 100
 ```
 
+이전에 저장된 URL/SKUs를 다시 다운로드하지 않고 추가 고유 제품을 넣으려면 `--append`를 통과하십시오.
+
+```bash
+PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 200 --append
+```
+
 ```bash
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/import_catalog.py --source config/maps/plugins/bergfreunde_product_search/sampled_products.json
 ```

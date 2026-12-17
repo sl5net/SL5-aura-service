@@ -28,6 +28,12 @@ Wypełnia małą, ograniczoną rate- próbkę tekstu (ograniczoną do 200 pozycj
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 100
 ```
 
+Aby pobrać dodatkowe unikalne produkty bez ponownego pobierania wcześniej zapisane adresy URL / SKU, przejść `--append`:
+
+```bash
+PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 200 --append
+```
+
 ```bash
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/import_catalog.py --source config/maps/plugins/bergfreunde_product_search/sampled_products.json
 ```

@@ -28,6 +28,12 @@ Fetches uma amostra de texto pequena, limitada por taxa (capped em 200 itens, at
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 100
 ```
 
+Para obter produtos exclusivos adicionais sem voltar a baixar URLs/SKUs previamente salvos, passe `--append`:
+
+```bash
+PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/fetch_sample_catalog.py --limit 200 --append
+```
+
 ```bash
 PYTHONUTF8=1 python3 config/maps/plugins/bergfreunde_product_search/import_catalog.py --source config/maps/plugins/bergfreunde_product_search/sampled_products.json
 ```
