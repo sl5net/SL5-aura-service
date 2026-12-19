@@ -1,5 +1,7 @@
 # scripts/py/func/main.py
 
+
+import os
 import threading
 import time
 from pathlib import Path
@@ -116,7 +118,30 @@ def main(logger, loaded_models, config, suspicious_events, recording_time, activ
                                            test_output_dir,
                                            time.time(),
                                            config['languagetool_process'],
+
                                            output_dir_override=test_output_dir)
+
+                if (
+                        getattr(settings, "ENABLE_WAKE_WORD", False)
+                        and getattr(settings, "WAKE_WORD_AUTO_START", False)
+                        and not os.getenv("CI")
+                        and os.getenv("AURA_SELF_TEST_RUNNING") != "1"
+                ):
+                    if getattr(settings, "WAKE_WORD_START_SUSPENDED", True):
+                        suspend_flag = (
+                                TMP_DIR / "sl5_aura" / "aura_vosk_suspended.flag"
+                        )
+                        suspend_flag.parent.mkdir(parents=True, exist_ok=True)
+                        suspend_flag.touch()
+                    handle_trigger(
+                        logger,
+                        loaded_models,
+                        suspicious_events,
+                        project_root,
+                        TMP_DIR,
+                        recording_time,
+                        active_lt_url,
+                    )
 
             if trigger_event.is_set():
                 trigger_event.clear()  # Reset for the next trigger

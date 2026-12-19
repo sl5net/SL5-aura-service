@@ -109,7 +109,10 @@ def handle_trigger(
     session_id = object() # Wir verwenden ein Dummy-Objekt als einzigartige ID
 
     logger.info("🎬🏁 Trigger received. Starting new dictation session.")
-    set_overlay_state("recording")
+
+    suspend_flag = TMP_DIR / "sl5_aura" / "aura_vosk_suspended.flag"
+    set_overlay_state("suspended" if suspend_flag.exists() else "recording")
+    
     dictation_session_active.set()
 
     # --- Select a model safely ---
@@ -207,9 +210,12 @@ def handle_trigger(
                                     state = "idle"
                                 set_overlay_state(state)
 
+
                     with processing_lock:
                         active_processing_count += 1
-                    set_overlay_state("processing")
+                    if not suspend_flag.exists():
+                        set_overlay_state("processing")
+                    
                     thread = threading.Thread(
                         target=_run_background, args=(text_chunk,)
                     )

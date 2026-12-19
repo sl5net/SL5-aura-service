@@ -21,10 +21,14 @@ SERVICE_START_OPTION = 0
 # Option 11: experimental: System will reboot in 8 seconds when its offline.
 
 
-ENABLE_WAKE_WORD = False
+ENABLE_WAKE_WORD = True
 # ENABLE_WAKE_WORD = True: During an active recording session,
-# saying "Teleskop" toggles the system between active and suspended state.
 
+# saying "Teleskop" toggles the system between active and suspended state.
+# Auto-start wake-word listening after models load (no trigger key needed).
+WAKE_WORD_AUTO_START = True
+# When WAKE_WORD_AUTO_START=True, start in suspended state (amber pause icon).
+WAKE_WORD_START_SUSPENDED = True
 
 current_user,_ = determine_current_user()
 print(f'hi, hallo, welcome: {current_user}')
