@@ -1057,6 +1057,12 @@ def process_text_in_background(logger,
        input_source: str = 'mic'
        ):
     
+    suspend_flag = (Path("C:/tmp") if platform.system() == "Windows" else Path(
+        "/tmp")) / "sl5_aura" / "aura_vosk_suspended.flag"
+    is_suspended = suspend_flag.exists()
+    if is_suspended:
+        return ""
+
     new_current_text = None
     processed_text = None
     if settings.DEV_MODE:
