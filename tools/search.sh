@@ -19,11 +19,11 @@ export TERM="${TERM:-dumb}"
 export TERM
 
 
-tmp_dir='/tmp'
-
-SL5NET_AURA_PROJECT_ROOT="$(realpath "$(tr -d '\r' < "$tmp_dir/sl5_aura/sl5net_aura_project_root")")"
-
-cd "$SL5NET_AURA_PROJECT_ROOT"
+PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "Error: tools/search.sh must be run inside a git repository." >&2
+  exit 1
+}
+cd "$PROJECT_ROOT"
 
 # 3) Optional: try clear only if a terminal is attached
 if [ -t 1 ]; then
@@ -160,18 +160,49 @@ if [ "$ALL_EXT" = "false" ] && [ -n "$TARGET_FILES" ]; then
   TARGET_FILES=$(printf '%s\n' "$TARGET_FILES" | grep -E "\.${SEARCH_EXT}$" || true)
 fi
 
+
+# Runs "grep -E"; if the pattern is not valid extended regex (grep exit code 2),
+# warns once per script run and retries with "grep -F" (fixed string) instead.
+# Usage: grep_fallback "<grep_flags>" "<pattern>" ["<file>"]
+# Without <file>, reads the search input from stdin.
+GREP_FALLBACK_WARNED=false
+grep_fallback() {
+  local flags="$1" pat="$2" file="${3:-}"
+  local input out status
+  if [ -n "$file" ]; then
+    out=$(grep $flags -E -- "$pat" "$file" 2>/dev/null)
+  else
+    input=$(cat)
+    out=$(printf '%s\n' "$input" | grep $flags -E -- "$pat" 2>/dev/null)
+  fi
+  status=$?
+  if [ "$status" -eq 2 ]; then
+    if [ "$GREP_FALLBACK_WARNED" = "false" ]; then
+      echo "Warning: pattern '$pat' is not valid extended regex (-E). Falling back to fixed-string search (-F)." >&2
+      GREP_FALLBACK_WARNED=true
+    fi
+    if [ -n "$file" ]; then
+      grep $flags -F -- "$pat" "$file" 2>/dev/null
+    else
+      printf '%s\n' "$input" | grep $flags -F -- "$pat" 2>/dev/null
+    fi
+    return 0
+  fi
+  [ "$status" -eq 0 ] && printf '%s\n' "$out"
+  return 0
+}
 do_search() {
   local cur_pat="$1"
   printf '%s\n' "$TARGET_FILES" | \
     while IFS= read -r f; do
-      [ -n "$f" ] && [ -f "$f" ] && grep $GREP_FLAGS -E "$cur_pat" "$f" 2>/dev/null || true
+      [ -n "$f" ] && [ -f "$f" ] && grep_fallback "$GREP_FLAGS" "$cur_pat" "$f"
     done
 }
 
 if [ "$ignore_comments" = "true" ]; then
   matches=$(do_search "$PATTERN" \
   | sed 's/[[:space:]]*#.*$//' \
-  | { grep $MATCH_FLAGS -E -- "$PATTERN" || true; } \
+  | grep_fallback "$MATCH_FLAGS" "$PATTERN" \
   | { head -n 201; } || true )
 else
   matches=$( { do_search "$PATTERN" | head -n 201; } || true )
@@ -193,7 +224,7 @@ if [ "$count" -gt 29 ] && [[ "$GREP_FLAGS" != *"-w"* && "$PATTERN" != *"\\b"* ]]
   REFINED_PATTERN="\\b(${PATTERN})\\b"
 
   if [ "$ignore_comments" = "true" ]; then
-    refined_matches=$(do_search "$REFINED_PATTERN" | sed 's/[[:space:]]*#.*$//' | { grep $MATCH_FLAGS -E -- "$REFINED_PATTERN" || true; } | { head -n 201; } || true)
+    refined_matches=$(do_search "$REFINED_PATTERN" | sed 's/[[:space:]]*#.*$//' | grep_fallback "$MATCH_FLAGS" "$REFINED_PATTERN" | { head -n 201; } || true)
   else
     refined_matches=$( { do_search "$REFINED_PATTERN" | head -n 201; } || true )
   fi
