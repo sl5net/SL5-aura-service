@@ -18,7 +18,7 @@
 
 | ﺭﻮﻄﻣ 💻u200d🧑 | ﻢﻠﻌﺘﻤﻟﺍ 🎓 | ﻦﻴﺋﺪﺘﺒﻤﻟﺍ 👵 |
 |---|---|---|
-| [grandma-mode](../docs/GettingStarted.i18n/GettingStarted-arlang.md#the-oma-modus-beginner-shortcut): ﻡﻮﻘﺘﺳﻭ ،ﺓﺪﺣﺍﻭ ﺔﻤﻠﻛ ﺐﺘﻛﺍ ﻂﻘﻓ Aura ﻊﻣ ﻢﻠﻌﺗ | ﻲﻗﺎﺒﻟﺎﺑ 
+| [grandma-mode](../docs/GettingStarted-arlang.md#the-oma-modus-beginner-shortcut): ﻡﻮﻘﺘﺳﻭ ،ﺓﺪﺣﺍﻭ ﺔﻤﻠﻛ ﺐﺘﻛﺍ ﻂﻘﻓ Aura ﻊﻣ ﻢﻠﻌﺗ | ﻲﻗﺎﺒﻟﺎﺑ 
 | ﺢﻔﺼﺘﻤﻟﺍ ﻡﺪﺨﺘﺴﻣ ﺕﺎﻬﺟﺍﻭ ،ﺔﻴﻓﺮﻄﻟﺍ/ﺔﻴﺗﻮﺼﻟﺍ ﺮﻣﺍﻭﻷ﻿ﺍ ،Trino + Airflow
 
 [![Energy Consumption](https://api.green-coding.io/v1/ci/badge/get?repo=sl5net/SL5-aura-service&branch=master&workflow=261851628)](https://metrics.green-coding.io/ci.html?repo=sl5net/SL5-aura-service&branch=master&workflow=261851628)
@@ -37,7 +37,7 @@
 (ﻪﺑ ﻰﺻﻮﻣ) ﺐﻳﻮﻟﺍ ﺖﺒﺜﻣﻭ ﺓﺪﺣﺍﻭ ﺓﺮﻘﻨﺑ ﺖﻴﺒﺜﺘﻟﺍ :ﺃ ﺭﺎﻴﺨﻟﺍ ###
 
    :Windows ﻭ macOS ﻭ Linux ﻲﻣﺎﻈﻨﻟ ﻞﻘﺘﺴﻣ ﺖﺒﺜﻣ ﻭﺃ ﺪﺣﺍﻭ ﺮﻄﺳ ﻦﻣ ﺮﻣﺃ
-- **[→ Installer Guide & Direct Downloads](../docs/OneClickInstaller.i18n/OneClickInstaller-arlang.md)**
+- **[→ Installer Guide & Direct Downloads](../docs/OneClickInstaller-arlang.md)**
 
 ---
 
@@ -53,50 +53,55 @@
    -                                  `bash setup/macos_setup.sh` :ﻙﺎﻣ ﻞﻴﻐﺸﺘﻟﺍ ﻡﺎﻈﻧ
    -                                            `setup/windows11_setup_with_ahk_copyq.bat` :ﺯﻭﺪﻨﻳﻭ
 3.                                        `./scripts/restart_venv_and_run-server.sh` :ﺔﻟﺎﻬﻟﺍ ءﺪﺑ
-4.     **[full guide →](../docs/GettingStarted.i18n/GettingStarted-arlang.md)** — ﺙﺪﺤﺗﻭ ﻚﺑ ﺹﺎﺨﻟﺍ ﻊﻳﺮﺴﻟﺍ ﻞﻴﻐﺸﺘﻟﺍ ﺡﺎﺘﻔﻣ ﻰﻠﻋ ﻂﻐﺿﺍ
+4.     **[full guide →](../docs/GettingStarted-arlang.md)** — ﺙﺪﺤﺗﻭ ﻚﺑ ﺹﺎﺨﻟﺍ ﻊﻳﺮﺴﻟﺍ ﻞﻴﻐﺸﺘﻟﺍ ﺡﺎﺘﻔﻣ ﻰﻠﻋ ﻂﻐﺿﺍ
 
 ---
 
-## Uninstallation
-لإزالة الخدمات الأساسية للشركة SL5 Aura, autostart entries, and virtual environments:
-- ** لينوكس/ماكوس:**
-- ** النوافذ (بولندا)**
-* (قواعدك المعتادة في `config/maps/` تُبقي آمنة عن طريق التقصير مالم تُحدّدُ `--purge`). *
+ﺖﻴﺒﺜﺘﻟﺍ ءﺎﻐﻟﺇ ###
+:ﺔﻴﺿﺍﺮﺘﻓﻻ﻿ﺍ ﺕﺎﺌﻴﺒﻟﺍﻭ ﻲﺋﺎﻘﻠﺘﻟﺍ ﻞﻴﻐﺸﺘﻟﺍ ﺕﻻ﻿ﺎﺧﺩﺇﻭ SL5 Aura ﺔﻴﻔﻠﺨﻟﺍ ﺕﺎ
+-                                     `bash setup/uninstall.sh` **:ﻙﺎﻣ/ﺲﻜﻨﻴﻟ**
+-                              `powershell -File setup/uninstall.ps1` **:(ﻞﻴﺷﺭﻭﺎﺑ) ﺯﻭﺪﻨﻳﻭ**
+*.(`--purge` ﺩﺪﺤﺗ ﻢﻟ ﺎﻣ ﻲﺿﺍﺮﺘﻓﺍ ﻞﻜﺸﺑ ﺔﻨﻣﺁ ﻞﻈﺗ `config/maps/` 
 
 ---
 
 
-متطلبات النظام والقابلية للمقارنة*
+                                   **ﻖﻓﺍﻮﺘﻟﺍﻭ ﻡﺎﻈﻨﻟﺍ ﺕﺎﺒﻠﻄﺘﻣ ⚠️**
 
-*   **Windows:** ). Fully supported (uses AutoHotkey/Power Shell).
-*   ** الدعم الكامل (استخدامات التفريغ).
-*   ** لينوكس (X11/Xorg):** مدعم بالكامل
-*   ** Linux (Wayland): ✅ Fully supported (tested on KDE Plasma 6 / Wayland).
-*   ** لينوكس (CachyOS / Arch-based rolling release):** مدعم بالكامل
-    Requires mimalloc (`sudo pacman -S mimalloc`) due to glibc 2.43 compatibility.
-*   ** Linux (NixOS):** . Experimental — community-contributed setup, not yet tested.
-    إذا حاولت، يرجى فتح قضية أو العلاقات العامة مع النتائج الخاصة بك!    
-*   ** لينوكس (مانجارو):** New : A system-wide hotkey opens an fzf-like, keyboard-driven interface so you can run Aura commands from anywhere on the officetop (completely decoupled from the active window). ويجري حالياً تنفيذ هذا القاذف الذي يقوده الهوكي واختباره على لينكس (منجارو)؛ وقد تنجح عمليات التوزيع الأخرى ولكنها تتطلب التجهيز. See in   [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-arlang.md)    
+*   **Windows:** ✅ ﻞﻣﺎﻜﻟﺎﺑ ﻡﻮﻋﺪﻣ (ﻡﺪﺨﺘﺴﻳ AutoHotkey/PowerShell).
+*   **macOS:** ✅ ﻞﻣﺎﻜﻟﺎﺑ ﻡﻮﻋﺪﻣ (ﻡﺪﺨﺘﺴﻳ AppleScript).
+*   ** Linux (X11/Xorg):** ✅ ﻞﻣﺎﻜﻟﺎﺑ ﻡﻮﻋﺪﻣ.
+*   **Linux (Wayland):** ✅ ﻞﻣﺎﻜﻟﺎﺑ ﻡﻮﻋﺪﻣ (ﻰﻠﻋ ﻩﺭﺎﺒﺘﺧﺍ ﻢﺗ KDE Plasma 
+*   ** Linux (CachyOS / ﻰﻟﺇ ﺪﻨﺘﺴﻤﻟﺍ ﻝﻭﺍﺪﺘﻤﻟﺍ ﺭﺍﺪﺻﻹ﻿ﺍ Arch): ** ✅ ﻞﻣﺎﻜ
+               .glibc 2.43 ﻖﻓﺍﻮﺗ ﺐﺒﺴﺑ mimalloc (`sudo pacman -S mimalloc`) ﺐﻠﻄﺘﻳ
+*   **Linux (NixOS):** 🧪 ﺪﻌﺑ ﻩﺭﺎﺒﺘﺧﺍ ﻢﺘﻳ ﻢﻟﻭ ،ﻊﻤﺘﺠﻤﻟﺍ ﻪﺑ ﻢﻫﺎﺳ ﺩﺍﺪﻋﺇ 
+    !ﺎﻬﻴﻟﺇ ﺖﻠﺻﻮﺗ ﻲﺘﻟﺍ ﺞﺋﺎﺘﻨﻟﺍ ﻊﻣ ﺔﻣﺎﻌﻟﺍ ﺕﺎﻗﻼ﻿ﻌﻟﺍ ﻭﺃ ﺔﻴﻀﻗ ﺢﺘﻓ ﻰﺟﺮﻳ ،ﻚﻟ    
+*   ** Linux (Manjaro): ** ﻪﺒﺸﺗ ﺢﻴﺗﺎﻔﻤﻟﺍ ﺔﺣﻮﻟ ﻰﻠﻋ ﺪﻤﺘﻌﺗ ﺔﻬﺟﺍﻭ ﻡﺎﻈﻨﻟﺍ    
 
 
     
-SL5 Aura is a complete, **offline voice Assistant** built on **Vosk** (for Speech-to-Text) and **LanguageTool** (for Grammar/Style), featuring an optional **Local LLM (Ollama) Fallback** for creative responses and advanced fuzzing. يُحوّلُ صوتَكَ إلى إجراءاتِ ونصِ دقيقِ، مُصمّمَ للتكييفِ النهائيِ من خلال نظامِ قاعدةِ قابل للذوبانِ ومحركِ كتابة ديناميِ.
+SL5 Aura ﻰﻠﻋ ﻲﻨﺒﻣ **ﺖﻧﺮﺘﻧﻹ﻿ﺎﺑ ﻞﺼﺘﻣ ﺮﻴﻏ** ﻞﻣﺎﻜﺘﻣ ﻲﺗﻮﺻ ﺪﻋﺎﺴﻣ ﻦﻋ ﺓﺭﺎ
     
-الترجمة: وتوجد هذه الوثيقة أيضا في [other languages](https://github.com/sl5net/SL5-aura-service/tree/master/README.i18n).
+                  .[other languages](https://github.com/sl5net/SL5-aura-service/tree/master/README.i18n) ﻲﻓ ﺎﻀًﻳﺃ ﺩﻮﺟﻮﻣ ﺪﻨﺘﺴﻤﻟﺍ ﺍﺬﻫ :ﺕﺎﻤﺟﺮﺘﻟﺍ
 
 
-ملاحظة: العديد من النصوص هي ترجمات مجهزة آليا للوثائق الانكليزية الأصلية، وهي مخصصة للتوجيه العام فقط. وفي حالة التناقضات أو الغموض، تسود الصيغة الانكليزية دائما. ونرحب بالمساعدة المقدمة من المجتمع لتحسين هذه الترجمة!
+!ﺔﻤﺟﺮﺘﻟﺍ ﻩﺬﻫ ﻦﻴﺴﺤﺘﻟ ﻊﻤﺘﺠﻤﻟﺍ ﻦﻣ ﺓﺪﻋﺎﺴﻤﻟﺎﺑ ﺐﺣﺮﻧ ﻦﺤﻧ .ﺎﻤًﺋﺍﺩ ﺩﻮﺴﺗ ﻲﺘ
 
 </details>
 
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+                                                            ﺭﺩﻭﺃ
+[Screenshots ansehen](../docs/SCREENSHOTS-arlang.md)
+
 <details>
-<summary>Demo</summary>
+<summary>                                                          ﻲﺒﻳﺮﺠﺗ</summary>
 
 ﻲﻓﺮﻄﻟﺍ ﺯﺎﻬﺠﻠﻟ ﻲﺤﻴﺿﻮﺗ ﺽﺮﻋ 📺 ###
 
 [![Terminal Demo](https://github.com/sl5net/SL5-aura-service/raw/master/data/demo_fast.gif)](https://github.com/sl5net/SL5-aura-service/blob/master/data/demo_fast.gif)
 
->     .[Zsh Integration](../docs/linux/zsh-integration.i18n/zsh-integration-arlang.md) ﺮﻈﻧﺍ ،ﺔﻴﻓﺮﻄﻟﺍ ﻲﻓ ﻞﻀﻓﺃ ﺔﺑﺮﺠﺗ ﻰﻠﻋ ﻝﻮﺼﺤﻠﻟ **:ﺔﺤﻴﺼﻧ**
+>     .[Zsh Integration](../docs/linux/zsh-integration-arlang.md) ﺮﻈﻧﺍ ،ﺔﻴﻓﺮﻄﻟﺍ ﻲﻓ ﻞﻀﻓﺃ ﺔﺑﺮﺠﺗ ﻰﻠﻋ ﻝﻮﺼﺤﻠﻟ **:ﺔﺤﻴﺼﻧ**
 
 ﺭﻮﺼﻤﻟﺍ ﺱﺭﺪﻟﺍ 🎥 ###
 [![SL5 Aura: HowTo crash SL5 Aura?](https://img.youtube.com/vi/BZCHonTqwUw/0.jpg)](https://www.youtube.com/watch?v=BZCHonTqwUw)
@@ -161,7 +166,7 @@ SL5-Aura provides first-class voice support for the **OculiX** and **SikuliX IDE
 [🇬🇧 English](https://sl5net.github.io/SL5-aura-service/README.html) | [🇸🇦 العربية](https://sl5net.github.io/SL5-aura-service/README.i18n/README-arlang.html) | [🇩🇪 Deutsch](https://sl5net.github.io/SL5-aura-service/README.i18n/README-delang.html) | [🇪🇸 Español](https://sl5net.github.io/SL5-aura-service/README.i18n/README-eslang.html) | [🇫🇷 Français](https://sl5net.github.io/SL5-aura-service/README.i18n/README-frlang.html) | [🇮🇳 हिन्दी](https://sl5net.github.io/SL5-aura-service/README.i18n/README-hilang.html) | [🇯🇵 日本語](https://sl5net.github.io/SL5-aura-service/README.i18n/README-jalang.html) | [🇰🇷 한국어](https://sl5net.github.io/SL5-aura-service/README.i18n/README-kolang.html) | [🇵🇱 Polski](https://sl5net.github.io/SL5-aura-service/README.i18n/README-pllang.html) | [🇵🇹 Português](https://sl5net.github.io/SL5-aura-service/README.i18n/README-ptlang.html) | [🇧🇷 Português Brasil](https://sl5net.github.io/SL5-aura-service/README.i18n/README-pt-BRlang.html) | [🇨🇳 简体中文](https://sl5net.github.io/SL5-aura-service/README.i18n/README-zh-CNlang.html)
 
 ##أضواءالإنارة
-- [Interactive Rule Search & Run](../docs/Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-arlang.md) - Dual-pane `fzf` rule search, live context previews, immediate command execution via `Enter`/`Ctrl+R`, and editor integration via `Ctrl+E`. دعمه هوكي عالمي (`Super+S`) وتعدد البيئات المكرسة للبحث عن طريق أوامر الصوت.
+- [Interactive Rule Search & Run](../docs/Feature_Spotlight/Interactive_Rule_Search_and_Run-arlang.md) - Dual-pane `fzf` rule search, live context previews, immediate command execution via `Enter`/`Ctrl+R`, and editor integration via `Ctrl+E`. دعمه هوكي عالمي (`Super+S`) وتعدد البيئات المكرسة للبحث عن طريق أوامر الصوت.
 
 ### حالة البناء
 
@@ -464,7 +469,7 @@ Legend for OS Compatibility:
 ││ * ** سير العمل** محفوظات محميه من كلمة السر   
 │├ ** تجهيز النصوص &quot; تصحيح/** مجمَّعة باللغة (مثل `de-DE`, `en-US`, ...)   
 │├ 1. `normalize_punctuation.py` (Standardizes punctuation post-transcription) 🐧 🍏 🪟  
-│├ 2. ** Intelligent Pre-Correction** (`FuzzyMap Pre` - [The Primary Command Layer](../docs/CreatingNewPluginModules.i18n/CreatingNewPluginModules-arlang.md)) 🐧 🍏 🪟  
+│├ 2. ** Intelligent Pre-Correction** (`FuzzyMap Pre` - [The Primary Command Layer](../docs/CreatingNewPluginModules-arlang.md)) 🐧 🍏 🪟  
 ││ * ** تنفيذ القانون الديناميكي: يمكن أن تحفز القواعد نصوصاً خاصة بالبيتون (`on_match_exec`) للقيام بأعمال متطورة مثل المكالمات الهاتفية، أو الملف الأول/أو، أو توليد استجابات دينامية.  
 ││ * ** التنفيذ:** وتتم معالجة القواعد بالتتابع، وتترتب عليها آثار**. وتنطبق القواعد اللاحقة على النص المعدل بقواعد سابقة.  
 ││ * ** أرفع خط للوقف ذي الأولوية**: إذا حققت قاعدة ماتش ** Full Match** (...$)، فإن خط تجهيز كامل لذلك المقطع يتوقف فورا. وتتسم هذه الآلية بأهمية حاسمة في تنفيذ أوامر الصوت الموثوق بها.  
@@ -476,7 +481,7 @@ Legend for OS Compatibility:
 ││ * **Status:** Local LLM integration.
 │└ 5. ** Intelligent Post-Correction** (`FuzzyMap`)**- Post-LT Refinement * 🐧 🍏 🪟  
 ││ * Applied after LanguageTool to correct LT-specific outputs. يتبع نفس المنطق الدقيق الذي يكتنف الأولوية كطبقة ما قبل الثورة.  
-││ * * تنفيذ القانون الديناميكي: يمكن أن تحفز القواعد نصوصاً خاصة بالبيتون ([on_match_exec](../docs/advanced-scripting.i18n/advanced-scripting-arlang.md)) للقيام بأعمال متطورة مثل المكالمات الهاتفية، أو الملف الأول/أو، أو توليد استجابات دينامية.  
+││ * * تنفيذ القانون الديناميكي: يمكن أن تحفز القواعد نصوصاً خاصة بالبيتون ([on_match_exec](../docs/advanced-scripting-arlang.md)) للقيام بأعمال متطورة مثل المكالمات الهاتفية، أو الملف الأول/أو، أو توليد استجابات دينامية.  
 ││ * ** فوزي فالباك** The **Fuzzy Similarity check** (controlled by a threshold, e.g., 85%) acts as the lowest priority error-correction layer. ولا يُنفذ إلا إذا أخفقت القاعدة المحددة/القاضية بأكملها في العثور على تطابق (القاعدة الحالية المتطابقة زائفة)، مما أدى إلى تحقيق الأداء الأمثل بتفادي إجراء عمليات تفتيش بطيئة الازدحام كلما أمكن ذلك.  
 ├┬ ** إدارة النموذج**   
 │├─ `prioritize_model.py` (Optimizes model loading/unloading based on usage) 🐧 🍏 🪟  
@@ -516,7 +521,7 @@ Legend for OS Compatibility:
 من فضلك تحقق من صندوق الشيكات عند تركيبه لربطه بملفات السجل    
 https://glogg.bonnefon.org/     
     
-Tip: After defining your regex patterns, run `python3 tools/map_tagger.py` to automatically generate searchable examples for the CLI tools. انظر [Map Maintenance Tools](../docs/Developer_Guide/Map_Maintenance_Tools.i18n/Map_Maintenance_Tools-arlang.md) للتفاصيل. *
+Tip: After defining your regex patterns, run `python3 tools/map_tagger.py` to automatically generate searchable examples for the CLI tools. انظر [Map Maintenance Tools](../docs/Developer_Guide/Map_Maintenance_Tools-arlang.md) للتفاصيل. *
 
 ثم ربما مزدوجة
 `log/aura_engine.log`

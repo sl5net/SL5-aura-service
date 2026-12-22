@@ -18,7 +18,7 @@
 
 | 👵 Anfänger | 🎓 Lernender | 🧑‍💻 Entwickler |
 |---|---|---|
-| [grandma-mode](../docs/GettingStarted.i18n/GettingStarted-delang.md#the-oma-modus-beginner-shortcut) : schreibe einfach ein Wort, Aura erledigt den Rest | Lernen mit Koans — ein Konzept nach dem anderen | Vollständiges Python-Scripting, Plugins, API-Aufrufe |
+| [grandma-mode](../docs/GettingStarted-delang.md#the-oma-modus-beginner-shortcut) : schreibe einfach ein Wort, Aura erledigt den Rest | Lernen mit Koans — ein Konzept nach dem anderen | Vollständiges Python-Scripting, Plugins, API-Aufrufe |
 | 🗄️ Zustandsverwaltung | Trino + Airflow-Orchestrierung, fzf, CopyQ, Sprach-/Terminalbefehle, Browser-UIs |
 
 [![Energy Consumption](https://api.green-coding.io/v1/ci/badge/get?repo=sl5net/SL5-aura-service&branch=master&workflow=261851628)](https://metrics.green-coding.io/ci.html?repo=sl5net/SL5-aura-service&branch=master&workflow=261851628)
@@ -37,7 +37,7 @@
 ### Option A: 1-Klick- und Web-Installer (empfohlen)
 
 Einzeiliger Befehl oder eigenständiges Installationsprogramm für Linux, macOS und Windows:
-- **[→ Installer Guide & Direct Downloads](../docs/OneClickInstaller.i18n/OneClickInstaller-delang.md)**
+- **[→ Installer Guide & Direct Downloads](../docs/OneClickInstaller-delang.md)**
 
 ---
 
@@ -53,41 +53,46 @@ Einzeiliger Befehl oder eigenständiges Installationsprogramm für Linux, macOS 
    - macOS: `bash setup/macos_setup.sh`
    - Windows: `setup/windows11_setup_with_ahk_copyq.bat`
 3. Aura starten: `./scripts/restart_venv_and_run-server.sh`
-4. Drücken Sie Ihren Hotkey und sprechen Sie – **[full guide →](../docs/GettingStarted.i18n/GettingStarted-delang.md)**
+4. Drücken Sie Ihren Hotkey und sprechen Sie – **[full guide →](../docs/GettingStarted-delang.md)**
 
 ---
 
-### Deinstallation
-So entfernen Sie SL5 Aura-Hintergrunddienste, Autostart-Einträge und virtuelle Umgebungen:
+### Uninstallation
+So entfernen Sie SL5 Aura-Hintergrunddienste, Autostarteinträge und virtuelle Umgebungen:
 - **Linux / macOS:** `bash setup/uninstall.sh`
 - **Windows (PowerShell):** `powershell -File setup/uninstall.ps1`
-*(Ihre benutzerdefinierten Regeln in `config/maps/` werden standardmäßig sicher aufbewahrt, es sei denn, Sie geben `--purge` an.*
+*(Ihre benutzerdefinierten Regeln in `config/maps/` sind standardmäßig sicher, es sei denn, Sie geben `--purge` an).*
 
 ---
 
 
-**⚠️ Systemanforderungen und Kompatibilität**
+**⚠️ Systemanforderungen & Kompatibilität**
 
-*   **Windows:** ✅ Vollständig unterstützt (verwendet AutoHotkey/PowerShell).
-*   **macOS:** ✅ Vollständig unterstützt (verwendet AppleScript).
-*   **Linux (X11/Xorg):** ✅ Vollständig unterstützt.
-*   **Linux (Wayland):** ✅ Vollständig unterstützt (getestet auf KDE Plasma 6 / Wayland).
-*   **Linux (CachyOS / Arch-basiertes Rolling Release):** ✅ Vollständig unterstützt.
-    Erfordert mimalloc (`sudo pacman -S mimalloc`) aufgrund der Glibc 2.43-Kompatibilität.
-*   **Linux (NixOS):** 🧪 Experimentell – von der Community bereitgestelltes Setup, noch nicht getestet.
-    Wenn Sie es versuchen, eröffnen Sie bitte eine Ausgabe oder PR mit Ihren Ergebnissen!    
-*   **Linux (Manjaro):** Neu: Ein systemweiter Hotkey öffnet eine fzf-ähnliche, tastaturgesteuerte Oberfläche, sodass Sie Aura-Befehle von überall auf dem Desktop ausführen können (völlig entkoppelt vom aktiven Fenster). Dieser Hotkey-gesteuerte Launcher wird derzeit unter Linux (Manjaro) implementiert und getestet; Andere Distributionen funktionieren möglicherweise, erfordern jedoch das Setup. Siehe in 👉 [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-delang.md)    
+*   **Windows:** ✅ Voll unterstützt (verwendet AutoHotkey/PowerShell).
+*   **macOS:** ✅ Voll unterstützt (verwendet AppleScript).
+*   **Linux (X11/Xorg):** ✅ Voll unterstützt.
+*   **Linux (Wayland): ✅ Voll unterstützt (getestet auf KDE Plasma 6 / Wayland).
+*   **Linux (CachyOS / Arch-basiertes Rolling Release):** ✅ Voll unterstützt.
+    Erfordert mimalloc (`sudo pacman -S mimalloc`) aufgrund der Kompatibilität mit glibc 2.43.
+*   **Linux (NixOS):** 🧪 Experimentell - Community-gestütztes Setup, noch nicht getestet.
+    Wenn Sie es versuchen, öffnen Sie bitte ein Problem oder PR mit Ihren Ergebnissen!    
+*   **Linux (Manjaro):** Neu: Ein systemweiter Hotkey öffnet eine fzf-ähnliche, tastaturgesteuerte Benutzeroberfläche, so dass Sie Aura-Befehle von überall auf dem Desktop ausführen können (vollständig vom aktiven Fenster entkoppelt). Dieser Hotkey-basierte Launcher wird derzeit unter Linux (Manjaro) implementiert und getestet; andere Distributionen funktionieren möglicherweise, erfordern jedoch die Einrichtung. Siehe 👉 [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s-delang.md)    
 
 
     
-SL5 Aura ist ein vollständiger **Offline-Sprachassistent**, der auf **Vosk** (für Speech-to-Text) und **LanguageTool** (für Grammatik/Stil) basiert und über einen optionalen **Local LLM (Ollama) Fallback** für kreative Antworten und erweitertes Fuzzy-Matching verfügt. Es wandelt Ihre Stimme in präzise Aktionen und Texte um und ist durch ein steckbares Regelsystem und eine dynamische Skript-Engine für die ultimative Anpassung konzipiert.
+SL5 Aura ist ein kompletter, **offline Sprachassistent**, der auf **Vosk** (für Speech-to-Text) und **LanguageTool** (für Grammar/Style) aufbaut, mit einem optionalen **Lokalen LLM (Ollama) Fallback** für kreative Antworten und erweitertes Fuzzy-Matching. Es verwandelt Ihre Stimme in präzise Aktionen und Text, die für eine ultimative Anpassung durch ein steckbares Regelsystem und eine dynamische Skript-Engine entwickelt wurden.
     
 Übersetzungen: Dieses Dokument existiert auch in [other languages](https://github.com/sl5net/SL5-aura-service/tree/master/README.i18n).
 
 
-Hinweis: Bei vielen Texten handelt es sich um maschinell erstellte Übersetzungen der englischen Originaldokumentation, die lediglich der allgemeinen Orientierung dienen. Im Falle von Unstimmigkeiten oder Unklarheiten ist stets die englische Version maßgebend. Wir freuen uns über die Hilfe der Community, um diese Übersetzung zu verbessern!
+Hinweis: Viele Texte sind maschinengenerierte Übersetzungen der ursprünglichen englischen Dokumentation und dienen nur der allgemeinen Anleitung. Bei Unstimmigkeiten oder Mehrdeutigkeiten ist immer die englische Fassung maßgeblich. Wir begrüßen die Hilfe der Community, um diese Übersetzung zu verbessern!
 
 </details>
+
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+oder
+[Screenshots ansehen](../docs/SCREENSHOTS-delang.md)
 
 <details>
 <summary>Demo</summary>
@@ -96,7 +101,7 @@ Hinweis: Bei vielen Texten handelt es sich um maschinell erstellte Übersetzunge
 
 [![Terminal Demo](https://github.com/sl5net/SL5-aura-service/raw/master/data/demo_fast.gif)](https://github.com/sl5net/SL5-aura-service/blob/master/data/demo_fast.gif)
 
-> **Tipp:** Für eine bessere Terminalerfahrung siehe [Zsh Integration](../docs/linux/zsh-integration.i18n/zsh-integration-delang.md).
+> **Tipp:** Für eine bessere Terminalerfahrung siehe [Zsh Integration](../docs/linux/zsh-integration-delang.md).
 
 ### 🎥 Video-Tutorial
 [![SL5 Aura: HowTo crash SL5 Aura?](https://img.youtube.com/vi/BZCHonTqwUw/0.jpg)](https://www.youtube.com/watch?v=BZCHonTqwUw)
@@ -161,7 +166,7 @@ Für ein vollständiges technisches Nachschlagewerk, einschließlich aller Modul
 [🇬🇧 English](https://sl5net.github.io/SL5-aura-service/README.html) | [🇸🇦 العربية](https://sl5net.github.io/SL5-aura-service/README.i18n/README-arlang.html) | [🇩🇪 Deutsch](https://sl5net.github.io/SL5-aura-service/README.i18n/README-delang.html) | [🇪🇸 Español](https://sl5net.github.io/SL5-aura-service/README.i18n/README-eslang.html) | [🇫🇷 Français](https://sl5net.github.io/SL5-aura-service/README.i18n/README-frlang.html) | [🇮🇳 हिन्दी](https://sl5net.github.io/SL5-aura-service/README.i18n/README-hilang.html) | [🇯🇵 日本語](https://sl5net.github.io/SL5-aura-service/README.i18n/README-jalang.html) | [🇰🇷 한국어](https://sl5net.github.io/SL5-aura-service/README.i18n/README-kolang.html) | [🇵🇱 Polski](https://sl5net.github.io/SL5-aura-service/README.i18n/README-pllang.html) | [🇵🇹 Português](https://sl5net.github.io/SL5-aura-service/README.i18n/README-ptlang.html) | [🇧🇷 Português Brasil](https://sl5net.github.io/SL5-aura-service/README.i18n/README-pt-BRlang.html) | [🇨🇳 简体中文](https://sl5net.github.io/SL5-aura-service/README.i18n/README-zh-CNlang.html)
 
 ### Funktions-Highlights
-- [Interactive Rule Search & Run](../docs/Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-delang.md) — Doppelfenster-`fzf`-Regelsuche, Live-Kontextvorschauen, sofortige Befehlsausführung über `Enter`/`Ctrl+R` und Editor-Integration über `Ctrl+E`. Unterstützt durch eine globale Tastenkombination (`Super+S`) und mehrere dedizierte Suchumgebungen, die über Sprachbefehle vorkonfiguriert sind.
+- [Interactive Rule Search & Run](../docs/Feature_Spotlight/Interactive_Rule_Search_and_Run-delang.md) — Doppelfenster-`fzf`-Regelsuche, Live-Kontextvorschauen, sofortige Befehlsausführung über `Enter`/`Ctrl+R` und Editor-Integration über `Ctrl+E`. Unterstützt durch eine globale Tastenkombination (`Super+S`) und mehrere dedizierte Suchumgebungen, die über Sprachbefehle vorkonfiguriert sind.
 
 ### Build-Status
 
@@ -464,7 +469,7 @@ Legende für die OS-Kompatibilität:
 ││ * **Workflow:** Laden Sie passwortgeschützte ZIP-Archive.   
 │├ **Textverarbeitung & Korrektur/** Gruppiert nach Sprache (z. B. `de-DE`, `en-US`, ... )   
 │├ 1. `normalize_punctuation.py` (Standardisiert die Interpunktion nach der Transkription) 🐧 🍏 🪟  
-│├ 2. **Intelligente Vorkorrektur** (`FuzzyMap Pre` - [The Primary Command Layer](../docs/CreatingNewPluginModules.i18n/CreatingNewPluginModules-delang.md)) 🐧 🍏 🪟  
+│├ 2. **Intelligente Vorkorrektur** (`FuzzyMap Pre` - [The Primary Command Layer](../docs/CreatingNewPluginModules-delang.md)) 🐧 🍏 🪟  
 ││ * **Dynamische Skriptausführung:** Regeln können benutzerdefinierte Python-Skripte (`on_match_exec`) auslösen, um erweiterte Aktionen wie API-Aufrufe, Datei-I/O oder dynamische Antworten auszuführen.  
 ││ * **Kaskadierende Ausführung:** Regeln werden sequentiell verarbeitet und ihre Auswirkungen sind **kumulativ **. Spätere Regeln gelten für Text, der durch frühere Regeln geändert wurde.  
 ││ * **Höchstes Prioritäts-Stop-Kriterium:** Wenn eine Regel ein **Full Match** (^...$) erreicht, stoppt die gesamte Verarbeitungspipeline für dieses Token sofort. Dieser Mechanismus ist entscheidend für die Implementierung zuverlässiger Sprachbefehle.  
@@ -476,7 +481,7 @@ Legende für die OS-Kompatibilität:
 ││ * **Status:** Lokale LLM-Integration.
 │└ 5. **Intelligente Nachkorrektur** (`FuzzyMap`)**– Nach-LT-Verfeinerung** 🐧 🍏 🪟  
 ││ * Wird nach LanguageTool angewendet, um LT-spezifische Ausgaben zu korrigieren. Befolgt die gleiche strenge kaskadierende Prioritätslogik wie die Vorkorrekturschicht.  
-││ * **Dynamische Skriptausführung:** Regeln können benutzerdefinierte Python-Skripte ([on_match_exec](../docs/advanced-scripting.i18n/advanced-scripting-delang.md)) auslösen, um erweiterte Aktionen wie API-Aufrufe, Datei-I/O oder dynamische Antworten auszuführen.  
+││ * **Dynamische Skriptausführung:** Regeln können benutzerdefinierte Python-Skripte ([on_match_exec](../docs/advanced-scripting-delang.md)) auslösen, um erweiterte Aktionen wie API-Aufrufe, Datei-I/O oder dynamische Antworten auszuführen.  
 ││ * **Fuzzy Fallback:** Der **Fuzzy Ähnlichkeits-Check** (gesteuert durch einen Schwellenwert, z.B. 85%) fungiert als Fehlerkorrekturschicht mit der niedrigsten Priorität. Es wird nur ausgeführt, wenn der gesamte vorhergehende deterministische / kaskadierende Regellauf keine Übereinstimmung gefunden hat (current rule matched ist False), wodurch die Leistung optimiert wird, indem nach Möglichkeit langsame Fuzzy-Checks vermieden werden.  
 ├┬ **Modellmanagement/**   
 │├─ `prioritize_model.py` (Optimiert das Be-/Entladen des Modells basierend auf der Nutzung) 🐧 🍏 🪟  
@@ -516,7 +521,7 @@ Legende für die OS-Kompatibilität:
 Bitte aktivieren Sie das Kontrollkästchen bei der Installation zur Verknüpfung mit Log-Dateien.    
 https://glogg.bonnefon.org/     
     
-*Tipp: Nachdem Sie Ihre Regex-Muster definiert haben, führen Sie `python3 tools/map_tagger.py` aus, um automatisch durchsuchbare Beispiele für die CLI-Tools zu generieren. Siehe [Map Maintenance Tools](../docs/Developer_Guide/Map_Maintenance_Tools.i18n/Map_Maintenance_Tools-delang.md) für Details.*
+*Tipp: Nachdem Sie Ihre Regex-Muster definiert haben, führen Sie `python3 tools/map_tagger.py` aus, um automatisch durchsuchbare Beispiele für die CLI-Tools zu generieren. Siehe [Map Maintenance Tools](../docs/Developer_Guide/Map_Maintenance_Tools-delang.md) für Details.*
 
 Dann vielleicht Doppelklick
 `log/aura_engine.log`
