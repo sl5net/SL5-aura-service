@@ -1063,6 +1063,7 @@ def process_text_in_background(logger,
     if is_suspended:
         return ""
 
+
     new_current_text = None
     processed_text = None
     if settings.DEV_MODE:
