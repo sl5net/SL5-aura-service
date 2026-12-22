@@ -103,10 +103,17 @@ if (use_ditto == "1") {
     print display "\t" full_path "\t" line;
 }'
 
+emit_top_window_rules() {
+    local py_bin="$SL5NET_AURA_PROJECT_ROOT/.venv/bin/python3"
+    [ -x "$py_bin" ] || py_bin="python3"
+    PYTHONUTF8=1 PYTHONPATH="$SL5NET_AURA_PROJECT_ROOT" "$py_bin" "$SCRIPT_DIR/func/common/get_top_window_rules.py" "$1" 2>> "${LOGFILE:-/dev/null}" || true
+}
+
 get_scoped_search_input() {
     local scope_dir
     scope_dir=$(cat "$PROOT_STATE_FILE" 2>/dev/null)
     [ -z "$scope_dir" ] || [ ! -d "$scope_dir" ] && scope_dir="$SL5NET_AURA_PROJECT_ROOT/config/maps"
+    emit_top_window_rules "$scope_dir"
     rg -nH $(get_ignore_flag) $FILT "^" "$scope_dir" | sort -t: -k1,1 -k2,2n | awk -F: -v proot="$SL5NET_AURA_PROJECT_ROOT" -v use_ditto="1" -v one_per_file="$(get_one_per_file_flag)" -v lang_filter="$(get_language_filter_flag)" -v current_lang="$CURRENT_SEARCH_LANGUAGE" -f "$SCRIPT_DIR/func/common/lang_flags.awk" -f <(printf '%s' "$AWK_SCRIPT")
 }
 
@@ -114,6 +121,7 @@ get_scoped_search_input() {
 if [ "${1:-}" = "--load-full" ]; then
     FULL_ROOT=$(cat "$PROOT_STATE_FILE" 2>/dev/null)
     [ -z "$FULL_ROOT" ] || [ ! -d "$FULL_ROOT" ] && FULL_ROOT="$SL5NET_AURA_PROJECT_ROOT/config/maps"
+    emit_top_window_rules "$FULL_ROOT"
     rg -nH $(get_ignore_flag) $FILT "^" "$FULL_ROOT" | sort -t: -k1,1 -k2,2n | awk -F: -v proot="$SL5NET_AURA_PROJECT_ROOT" -v use_ditto="0" -v one_per_file="$(get_one_per_file_flag)" -v lang_filter="$(get_language_filter_flag)"  -v current_lang="$CURRENT_SEARCH_LANGUAGE" -f "$SCRIPT_DIR/func/common/lang_flags.awk" -f <(printf '%s' "$AWK_SCRIPT")
     exit 0
 fi
@@ -257,6 +265,9 @@ if [[ -z "$KEY" || "$KEY" = "ctrl-r" ]]; then
     if [[ -z "$KEY" && -n "$SEL" ]]; then
         logger_info "50: Enter pressed -> use"
         logger_info "$F_PATH:$L_NUM"
+        RECENT_RULES_FILE="$SL5NET_AURA_PROJECT_ROOT/data/_search_rules_state/.search_rules_recent_rules"
+        mkdir -p "$(dirname "$RECENT_RULES_FILE")"
+        { grep -vxF "$F_PATH:$L_NUM" "$RECENT_RULES_FILE" 2>/dev/null || true; printf '%s\n' "$F_PATH:$L_NUM"; } | tail -n 100 > "${RECENT_RULES_FILE}.tmp" && mv "${RECENT_RULES_FILE}.tmp" "$RECENT_RULES_FILE"
         QUERY=$(python3 "$SCRIPT_DIR/func/common/preview_rule.py" --extract "$F_PATH" "$L_NUM")
         logger_info "python3 '$SCRIPT_DIR/func/common/preview_rule.py' --extract '$F_PATH' '$L_NUM'"
         logger_info "56: DBG extract='$QUERY'"

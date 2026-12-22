@@ -71,7 +71,11 @@ def is_window_title_skippable(active_title, only_in_list=None, exclude_list=None
     return False
 
 
+
 def get_active_window_title():
+    env_title = os.environ.get("AURA_ACTIVE_WINDOW_TITLE", "").strip()
+    if env_title:
+        return env_title
     try:
         sys.path.insert(0, str(SL5NET_AURA_PROJECT_ROOT))
         from scripts.py.func.get_active_window_title import get_active_window_title_safe
@@ -103,8 +107,10 @@ def filter_by_window(cache_data, window_title):
         logger.warning("Cache data empty or malformed")
         return []
     result = []
+
     for file_path, file_info in cache_data["files"].items():
-        for rule in file_info.get("rules", []):
+        rules = file_info if isinstance(file_info, list) else file_info.get("rules", [])
+        for rule in rules:
             opts = rule.get("options", {})
             only_in = opts.get("only_in_windows", [])
             exclude = opts.get("exclude_windows", [])
