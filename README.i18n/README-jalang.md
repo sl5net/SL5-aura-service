@@ -61,12 +61,12 @@ Linux、macOS、Windows用のワンライナーコマンドまたはスタンド
 SL5 Auraの背景サービス、自動起動エントリ、仮想環境を削除します。
 - **Linux / macOS:** `bash setup/uninstall.sh`
 - **Windows (PowerShell):** `powershell -File setup/uninstall.ps1`
-※(`config/maps/` のカスタムルールは、`--purge` を指定しない限り、デフォルトでは安全です。)
+※(`config/maps/`のカスタムルールは、`--purge`を指定しない限り、デフォルトで安全です)。*
 
 ---
 
 
-システム要件と互換性 *
+**注記事項と互換性**
 
 *   **Windows:** ✅ 十分に支えられる(AutoHotkey/PowerShell の使用)。
 *   **macOS:** ✅ 完全サポート(AppleScript を使用する)。
@@ -76,7 +76,7 @@ SL5 Auraの背景サービス、自動起動エントリ、仮想環境を削除
     glibc 2.43 の互換性のために mimalloc (`sudo pacman -S mimalloc`) を要求します。
 *   **Linux (NixOS):** ** 実験 — コミュニティ結合セットアップ, まだテストされていない.
     是非お試し下さい。ぜひご活用ください。    
-*   **Linux(Manjaro):** 新しい : システム全体ホットキーが fzf のようなキーボード駆動インターフェイスを開くので、デスクトップ上のどこからでも Aura コマンドを実行できます(アクティブウィンドウから完全にデカップリング)。 このホットキー主導のランチャーは、現在Linux(Manjaro)で実装およびテストされています。 その他の配布物は動作する場合がありますが、設定が必要です。 [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-jalang.md)で見る    
+*   **Linux(Manjaro):** 新しい : システム全体ホットキーが fzf のようなキーボード駆動インターフェイスを開くので、デスクトップ上のどこからでも Aura コマンドを実行できます(アクティブウィンドウから完全にデカップリング)。 このホットキー主導のランチャーは、現在Linux(Manjaro)で実装およびテストされています。他のディストリビューションは動作するかもしれませんが、セットアップが必要です。 [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-jalang.md)で見る    
 
 
     
@@ -88,6 +88,11 @@ SL5 Auraは、**Vosk**(Speech-to-Text用)と**LanguageTool**(Grammar/Style用)�
 注意: 多くのテキストは、元の英語文書の機械で生成された翻訳であり、一般的なガイダンスのみを目的としています。 矛盾や曖昧さの場合、英語バージョンは常に優先します。 コミュニティからこの翻訳を改善するためのお手伝いをします!
 
 </details>
+
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+オダー
+[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-jalang.md)
 
 <details>
 <summary>デモデモ</summary>

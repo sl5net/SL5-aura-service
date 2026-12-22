@@ -66,7 +66,7 @@
 ---
 
 
-系统要求和兼容性 * *
+* 系统要求和兼容性**
 
 *   ** Windows:** 完全支持(使用AutoHotkey/PowerShell).
 *   **macOS:** QQ 完全支持(使用 AppleScript).
@@ -76,7 +76,7 @@
     由于 glibc 2.43 相容性,需要 mimalloc (`sudo pacman -S mimalloc`) .
 *   **Linux (NixOS):** QQ实验——社区贡献设置,尚未测试.
     如果你尝试,请打开一个问题 或公关与你的发现!    
-*   ** 利努克(马尼亚罗):** 新:全系统的热键打开了类似fzf,键盘驱动的接口,这样就可以从桌面上的任何位置运行Aura命令(完全从活动窗口解开). 这一由热键驱动的发射装置目前正在Linux(曼扎罗)上实施并测试; 其他分发可能可行,但需要设置。 见[docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-zh-CNlang.md)    
+*   ** 利努克(马尼亚罗):** 新:全系统的热键打开了类似fzf,键盘驱动的接口,这样就可以从桌面上的任何位置运行Aura命令(完全从活动窗口解开). 这种由热键驱动的发射装置目前已在Linux(曼扎罗)上被执行并测试;其他分发可能有效但需要设置. 见[docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-zh-CNlang.md)    
 
 
     
@@ -88,6 +88,11 @@ SL5 Aura是一个完整的,**离线语音助理**,基于**Vosk**(用于语音到
 注:许多文本是英文文件原件的机器翻译,仅供一般指导之用。 如果不一致或含糊不清,英文文本总是优先。 我们欢迎社区帮助改进翻译工作!
 
 </details>
+
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+欧德
+[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-zh-CNlang.md)
 
 <details>
 <summary>演示</summary>

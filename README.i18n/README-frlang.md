@@ -61,12 +61,12 @@ Option B : Installation manuelle (Développeurs / Git)
 Pour supprimer les services de fond SL5 Aura, les entrées de démarrage automatique et les environnements virtuels :
 - **Linux / macOS:** `bash setup/uninstall.sh`
 - **Windows (PowerShell):** `powershell -File setup/uninstall.ps1`
-*(Vos règles personnalisées dans `config/maps/` sont sécurisées par défaut sauf si vous spécifiez `--purge`). *
+*(Vos règles personnalisées dans `config/maps/` sont sécurisées par défaut sauf si vous spécifiez `--purge`).*
 
 ---
 
 
-Exigences du système et compatibilité * *
+Exigences du système et compatibilité**
 
 *   **Windows:** ☐ Entièrement pris en charge (utilise AutoHotkey/PowerShell).
 *   **macOS:** -Entièrement pris en charge (utilise AppleScript).
@@ -76,7 +76,7 @@ Exigences du système et compatibilité * *
     Nécessite mimalloc (`sudo pacman -S mimalloc`) en raison de la compatibilité glibc 2.43.
 *   **Linux (NixOS) :** - Expérimental — configuration communautaire, pas encore testée.
     Si vous essayez, s'il vous plaît ouvrir un problème ou PR avec vos conclusions!    
-*   **Linux (Manjaro):** Nouveau : Un hotkey à l'échelle du système ouvre une interface fzf à clavier pour que vous puissiez exécuter les commandes Aura n'importe où sur le bureau (découplé complètement de la fenêtre active). Ce lanceur piloté par hotkey est actuellement mis en œuvre et testé sur Linux (Manjaro); D'autres distributions peuvent fonctionner mais nécessitent la configuration. Voir dans la rubrique [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-frlang.md)    
+*   **Linux (Manjaro):** Nouveau : Un hotkey à l'échelle du système ouvre une interface fzf à clavier pour que vous puissiez exécuter les commandes Aura n'importe où sur le bureau (découplé complètement de la fenêtre active). Ce lanceur piloté par hotkey est actuellement implémenté et testé sur Linux (Manjaro); d'autres distributions peuvent fonctionner mais nécessitent la configuration . Voir dans la rubrique [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-frlang.md)    
 
 
     
@@ -88,6 +88,11 @@ Traductions: Ce document existe également dans [other languages](https://github
 Note: De nombreux textes sont des traductions générées par machine de la documentation originale en anglais et sont destinés à des conseils généraux seulement. En cas de divergences ou d'ambiguïtés, la version anglaise prévaut toujours. Nous accueillons l'aide de la communauté pour améliorer cette traduction!
 
 </details>
+
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+oder
+[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-frlang.md)
 
 <details>
 <summary>Démo</summary>

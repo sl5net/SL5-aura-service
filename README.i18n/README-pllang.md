@@ -66,7 +66,7 @@ Aby usunąć usługi tła SL5 Aura, wpisy autostart i środowiska wirtualne:
 ---
 
 
-Wymagania systemowe i zgodność * *
+* * Requirements Wymagania Systemowe i kompatybilność * *
 
 *   * * Windows: * * Description Full obsługiwane (używa AutoHotkey / PowerShell).
 *   * * MacOS: * * Environment Full support (wykorzystuje AppleScript).
@@ -76,7 +76,7 @@ Wymagania systemowe i zgodność * *
     Wymaga mimalloc (`sudo pacman -S mimalloc`) ze względu na kompatybilność glibc 2.43.
 *   * * Linux (NixOS): * * Independent Experimental - community- contributed setup, jeszcze nie przetestowany.
     Jeśli spróbujesz, proszę otworzyć problem lub PR ze swoimi ustaleniami!    
-*   * * Linux (Manjaro): * * Nowy: Szeroki systemowy hotkey otwiera interfejs fzf- like, keyboard- driven, dzięki czemu można uruchomić polecenia Aura z dowolnego miejsca na pulpicie (całkowicie oddzielone od aktywnego okna). Wyrzutnia ta jest obecnie wdrażana i testowana na Linuksie (Manjaro); Inne dystrybucje mogą działać, ale wymagają ustawienia. Patrz: [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-pllang.md)    
+*   * * Linux (Manjaro): * * Nowy: Szeroki systemowy hotkey otwiera interfejs fzf- like, keyboard- driven, dzięki czemu można uruchomić polecenia Aura z dowolnego miejsca na pulpicie (całkowicie oddzielone od aktywnego okna). Wyrzutnia ta jest obecnie wdrażana i testowana na Linuksie (Manjaro); inne dystrybucje mogą działać, ale wymagają ustawienia. Patrz: [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-pllang.md)    
 
 
     
@@ -88,6 +88,11 @@ Tłumaczenie: Dokument ten istnieje również w [other languages](https://github
 Uwaga: Wiele tekstów jest generowanych maszynowo tłumaczeń oryginalnej angielskiej dokumentacji i jest przeznaczonych wyłącznie do ogólnych wskazówek. W przypadku rozbieżności lub niejasności zawsze dominuje wersja angielska. Zapraszamy do pomocy ze strony społeczności, aby poprawić to tłumaczenie!
 
 </details>
+
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+oder
+[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-pllang.md)
 
 <details>
 <summary>Demo</summary>

@@ -61,12 +61,12 @@ Desinstalação
 Para remover os serviços de fundo SL5 Aura, entradas de inicialização automática e ambientes virtuais:
 - **Linux / macOS:** `bash setup/uninstall.sh`
 - **Windows (PowerShell):** `powershell -File setup/uninstall.ps1`
-*(Suas regras personalizadas no `config/maps/` são mantidas seguras por padrão, a menos que você especifique `--purge`).
+*(Suas regras personalizadas no `config/maps/` são mantidas seguras por padrão a menos que você especifique `--purge`).*
 
 ---
 
 
-Requisitos do sistema e compatibilidade * *
+Requisitos do sistema e compatibilidade **
 
 *   **Windows:** □ Totalmente suportado (usa AutoHotkey/PowerShell).
 *   ** macOS:** □ Totalmente suportado (usa AppleScript).
@@ -76,7 +76,7 @@ Requisitos do sistema e compatibilidade * *
     Requer mimaloc (`sudo pacman -S mimalloc`) devido à compatibilidade glibc 2.43.
 *   **Linux (NixOS):** ** Experimental — configuração da comunidade, ainda não testada.
     Se você tentar, por favor abra um problema ou RP com suas descobertas!    
-*   **Linux (Manjaro):** Novo : Uma tecla de atalho ampla do sistema abre uma interface fzf-like, orientada pelo teclado para que você possa executar comandos Aura de qualquer lugar no desktop (completamente dissociado da janela ativa). Este lançador orientado por teclas de atalho está atualmente implementado e testado no Linux (Manjaro); Outras distribuições podem funcionar, mas requerem a configuração. Ver em [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-ptlang.md)    
+*   **Linux (Manjaro):** Novo : Uma tecla de atalho ampla do sistema abre uma interface fzf-like, orientada pelo teclado para que você possa executar comandos Aura de qualquer lugar no desktop (completamente dissociado da janela ativa). Este lançador orientado por teclas de atalho é atualmente implementado e testado no Linux (Manjaro); outras distribuições podem funcionar, mas requerem a configuração. Ver em [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-ptlang.md)    
 
 
     
@@ -88,6 +88,11 @@ Traduções: Este documento também existe no [other languages](https://github.c
 Nota: Muitos textos são traduções geradas por máquina da documentação original em inglês e destinam-se apenas a orientação geral. Em caso de discrepâncias ou ambiguidades, a versão inglesa sempre prevalece. Congratulamo-nos com a ajuda da comunidade para melhorar esta tradução!
 
 </details>
+
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+oder
+[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-ptlang.md)
 
 <details>
 <summary>Demonstração</summary>

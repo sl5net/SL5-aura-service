@@ -61,12 +61,12 @@ Linux, macOS 및 Windows용 원라이너 명령어 또는 독립 실행 설치 �
 SL5 Aura 배경 서비스, autostart 항목 및 가상 환경을 제거하려면 :
 - ** 리눅스 / macOS:** `bash setup/uninstall.sh`
 - **윈도우(PowerShell):** `powershell -File setup/uninstall.ps1`
-* (`config/maps/`의 사용자 정의 규칙은 `--purge`를 지정하지 않는 한 기본적으로 안전합니다). *
+* (`config/maps/`의 사용자 정의 규칙은 `--purge`를 지정하지 않는 한 기본적으로 안전합니다).*
 
 ---
 
 
-시스템 요구 사항 및 호환성 * *
+**⚠️ 시스템 요구 사항 및 호환성**
 
 *   **Windows:** ✅ 완전 지원 (AutoHotkey/PowerShell 사용).
 *   ** macOS:** ✅ 완전 지원 (AppleScript 사용).
@@ -76,7 +76,7 @@ SL5 Aura 배경 서비스, autostart 항목 및 가상 환경을 제거하려면
     glibc 2.43 호환성 때문에 mimalloc (`sudo pacman -S mimalloc`)가 필요합니다.
 *   **Linux (NixOS):**   Experimental — 커뮤니티 기여 설정, 아직 테스트되지 않았습니다.
     당신이 그것을 시도하면, 당신의 발견과 문제 또는 PR을 열어!    
-*   **리눅스 (Manjaro):** 새로운 : 시스템 전체 단축키는 fzf-like, 키보드 구동 인터페이스를 열고 바탕 화면의 어디에서나 Aura 명령을 실행할 수 있습니다. (일반적으로 활성 창에서 분리 됨). 이 단축키 구동 발사기는 현재 Linux (Manjaro);에서 구현 및 테스트됩니다. 다른 배포는 작동하지만 설정이 필요합니다. [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-kolang.md)에 대해서    
+*   **리눅스 (Manjaro):** 새로운 : 시스템 전체 단축키는 fzf-like, 키보드 구동 인터페이스를 열고 바탕 화면의 어디에서나 Aura 명령을 실행할 수 있습니다. (일반적으로 활성 창에서 분리 됨). 이 단축키 구동 발사기는 현재 리눅스 (Manjaro); 다른 배포에서 구현 및 테스트되었지만 설정이 필요합니다. [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-kolang.md)에 대해서    
 
 
     
@@ -88,6 +88,11 @@ SL5 Aura는**Vosk**(오라마)에 내장된 완전성**(오라마)과 **Language
 참고 : 많은 텍스트는 원래 영어 문서의 기계 생성 된 번역이며 일반적인지도에만 사용됩니다. discrepancies 또는 ambiguities의 경우, 영어 버전은 항상 준비합니다. 우리는이 번역을 개선하기 위해 커뮤니티에서 도움을 환영합니다!
 
 </details>
+
+
+[![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
+이름 *
+[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-kolang.md)
 
 <details>
 <summary>계정 만들기</summary>

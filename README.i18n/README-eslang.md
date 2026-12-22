@@ -18,7 +18,7 @@
 
 | 👵 Principiante | 🎓 Estudiante | 🧑‍💻 Desarrollador |
 |---|---|---|
-| [grandma-mode](../docs/GettingStarted-eslang.md#the-oma-modus-beginner-shortcut): solo escribe una palabra, Aura hace el resto | Aprende con Koans — un concepto a la vez | Script completo en Python, complementos, llamadas API |
+| [grandma-mode](../docs/GettingStarted.i18n/GettingStarted-eslang.md#the-oma-modus-beginner-shortcut): solo escribe una palabra, Aura hace el resto | Aprende con Koans — un concepto a la vez | Script completo en Python, complementos, llamadas API |
 | 🗄️ Gestión del estado | Trino + orquestación de Airflow, fzf, CopyQ, comandos de voz/terminal, interfaces de navegador |
 
 [![Energy Consumption](https://api.green-coding.io/v1/ci/badge/get?repo=sl5net/SL5-aura-service&branch=master&workflow=261851628)](https://metrics.green-coding.io/ci.html?repo=sl5net/SL5-aura-service&branch=master&workflow=261851628)
@@ -37,7 +37,7 @@
 ### Opción A: Instalador web y de 1 clic (Recomendado)
 
 Comando de una línea o instalador independiente para Linux, macOS y Windows:
-- **[→ Installer Guide & Direct Downloads](../docs/OneClickInstaller-eslang.md)**
+- **[→ Installer Guide & Direct Downloads](../docs/OneClickInstaller.i18n/OneClickInstaller-eslang.md)**
 
 ---
 
@@ -53,7 +53,7 @@ Comando de una línea o instalador independiente para Linux, macOS y Windows:
    - macOS: `bash setup/macos_setup.sh`
    - Windows: `setup/windows11_setup_with_ahk_copyq.bat`
 3. Inicio Aura: `./scripts/restart_venv_and_run-server.sh`
-4. Presione su hotkey y hable — **[full guide →](../docs/GettingStarted-eslang.md) * *
+4. Presione su hotkey y hable — **[full guide →](../docs/GettingStarted.i18n/GettingStarted-eslang.md) * *
 
 ---
 
@@ -76,7 +76,7 @@ Para eliminar los servicios de fondo SL5 Aura, las entradas de autostart y entor
     Requiere mimalloc (`sudo pacman -S mimalloc`) debido a la compatibilidad glibc 2.43.
 *   **Linux (NixOS):** 🧪 Experimental — configuración contribuida por la comunidad, aún no probada.
     Si lo intentas, por favor abre un problema o PR con tus hallazgos!    
-*   **Linux (Manjaro):** Nuevo : Un hotkey a nivel de todo el sistema abre una interfaz tipo fzf, con teclado para que pueda ejecutar comandos Aura desde cualquier lugar en el escritorio (completamente decoupled desde la ventana activa). Este lanzador impulsado por teclas calientes está actualmente implementado y probado en Linux (Manjaro); otras distribuciones pueden funcionar pero requieren la configuración. Ver en latitud [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s-eslang.md)    
+*   **Linux (Manjaro):** Nuevo : Un hotkey a nivel de todo el sistema abre una interfaz tipo fzf, con teclado para que pueda ejecutar comandos Aura desde cualquier lugar en el escritorio (completamente decoupled desde la ventana activa). Este lanzador impulsado por teclas calientes está actualmente implementado y probado en Linux (Manjaro); otras distribuciones pueden funcionar pero requieren la configuración. Ver en latitud [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-eslang.md)    
 
 
     
@@ -92,7 +92,7 @@ Nota: Muchos textos son traducciones generadas por máquina de la documentación
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
 oder
-[Screenshots ansehen](../docs/SCREENSHOTS-eslang.md)
+[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-eslang.md)
 
 <details>
 <summary>Demo</summary>
@@ -101,7 +101,7 @@ oder
 
 [![Terminal Demo](https://github.com/sl5net/SL5-aura-service/raw/master/data/demo_fast.gif)](https://github.com/sl5net/SL5-aura-service/blob/master/data/demo_fast.gif)
 
-> **Consejo:** Para una mejor experiencia en el terminal, consulte [Zsh Integration](../docs/linux/zsh-integration-eslang.md).
+> **Consejo:** Para una mejor experiencia en el terminal, consulte [Zsh Integration](../docs/linux/zsh-integration.i18n/zsh-integration-eslang.md).
 
 ### 🎥 Tutorial en video
 [![SL5 Aura: HowTo crash SL5 Aura?](https://img.youtube.com/vi/BZCHonTqwUw/0.jpg)](https://www.youtube.com/watch?v=BZCHonTqwUw)
@@ -166,7 +166,7 @@ Para una referencia técnica completa, incluyendo todos los módulos y scripts, 
 [🇬🇧 English](https://sl5net.github.io/SL5-aura-service/README.html) | [🇸🇦 العربية](https://sl5net.github.io/SL5-aura-service/README.i18n/README-arlang.html) | [🇩🇪 Deutsch](https://sl5net.github.io/SL5-aura-service/README.i18n/README-delang.html) | [🇪🇸 Español](https://sl5net.github.io/SL5-aura-service/README.i18n/README-eslang.html) | [🇫🇷 Français](https://sl5net.github.io/SL5-aura-service/README.i18n/README-frlang.html) | [🇮🇳 हिन्दी](https://sl5net.github.io/SL5-aura-service/README.i18n/README-hilang.html) | [🇯🇵 日本語](https://sl5net.github.io/SL5-aura-service/README.i18n/README-jalang.html) | [🇰🇷 한국어](https://sl5net.github.io/SL5-aura-service/README.i18n/README-kolang.html) | [🇵🇱 Polski](https://sl5net.github.io/SL5-aura-service/README.i18n/README-pllang.html) | [🇵🇹 Português](https://sl5net.github.io/SL5-aura-service/README.i18n/README-ptlang.html) | [🇧🇷 Português Brasil](https://sl5net.github.io/SL5-aura-service/README.i18n/README-pt-BRlang.html) | [🇨🇳 简体中文](https://sl5net.github.io/SL5-aura-service/README.i18n/README-zh-CNlang.html)
 
 ### Características Destacadas
-- [Interactive Rule Search & Run](../docs/Feature_Spotlight/Interactive_Rule_Search_and_Run-eslang.md) — Búsqueda de reglas `fzf` de doble panel, vistas previas de contexto en vivo, ejecución instantánea de comandos a través de `Enter`/`Ctrl+R`, e integración con el editor a través de `Ctrl+E`. Compatible con una tecla de acceso rápido global (`Super+S`) y múltiples entornos de búsqueda dedicados preconfigurados mediante comandos de voz.
+- [Interactive Rule Search & Run](../docs/Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-eslang.md) — Búsqueda de reglas `fzf` de doble panel, vistas previas de contexto en vivo, ejecución instantánea de comandos a través de `Enter`/`Ctrl+R`, e integración con el editor a través de `Ctrl+E`. Compatible con una tecla de acceso rápido global (`Super+S`) y múltiples entornos de búsqueda dedicados preconfigurados mediante comandos de voz.
 
 ### Estado de la compilación
 
@@ -469,7 +469,7 @@ Leyenda para la compatibilidad del sistema operativo:
 ││ * ** Flujo de trabajo** Carga archivos ZIP protegidos por contraseña.   
 │├ **Procesamiento de texto Corrección/** agrupado por idioma (por ejemplo, `de-DE`, `en-US`, ...)   
 │├ 1. `normalize_punctuation.py` (Standardizes punctuation post-transcription) 🐧 🍏 🪟  
-│├ 2. **Precorrección inteligente** (`FuzzyMap Pre` - [The Primary Command Layer](../docs/CreatingNewPluginModules-eslang.md)) 🐧 🍏 🪟  
+│├ 2. **Precorrección inteligente** (`FuzzyMap Pre` - [The Primary Command Layer](../docs/CreatingNewPluginModules.i18n/CreatingNewPluginModules-eslang.md)) 🐧 🍏 🪟  
 ││ * **Ejecución del script Dinámico: Las reglas pueden desencadenar scripts Python personalizados (`on_match_exec`) para realizar acciones avanzadas como llamadas de API, archivo I/O, o generar respuestas dinámicas.  
 ││ * ** Ejecución decadente:** Las reglas se procesan secuencialmente y sus efectos son **cumulativos**. Las reglas posteriores se aplican al texto modificado por reglas anteriores.  
 ││ * **Críter de alto nivel de prioridad:** Si una regla alcanza un **Full Match** (^...$), toda la tubería de procesamiento para ese token se detiene inmediatamente. Este mecanismo es fundamental para implementar comandos de voz fiables.  
@@ -481,7 +481,7 @@ Leyenda para la compatibilidad del sistema operativo:
 ││ * **Estatus:** Integración local de LLM.
 │└ 5. **Intelligent Post-Correction** (`FuzzyMap`)**– Refinement post-LT * 🐧 🍏 🪟  
 ││ * Aplicado después de LanguageTool para corregir las salidas específicas de LT. Sigue la misma lógica de prioridad de cascada estricta que la capa de precorrección.  
-││ * *Ejecución de script Dinámica: Las reglas pueden desencadenar scripts Python personalizados ([on_match_exec](../docs/advanced-scripting-eslang.md)) para realizar acciones avanzadas como llamadas API, archivo I/O o generar respuestas dinámicas.  
+││ * *Ejecución de script Dinámica: Las reglas pueden desencadenar scripts Python personalizados ([on_match_exec](../docs/advanced-scripting.i18n/advanced-scripting-eslang.md)) para realizar acciones avanzadas como llamadas API, archivo I/O o generar respuestas dinámicas.  
 ││ * *Fuzzy Fallback* El **Comprobación de similitud borrosa** (controlado por un umbral, por ejemplo, el 85%) actúa como la capa de corrección de error de prioridad más baja. Sólo se ejecuta si toda la regla determinista/cacading anterior no encontró un partido (la regla actual coincide es falsa), optimizando el rendimiento evitando lentos controles borrosos siempre que sea posible.  
 ├┬ **Model Management/**   
 │├─ `prioritize_model.py` (Optimiza la carga/descarga del modelo basado en el uso) 🐧 🍏 🪟  
@@ -521,7 +521,7 @@ Leyenda para la compatibilidad del sistema operativo:
 Por favor, compruebe la casilla de verificación cuando se instala para asociar con archivos de registro.    
 https://glogg.bonnefon.org/     
     
-Consejo: Después de definir los patrones de regex, ejecute `python3 tools/map_tagger.py` para generar automáticamente ejemplos de búsqueda de las herramientas CLI. Ver [Map Maintenance Tools](../docs/Developer_Guide/Map_Maintenance_Tools-eslang.md) para más detalles. *
+Consejo: Después de definir los patrones de regex, ejecute `python3 tools/map_tagger.py` para generar automáticamente ejemplos de búsqueda de las herramientas CLI. Ver [Map Maintenance Tools](../docs/Developer_Guide/Map_Maintenance_Tools.i18n/Map_Maintenance_Tools-eslang.md) para más detalles. *
 
 Entonces tal vez doble clic
 `log/aura_engine.log`
