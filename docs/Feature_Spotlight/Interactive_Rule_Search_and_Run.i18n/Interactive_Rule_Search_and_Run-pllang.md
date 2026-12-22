@@ -4,13 +4,14 @@
 
 Ten reflektor podkreśla interaktywny system wyszukiwania i wykonywania reguł, łączący polecenia głosowe, nawigację na żywo i natychmiastowe wykonanie.
 
-# # Główne cechy
-[1] * * Dual- Pane Live Search (`fzf`): * * Lewa płyta filtruje pliki reguły; prawy panel wyświetla podgląd kontekstu line- poprzez `preview_rule.py`.
-[2] * * Natychmiastowe egzekucje (`Enter` / `Ctrl+R`): * * Prowadzi ekstrahowane polecenie docelowe natychmiast poprzez `run_palette_command.py` w tle.
-[3] * * Edycja bezpośrednia (`Ctrl+E`): * * Otwiera edytor (CudaText z `@line`, kod Kate / VS z `--line`) bezpośrednio na linii docelowej.
-[4] * * Pływający klucz do okna: * * Związany z `Super+S` zapewnia szybki, zintegrowany z pulpitem obieg roboczy.
-[5] * * Voice- Command powered: * * Liczne komendy głosowe prekonfigurują wzorce wyszukiwania w `search_rules.sh` dla szybkich, ukierunkowanych przeglądów.
-[6] * * Stworzenie zasady planu (`Ctrl+N`): * * Tworzy lub uzupełnia okienny schemat `FUZZY_MAP_pre.py` (z `__init__.py`, `_common_meta`, `only_in_windows` i `# EXAMPLE:`) z bieżącego impulsu pod `config/maps/_privat/quick_rules/<app>/<lang>/` i otwiera go w edytorze.
+## Podstawowe funkcje
+[1] **Wyszukiwanie na żywo w dwóch panelach (`fzf`):** Lewe okienko filtruje pliki reguł; prawy panel wyświetla podgląd kontekstu liniowego za pomocą `preview_rule.py`.
+[2] **Natychmiastowe wykonanie (`Enter` / `Ctrl+R`):** Natychmiast uruchamia wyodrębnione polecenie docelowe za pośrednictwem `run_palette_command.py` w tle.
+[3] **Edycja bezpośrednia (`Ctrl+E`):** Uruchamia edytor (CudaText z `@line`, Kate/VS Code z `--line`) bezpośrednio w docelowej linii.
+[4] **Klawisz skrótu do pływającego okna:** Powiązany z `Super+S` w celu zapewnienia szybkiego przepływu pracy w obszarze roboczym zintegrowanym z komputerem stacjonarnym.
+[5] **Obsługa poleceń głosowych:** Liczne polecenia głosowe wstępnie konfigurują wzorce wyszukiwania w `search_rules.sh` w celu szybkiego, ukierunkowanego wyszukiwania.
+[6] **Tworzenie reguły planu działania (`Ctrl+N`):** Tworzy lub dołącza regułę planu `FUZZY_MAP_pre.py` o zasięgu okna (z `__init__.py`, `_common_meta`, `only_in_windows` i `# EXAMPLE:`) z bieżącego monitu pod `config/maps/_privat/quick_rules/<app>/<lang>/` i otwiera ją w edytorze.
+[7] **Reguły przypięte kontekstowo (`⭐[APP]`):** W `run_rule.sh` maksymalnie 3 reguły `only_in_windows` aktywnego okna (z priorytetem według najnowszej historii wykonywania) są oznaczone `⭐[APP]` i przypięte u góry, gdy zapytanie jest puste.
 
 ## Wsparcie wieloplatformowe
 - **Linux Bash (`run_rule.sh` / `search_rules.sh`):** W pełni funkcjonalna implementacja z możliwością śledzenia historii i operacjami na schowku (`Ctrl+X` / `Ctrl+A`).

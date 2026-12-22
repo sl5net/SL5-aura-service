@@ -82,10 +82,10 @@ FUZZY_MAP_pre = [
  {'command_flags': re.IGNORECASE}),
 
 
-    # EXAMPLE: twich
-    ('https://twitch-tools.rootonline.de/channel_previews.php?broadcaster_languages%5B%5D=DE&viewers_max=0&uptime_min=900&sort_by=channelIdDesc', r'^(twich|Switch)\.*(suche|Suche auf Twitter)\s*$', 70, {'command_flags': re.IGNORECASE}),
+    # EXAMPLE: twich suche
+    ('https://twitch-tools.rootonline.de/channel_previews.php?broadcaster_languages%5B%5D=DE&viewers_max=0&uptime_min=900&sort_by=channelIdDesc', r'^(twich|twitch|Switch)\s*(suche\w?|Suche auf Twitter)\s*$', 70, {'command_flags': re.IGNORECASE}),
 
-    # EXAMPLE: twich
+    # EXAMPLE: suche twich
     ('https://twitch-tools.rootonline.de/channel_previews.php?broadcaster_languages%5B%5D=DE&viewers_max=0&uptime_min=900&sort_by=channelIdDesc', r'^(suche|Suche auf)\s*(twich|Switch)\s*$', 70, {'command_flags': re.IGNORECASE}),
 
 ]
