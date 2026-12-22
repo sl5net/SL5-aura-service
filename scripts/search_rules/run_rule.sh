@@ -37,6 +37,7 @@ SINGLE_GUI_STATE_FILE="$SL5NET_AURA_PROJECT_ROOT/data/_search_rules_state/.searc
 
 source "$SCRIPT_DIR/func/common/get_one_per_file_flag.sh"
 source "$SCRIPT_DIR/func/common/get_language_filter_flag.sh"
+source "$SCRIPT_DIR/func/common/get_window_filter_flag.sh"
 CURRENT_SEARCH_LANGUAGE=$(python3 "$SL5NET_AURA_PROJECT_ROOT/scripts/py/func/get_current_search_language.py")
 
 source "$SCRIPT_DIR/func/linux/ensure_single_instance.sh" "$@"
@@ -109,12 +110,22 @@ emit_top_window_rules() {
     PYTHONUTF8=1 PYTHONPATH="$SL5NET_AURA_PROJECT_ROOT" "$py_bin" "$SCRIPT_DIR/func/common/get_top_window_rules.py" "$1" 2>> "${LOGFILE:-/dev/null}" || true
 }
 
+filter_rg_stream_by_window() {
+    if [ "$(get_window_filter_flag)" = "1" ]; then
+        local py_bin="$SL5NET_AURA_PROJECT_ROOT/.venv/bin/python3"
+        [ -x "$py_bin" ] || py_bin="python3"
+        PYTHONUTF8=1 PYTHONPATH="$SL5NET_AURA_PROJECT_ROOT" "$py_bin" "$SCRIPT_DIR/func/common/filter_stream_by_window.py" "$CURRENT_SEARCH_LANGUAGE" "$(get_language_filter_flag)" 2>> "${LOGFILE:-/dev/null}"
+    else
+        cat
+    fi
+}
+
 get_scoped_search_input() {
     local scope_dir
     scope_dir=$(cat "$PROOT_STATE_FILE" 2>/dev/null)
     [ -z "$scope_dir" ] || [ ! -d "$scope_dir" ] && scope_dir="$SL5NET_AURA_PROJECT_ROOT/config/maps"
     emit_top_window_rules "$scope_dir"
-    rg -nH $(get_ignore_flag) $FILT "^" "$scope_dir" | sort -t: -k1,1 -k2,2n | awk -F: -v proot="$SL5NET_AURA_PROJECT_ROOT" -v use_ditto="1" -v one_per_file="$(get_one_per_file_flag)" -v lang_filter="$(get_language_filter_flag)" -v current_lang="$CURRENT_SEARCH_LANGUAGE" -f "$SCRIPT_DIR/func/common/lang_flags.awk" -f <(printf '%s' "$AWK_SCRIPT")
+    rg -nH $(get_ignore_flag) $FILT "^" "$scope_dir" | sort -t: -k1,1 -k2,2n | filter_rg_stream_by_window | awk -F: -v proot="$SL5NET_AURA_PROJECT_ROOT" -v use_ditto="1" -v one_per_file="$(get_one_per_file_flag)" -v lang_filter="$(get_language_filter_flag)" -v current_lang="$CURRENT_SEARCH_LANGUAGE" -f "$SCRIPT_DIR/func/common/lang_flags.awk" -f <(printf '%s' "$AWK_SCRIPT")
 }
 
 
@@ -122,7 +133,7 @@ if [ "${1:-}" = "--load-full" ]; then
     FULL_ROOT=$(cat "$PROOT_STATE_FILE" 2>/dev/null)
     [ -z "$FULL_ROOT" ] || [ ! -d "$FULL_ROOT" ] && FULL_ROOT="$SL5NET_AURA_PROJECT_ROOT/config/maps"
     emit_top_window_rules "$FULL_ROOT"
-    rg -nH $(get_ignore_flag) $FILT "^" "$FULL_ROOT" | sort -t: -k1,1 -k2,2n | awk -F: -v proot="$SL5NET_AURA_PROJECT_ROOT" -v use_ditto="0" -v one_per_file="$(get_one_per_file_flag)" -v lang_filter="$(get_language_filter_flag)"  -v current_lang="$CURRENT_SEARCH_LANGUAGE" -f "$SCRIPT_DIR/func/common/lang_flags.awk" -f <(printf '%s' "$AWK_SCRIPT")
+    rg -nH $(get_ignore_flag) $FILT "^" "$FULL_ROOT" | sort -t: -k1,1 -k2,2n | filter_rg_stream_by_window | awk -F: -v proot="$SL5NET_AURA_PROJECT_ROOT" -v use_ditto="0" -v one_per_file="$(get_one_per_file_flag)" -v lang_filter="$(get_language_filter_flag)"  -v current_lang="$CURRENT_SEARCH_LANGUAGE" -f "$SCRIPT_DIR/func/common/lang_flags.awk" -f <(printf '%s' "$AWK_SCRIPT")
     exit 0
 fi
 
@@ -206,12 +217,13 @@ while true; do
             --bind="alt-i:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_gitignore.sh; echo restart > $RESTART_MARKER)+abort" \
             --bind="alt-u:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_single_gui.sh; echo restart > $RESTART_MARKER)+abort" \
             --bind="ctrl-l:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_language_filter.sh; echo restart > $RESTART_MARKER)+abort" \
+            --bind="alt-w:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_window_filter.sh; echo restart > $RESTART_MARKER)+abort" \
             --bind="right-click:execute-silent(bash \$SCRIPT_DIR/func/common/proot_control.sh up \$SL5NET_AURA_PROJECT_ROOT/config/maps; echo restart > $RESTART_MARKER)+abort" \
             --bind="double-click:execute-silent(bash \$SCRIPT_DIR/func/common/proot_control.sh set \$SL5NET_AURA_PROJECT_ROOT/config/maps \"\$(dirname \$(dirname \$(cat \$SL5NET_AURA_PROJECT_ROOT/data/_search_rules_state/.search_rules_last_path)))\"; echo restart > $RESTART_MARKER)+clear-query+abort" \
             --bind="alt-r:execute-silent(bash \$SCRIPT_DIR/func/common/proot_control.sh reset \$SL5NET_AURA_PROJECT_ROOT/config/maps; echo restart > $RESTART_MARKER)+abort" \
             --history="$H_FILE" --query="$CURRENT_QUERY" \
             --with-nth=1 \
-            --header="Caller:${AURA_ACTIVE_WINDOW_TITLE:0:3}… |Enter⇨EXAMPLE / Ctrl+R⇨prompt | Ctrl+N⇨New …E⇨Edit | Alt+G⇨Ditto | Alt+F⇨1/File | Ctrl+L⇨Lang | 2xClick: Set | RClick⇨Up | Alt+R⇨Reset | Alt+E⇨+EXAMPLE | F1⇨Legend"  \
+            --header="Caller:${AURA_ACTIVE_WINDOW_TITLE:0:3}… |Enter⇨EXAMPLE / Ctrl+R⇨prompt | Ctrl+N⇨New …E⇨Edit | Alt+G⇨Ditto | Alt+F⇨1/File | Ctrl+L⇨Lang | Alt+W⇨Win | 2xClick: Set | RClick⇨Up | Alt+R⇨Reset | Alt+E⇨+EXAMPLE | F1⇨Legend"  \
             --bind="f1:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_legend.sh)+refresh-preview" \
             --bind="ctrl-z:previous-history" \
             --bind="ctrl-y:next-history" \
@@ -271,6 +283,10 @@ if [[ -z "$KEY" || "$KEY" = "ctrl-r" ]]; then
         QUERY=$(python3 "$SCRIPT_DIR/func/common/preview_rule.py" --extract "$F_PATH" "$L_NUM")
         logger_info "python3 '$SCRIPT_DIR/func/common/preview_rule.py' --extract '$F_PATH' '$L_NUM'"
         logger_info "56: DBG extract='$QUERY'"
+        if [[ -n "$QUERY" ]]; then
+            single_q="${QUERY%%$'\n'*}"
+            { grep -vxF "$single_q" "$H_FILE" 2>/dev/null || true; printf '%s\n' "$single_q"; } > "${H_FILE}.tmp" && mv "${H_FILE}.tmp" "$H_FILE"
+        fi
     fi
     if [[ -z "$QUERY" ]]; then
         logger_info "55: Ctrl+R pressed use typed query (QUERY_TYPED)"

@@ -26,7 +26,7 @@ FUZZY_MAP_pre = [
     # - first is read first imported, lower rules maybe not get read.
 
 
-    # EXAMPLE: VSP Peronal
+    # EXAMPLE: VSP Personal
     ('Torsten Hau,Katja Janssens,Harald Uetz,Juliana Kunrad', r'^\b(V\s*S\s*P|V\s*[FS]\s*B)\s*(Person\w+)\b$', 70, # min_accuracy
  {'command_flags': re.IGNORECASE}),
 

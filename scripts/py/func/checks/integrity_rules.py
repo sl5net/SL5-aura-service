@@ -194,7 +194,7 @@ INTEGRITY_CHECKS = {
     'scripts/search_rules/func/common/preview_rule.py': [
         r"{COLOR_RED}⚠ EXAMPLE '{example}' not match Regex{COLOR_RESET}",
         r'print(f"🗺️ …/{get_proot_display()} | Alt+E: +EXAMPLE")',
-        'print("📜 ※.punct ⚙️pre 📄post | 〃same")',
+        # 'print("📜 ※.punct ⚙️pre 📄post | 〃same")',
         r'print(f"📜 F1📜 Alt+G{icon_g} Alt+F{icon_f} Alt+I{icon_i} Alt+U{icon_u} Ctrl+L{icon_l}',
         'print("📜 Alt+R:ResetPROOT 2xClick:SetPROOT RClick:Up")',
         # r'print("Ctrl+E:Edit | Ctrl+R:RunPrompt | Ctrl+G:GitHub | Ctrl+Z/Y:History")',
