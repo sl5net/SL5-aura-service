@@ -89,8 +89,6 @@ Note: Many texts are machine-generated translations of the original English docu
 
 
 [![Screenshots](docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-oder
-[Screenshots ansehen](docs/SCREENSHOTS.md)
 
 <details>
 <summary>Demo</summary>
