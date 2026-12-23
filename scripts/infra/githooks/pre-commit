@@ -262,6 +262,14 @@ MSG
   exit 1
 fi
 
+# --------------------------------------------------------------------------
+# 1b. UPDATE SCREENSHOTS GALLERY (when docs images or generator changed)
+# -----------------------------------------------------------------------------
+if git diff --cached --name-only | grep -qiE '^docs/.*\.(png|jpe?g|gif)$|^scripts/sh/generate_screenshots\.sh$'; then
+  bash "scripts/sh/generate_screenshots.sh"
+  git add docs/SCREENSHOTS.md
+fi
+
 # -----------------------------------------------------------------------------
 # 2. SETUP FOR REQUIREMENTS GENERATION
 # -----------------------------------------------------------------------------
