@@ -91,8 +91,6 @@ SL5 Auraは、**Vosk**(Speech-to-Text用)と**LanguageTool**(Grammar/Style用)�
 
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-オダー
-[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-jalang.md)
 
 <details>
 <summary>デモデモ</summary>

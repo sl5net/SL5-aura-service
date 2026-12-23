@@ -265,7 +265,7 @@ fi
 # --------------------------------------------------------------------------
 # 1b. UPDATE SCREENSHOTS GALLERY (when docs images or generator changed)
 # -----------------------------------------------------------------------------
-if git diff --cached --name-only | grep -qiE '^docs/.*\.(png|jpe?g|gif)$|^scripts/sh/generate_screenshots\.sh$'; then
+if git diff --cached --name-only | grep -v '^docs/SCREENSHOTS\.md$' | grep -v '\.i18n' | grep -qiE '^docs/.*\.(png|jpe?g|gif|md)$|^README\.md$|^scripts/sh/generate_screenshots\.sh$'; then
   bash "scripts/sh/generate_screenshots.sh"
   git add docs/SCREENSHOTS.md
 fi

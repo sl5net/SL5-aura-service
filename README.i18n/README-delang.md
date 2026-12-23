@@ -57,42 +57,40 @@ Einzeiliger Befehl oder eigenständiges Installationsprogramm für Linux, macOS 
 
 ---
 
-### Uninstallation
-So entfernen Sie SL5 Aura-Hintergrunddienste, Autostarteinträge und virtuelle Umgebungen:
+### Deinstallation
+So entfernen Sie SL5 Aura-Hintergrunddienste, Autostart-Einträge und virtuelle Umgebungen:
 - **Linux / macOS:** `bash setup/uninstall.sh`
 - **Windows (PowerShell):** `powershell -File setup/uninstall.ps1`
-*(Ihre benutzerdefinierten Regeln in `config/maps/` sind standardmäßig sicher, es sei denn, Sie geben `--purge` an).*
+*(Ihre benutzerdefinierten Regeln in `config/maps/` werden standardmäßig sicher aufbewahrt, es sei denn, Sie geben `--purge` an.*
 
 ---
 
 
-**⚠️ Systemanforderungen & Kompatibilität**
+**⚠️ Systemanforderungen und Kompatibilität**
 
-*   **Windows:** ✅ Voll unterstützt (verwendet AutoHotkey/PowerShell).
-*   **macOS:** ✅ Voll unterstützt (verwendet AppleScript).
-*   **Linux (X11/Xorg):** ✅ Voll unterstützt.
-*   **Linux (Wayland): ✅ Voll unterstützt (getestet auf KDE Plasma 6 / Wayland).
-*   **Linux (CachyOS / Arch-basiertes Rolling Release):** ✅ Voll unterstützt.
-    Erfordert mimalloc (`sudo pacman -S mimalloc`) aufgrund der Kompatibilität mit glibc 2.43.
-*   **Linux (NixOS):** 🧪 Experimentell - Community-gestütztes Setup, noch nicht getestet.
-    Wenn Sie es versuchen, öffnen Sie bitte ein Problem oder PR mit Ihren Ergebnissen!    
-*   **Linux (Manjaro):** Neu: Ein systemweiter Hotkey öffnet eine fzf-ähnliche, tastaturgesteuerte Benutzeroberfläche, so dass Sie Aura-Befehle von überall auf dem Desktop ausführen können (vollständig vom aktiven Fenster entkoppelt). Dieser Hotkey-basierte Launcher wird derzeit unter Linux (Manjaro) implementiert und getestet; andere Distributionen funktionieren möglicherweise, erfordern jedoch die Einrichtung. Siehe 👉 [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-delang.md)    
+*   **Windows:** ✅ Vollständig unterstützt (verwendet AutoHotkey/PowerShell).
+*   **macOS:** ✅ Vollständig unterstützt (verwendet AppleScript).
+*   **Linux (X11/Xorg):** ✅ Vollständig unterstützt.
+*   **Linux (Wayland):** ✅ Vollständig unterstützt (getestet auf KDE Plasma 6 / Wayland).
+*   **Linux (CachyOS / Arch-basiertes Rolling Release):** ✅ Vollständig unterstützt.
+    Erfordert mimalloc (`sudo pacman -S mimalloc`) aufgrund der Glibc 2.43-Kompatibilität.
+*   **Linux (NixOS):** 🧪 Experimentell – von der Community bereitgestelltes Setup, noch nicht getestet.
+    Wenn Sie es versuchen, eröffnen Sie bitte eine Ausgabe oder PR mit Ihren Ergebnissen!    
+*   **Linux (Manjaro):** Neu: Ein systemweiter Hotkey öffnet eine fzf-ähnliche, tastaturgesteuerte Oberfläche, sodass Sie Aura-Befehle von überall auf dem Desktop ausführen können (völlig entkoppelt vom aktiven Fenster). Dieser Hotkey-gesteuerte Launcher wird derzeit unter Linux (Manjaro) implementiert und getestet; Andere Distributionen funktionieren möglicherweise, erfordern jedoch das Setup. Siehe in 👉 [docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.md](../docs/Feature_Spotlight/CopyQ_Shortcut_Super_s.i18n/CopyQ_Shortcut_Super_s-delang.md)    
 
 
     
-SL5 Aura ist ein kompletter, **offline Sprachassistent**, der auf **Vosk** (für Speech-to-Text) und **LanguageTool** (für Grammar/Style) aufbaut, mit einem optionalen **Lokalen LLM (Ollama) Fallback** für kreative Antworten und erweitertes Fuzzy-Matching. Es verwandelt Ihre Stimme in präzise Aktionen und Text, die für eine ultimative Anpassung durch ein steckbares Regelsystem und eine dynamische Skript-Engine entwickelt wurden.
+SL5 Aura ist ein vollständiger **Offline-Sprachassistent**, der auf **Vosk** (für Speech-to-Text) und **LanguageTool** (für Grammatik/Stil) basiert und über einen optionalen **Local LLM (Ollama) Fallback** für kreative Antworten und erweitertes Fuzzy-Matching verfügt. Es wandelt Ihre Stimme in präzise Aktionen und Texte um und ist durch ein steckbares Regelsystem und eine dynamische Skript-Engine für die ultimative Anpassung konzipiert.
     
 Übersetzungen: Dieses Dokument existiert auch in [other languages](https://github.com/sl5net/SL5-aura-service/tree/master/README.i18n).
 
 
-Hinweis: Viele Texte sind maschinengenerierte Übersetzungen der ursprünglichen englischen Dokumentation und dienen nur der allgemeinen Anleitung. Bei Unstimmigkeiten oder Mehrdeutigkeiten ist immer die englische Fassung maßgeblich. Wir begrüßen die Hilfe der Community, um diese Übersetzung zu verbessern!
+Hinweis: Bei vielen Texten handelt es sich um maschinell erstellte Übersetzungen der englischen Originaldokumentation, die lediglich der allgemeinen Orientierung dienen. Im Falle von Unstimmigkeiten oder Unklarheiten ist stets die englische Version maßgebend. Wir freuen uns über die Hilfe der Community, um diese Übersetzung zu verbessern!
 
 </details>
 
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-oder
-[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-delang.md)
 
 <details>
 <summary>Demo</summary>

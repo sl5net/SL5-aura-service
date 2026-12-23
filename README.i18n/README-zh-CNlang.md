@@ -91,8 +91,6 @@ SL5 Aura是一个完整的,**离线语音助理**,基于**Vosk**(用于语音到
 
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-欧德
-[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-zh-CNlang.md)
 
 <details>
 <summary>演示</summary>

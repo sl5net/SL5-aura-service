@@ -91,8 +91,6 @@ SL5 Aura는**Vosk**(오라마)에 내장된 완전성**(오라마)과 **Language
 
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-이름 *
-[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-kolang.md)
 
 <details>
 <summary>계정 만들기</summary>

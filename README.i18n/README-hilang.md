@@ -91,8 +91,6 @@ SL5 Aura एक पूर्ण, ** ऑफलाइन वॉयस असिस
 
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-ओडर
-[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-hilang.md)
 
 <details>
 <summary>डेमो</summary>

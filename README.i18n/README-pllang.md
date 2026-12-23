@@ -91,8 +91,6 @@ Uwaga: Wiele tekstów jest generowanych maszynowo tłumaczeń oryginalnej angiel
 
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-oder
-[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-pllang.md)
 
 <details>
 <summary>Demo</summary>

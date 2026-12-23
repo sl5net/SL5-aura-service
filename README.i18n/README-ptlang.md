@@ -91,8 +91,6 @@ Nota: Muitos textos são traduções geradas por máquina da documentação orig
 
 
 [![Screenshots](../docs/assets/thumb-button.png)](docs/SCREENSHOTS.md)
-oder
-[Screenshots ansehen](../docs/SCREENSHOTS.i18n/SCREENSHOTS-ptlang.md)
 
 <details>
 <summary>Demonstração</summary>
