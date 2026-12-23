@@ -2,6 +2,7 @@ import os
 import re
 import time
 
+from scripts.py.func.checks.validate_example_matches import check_example_matches
 
 def check_map_health(file_path, module, logger):
     try:
@@ -73,13 +74,17 @@ def check_map_health(file_path, module, logger):
                 else:
                     logger.debug(f"Health-Check: {item1} bereits hinter {item2} oder nicht gefunden.")
 
+    content, examples_changed = check_example_matches(file_path, content, map_entries, logger)
+    if examples_changed:
+        file_changed = True
+
     if file_changed:
         try:
             with open(file_path, 'w', encoding='utf-8') as f:
                 f.write(content)
-            logger.info(f"✅ DATEI REPARIERT: …{str(file_path)[-30:]}")
+            logger.info(f"✅ FILE REPAIRED: …{str(file_path)[-30:]}")
         except Exception as e:
-            logger.error(f"❌ Fehler beim Schreiben: {e}")
+            logger.error(f"❌ ERROR when write: {e}")
 
 
 

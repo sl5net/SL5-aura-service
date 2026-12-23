@@ -29,15 +29,9 @@ TARGET_FILES = ["FUZZY_MAP.py", "FUZZY_MAP_pre.py", 'PUNCTUATION_MAP.py']
 try:
     import exrex
     HAS_EXREX = True
+
 except ImportError:
     HAS_EXREX = False
-    print("Error: tools/map_tagger.py requires the 'exrex' library.")
-    print("Please install it in your virtual environment using:")
-    print("source .venv/bin/activate")
-    print("pip install exrex")
-    print(".venv/bin/python tools/map_tagger.py")
-    sys.exit(1)
-
 
 import argparse
 
@@ -369,6 +363,8 @@ def process_file(filepath):
 
 def validate_and_cleanup_example(example, regex_str, file_info):
     try:
+        # TODO: hardcoded re.IGNORECASE ignores each rule's own command_flags
+        # (see process_text_in_background.py command_flags handling), needs fixing separately
         clean_regex = re.sub(r"\{[^}]+\}", r".*", regex_str)
         compiled_rx = re.compile(clean_regex, re.IGNORECASE)
     except Exception as e:
@@ -389,7 +385,15 @@ def validate_and_cleanup_example(example, regex_str, file_info):
     print(f"-> WARNING: Example '{example}' still does not match regex '{regex_str}' in {file_info} after cleanup!")
     return example
 
+
 def main():
+    if not HAS_EXREX:
+        print("Error: tools/map_tagger.py requires the 'exrex' library.")
+        print("Please install it in your virtual environment using:")
+        print("source .venv/bin/activate")
+        print("pip install exrex")
+        print(".venv/bin/python tools/map_tagger.py")
+        sys.exit(1)
     if not os.path.isdir(MAPS_DIR):
         print(f"Fehler: '{MAPS_DIR}' nothing found.")
         sys.exit(1)
