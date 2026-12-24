@@ -2,15 +2,39 @@
 
 # 截图
 
-![interactive_rule_search_20260727_155546](../Feature_Spotlight/assets/interactive_rule_search_20260727_155546.png)
+_单击任意屏幕截图即可查看完整尺寸。_
 
-![interactive_rule_search_20260814](../Feature_Spotlight/assets/interactive_rule_search_20260814.png)
+###交互式规则搜索20260727 155546
 
-![interactive_rule_search_wie_wetter_heute20260727](../Feature_Spotlight/assets/interactive_rule_search_wie_wetter_heute20260727.png)
+![interactive rule search 20260727 155546](../Feature_Spotlight/assets/interactive_rule_search_20260727_155546.png)
 
-![recording_1](../images/recording_1.png)
+用于：[Interactive Rule Search & Run](../Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-zh-CNlang.md)
 
-![recording_2](../images/recording_2.png)
+###交互式规则搜索20260814
 
-![recording_overlay_1](../images/recording_overlay_1.png)
+![interactive rule search 20260814](../Feature_Spotlight/assets/interactive_rule_search_20260814.png)
+
+用于：[Interactive Rule Search & Run](../Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-zh-CNlang.md)
+
+### 交互式规则搜索 wie wetter heute20260727
+
+![interactive rule search wie wetter heute20260727](../Feature_Spotlight/assets/interactive_rule_search_wie_wetter_heute20260727.png)
+
+用于：[Interactive Rule Search & Run](../Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-zh-CNlang.md)
+
+###录音1
+
+![recording 1](../images/recording_1.png)
+
+###录音2
+
+![recording 2](../images/recording_2.png)
+
+用于：[Recording Overlay (On-Screen Display)](../recording_overlay.i18n/recording_overlay-zh-CNlang.md)
+
+### 录音叠加 1
+
+![recording overlay 1](../images/recording_overlay_1.png)
+
+用于：[Recording Overlay (On-Screen Display)](../recording_overlay.i18n/recording_overlay-zh-CNlang.md)
 

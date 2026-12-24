@@ -2,15 +2,39 @@
 
 # Captura de pantalla
 
-![interactive_rule_search_20260727_155546](../Feature_Spotlight/assets/interactive_rule_search_20260727_155546.png)
+Haga clic en cualquier captura de pantalla para verla de tamaño completo.
 
-![interactive_rule_search_20260814](../Feature_Spotlight/assets/interactive_rule_search_20260814.png)
+## interactive rule search 20260727 155546
 
-![interactive_rule_search_wie_wetter_heute20260727](../Feature_Spotlight/assets/interactive_rule_search_wie_wetter_heute20260727.png)
+![interactive rule search 20260727 155546](../Feature_Spotlight/assets/interactive_rule_search_20260727_155546.png)
 
-![recording_1](../images/recording_1.png)
+Utilizado en: [Interactive Rule Search & Run](../Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-eslang.md)
 
-![recording_2](../images/recording_2.png)
+### interactive rule search 20260814
 
-![recording_overlay_1](../images/recording_overlay_1.png)
+![interactive rule search 20260814](../Feature_Spotlight/assets/interactive_rule_search_20260814.png)
+
+Utilizado en: [Interactive Rule Search & Run](../Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-eslang.md)
+
+## interactive rule search wie wetter heute20260727
+
+![interactive rule search wie wetter heute20260727](../Feature_Spotlight/assets/interactive_rule_search_wie_wetter_heute20260727.png)
+
+Utilizado en: [Interactive Rule Search & Run](../Feature_Spotlight/Interactive_Rule_Search_and_Run.i18n/Interactive_Rule_Search_and_Run-eslang.md)
+
+#### recording 1
+
+![recording 1](../images/recording_1.png)
+
+#### recording 2
+
+![recording 2](../images/recording_2.png)
+
+Utilizado en: [Recording Overlay (On-Screen Display)](../recording_overlay.i18n/recording_overlay-eslang.md)
+
+#### recording overlay 1
+
+![recording overlay 1](../images/recording_overlay_1.png)
+
+Utilizado en: [Recording Overlay (On-Screen Display)](../recording_overlay.i18n/recording_overlay-eslang.md)
 

@@ -5,10 +5,8 @@ export TERM
 # tools/search.sh
 # Repository-wide search tool filtering ignored and deleted files with regex support.
 # - MANDATORY SEARCH RULE: Always use the repository search script instead of custom grep commands:
-#   tools/search.sh "search_string" [optional_path_prefix]
-#   Options available: -i (case-insensitive), -E (regex), -w (whole word).
-
-clear || true
+#   tools/search.sh "search_string" [optional_path_prefix] [options]
+#   Options available: -i, -E, -w, -a, -e <ext[,ext2]>, --all-ext, -c, -l, -C/-A/-B <N>.
 
 set -euo pipefail
 
@@ -31,7 +29,6 @@ if [ -t 1 ]; then
 fi
 
 
-
 if [[ "$*" == *".github/workflows"* ]]; then
   set -- "$@" -e yml
 fi
@@ -47,6 +44,8 @@ INCLUDE_DOC_SOURCES=false
 ignore_comments=true
 SEARCH_EXT="py"
 ALL_EXT=false
+FILES_ONLY=false
+CONTEXT_FLAGS=""
 
 show_usage() {
   cat <<'USAGE'
@@ -62,7 +61,11 @@ Options:
   --all-ext                  Search all file extensions
   -c, --include-comments     Also show matches that only occur in comments
                               (default: comment-only matches, e.g. shebang
-                              lines, are stripped and hidden)
+lines, are stripped and hidden)
+  -l, --files-with-matches   Print only matching filenames
+  -C, --context <N>          Print N lines of output context
+  -A, --after-context <N>    Print N lines of trailing context
+  -B, --before-context <N>   Print N lines of leading context
 Examples:
   ./tools/search.sh "def execute" scripts
   ./tools/search.sh "TODO" . -i
@@ -92,6 +95,32 @@ while [[ $# -gt 0 ]]; do
     -e=*|--ext=*|ext=*) SEARCH_EXT="${1#*=}" ;;
     --all-ext|all_ext=true) ALL_EXT=true ;;
     -c|--include-comments) ignore_comments=false ;;
+    -l|--files-with-matches) FILES_ONLY=true ;;
+    -C|--context)
+      val="${2:?Provide line count for -C/--context}"
+      [[ "$val" =~ ^[0-9]+$ ]] || { echo "Invalid context count: $val" >&2; exit 1; }
+      CONTEXT_FLAGS="$CONTEXT_FLAGS -C $val"; shift ;;
+    -C=*|--context=*)
+      val="${1#*=}"
+      [[ "$val" =~ ^[0-9]+$ ]] || { echo "Invalid context count: $val" >&2; exit 1; }
+      CONTEXT_FLAGS="$CONTEXT_FLAGS -C $val" ;;
+    -A|--after-context)
+      val="${2:?Provide line count for -A/--after-context}"
+      [[ "$val" =~ ^[0-9]+$ ]] || { echo "Invalid context count: $val" >&2; exit 1; }
+      CONTEXT_FLAGS="$CONTEXT_FLAGS -A $val"; shift ;;
+    -A=*|--after-context=*)
+      val="${1#*=}"
+      [[ "$val" =~ ^[0-9]+$ ]] || { echo "Invalid context count: $val" >&2; exit 1; }
+      CONTEXT_FLAGS="$CONTEXT_FLAGS -A $val" ;;
+    -B|--before-context)
+      val="${2:?Provide line count for -B/--before-context}"
+      [[ "$val" =~ ^[0-9]+$ ]] || { echo "Invalid context count: $val" >&2; exit 1; }
+      CONTEXT_FLAGS="$CONTEXT_FLAGS -B $val"; shift ;;
+    -B=*|--before-context=*)
+      val="${1#*=}"
+      [[ "$val" =~ ^[0-9]+$ ]] || { echo "Invalid context count: $val" >&2; exit 1; }
+      CONTEXT_FLAGS="$CONTEXT_FLAGS -B $val" ;;
+    -[CAB][0-9]*) CONTEXT_FLAGS="$CONTEXT_FLAGS $1" ;;
     -h|--help) show_usage; exit 0 ;;
     --) shift
         while [[ $# -gt 0 ]]; do POSITIONAL+=("$1"); shift; done
@@ -155,10 +184,19 @@ if [ "$EXCLUDED_COUNT" -gt 0 ]; then
   echo "Excluded $EXCLUDED_COUNT backup/draft file(s) from search." >&2
 fi
 
+#TARGET_FILES=$( [ -n "$ALL_FILES" ] && printf '%s\n' "$ALL_FILES" | grep -viE "$EXCLUDE_FILE_PAT" || true )
+#EXT_REGEX="${SEARCH_EXT//,/|}"
+#  TARGET_FILES=$(printf '%s\n' "$TARGET_FILES" | grep -E "\.(${EXT_REGEX})$" || true)
+#if [ "$ALL_EXT" = "false" ] && [ -n "$TARGET_FILES" ]; then
+#  TARGET_FILES=$(printf '%s\n' "$TARGET_FILES" | grep -E "\.${SEARCH_EXT}$" || true)
+#fi
+
 TARGET_FILES=$( [ -n "$ALL_FILES" ] && printf '%s\n' "$ALL_FILES" | grep -viE "$EXCLUDE_FILE_PAT" || true )
 if [ "$ALL_EXT" = "false" ] && [ -n "$TARGET_FILES" ]; then
-  TARGET_FILES=$(printf '%s\n' "$TARGET_FILES" | grep -E "\.${SEARCH_EXT}$" || true)
+  EXT_REGEX="${SEARCH_EXT//,/|}"
+  TARGET_FILES=$(printf '%s\n' "$TARGET_FILES" | grep -E "\.(${EXT_REGEX})$" || true)
 fi
+
 
 
 # Runs "grep -E"; if the pattern is not valid extended regex (grep exit code 2),
@@ -199,7 +237,22 @@ do_search() {
     done
 }
 
-if [ "$ignore_comments" = "true" ]; then
+FINAL_PATTERN="$PATTERN"
+if [ "$FILES_ONLY" = "true" ]; then
+  if [ "$ignore_comments" = "true" ]; then
+    matches=$(do_search "$PATTERN" \
+    | sed 's/[[:space:]]*#.*$//' \
+    | grep_fallback "$MATCH_FLAGS" "$PATTERN" \
+    | sed -E 's/:[0-9]+:.*$//' \
+    | awk '!seen[$0]++' \
+    | { head -n 201; } || true )
+  else
+    matches=$(do_search "$PATTERN" \
+    | sed -E 's/:[0-9]+:.*$//' \
+    | awk '!seen[$0]++' \
+    | { head -n 201; } || true )
+  fi
+elif [ "$ignore_comments" = "true" ]; then
   matches=$(do_search "$PATTERN" \
   | sed 's/[[:space:]]*#.*$//' \
   | grep_fallback "$MATCH_FLAGS" "$PATTERN" \
@@ -215,7 +268,7 @@ if [ "$count" -eq 0 ]; then
   exit 0
 fi
 
-if [ "$count" -gt 29 ] && [[ "$GREP_FLAGS" != *"-w"* && "$PATTERN" != *"\\b"* ]]; then
+if [ "$FILES_ONLY" = "false" ] && [ "$count" -gt 29 ] && [[ "$GREP_FLAGS" != *"-w"* && "$PATTERN" != *"\\b"* ]]; then
   
 #  REFINED_PATTERN="\\b${PATTERN}\\b"
 #
@@ -236,6 +289,7 @@ if [ "$count" -gt 29 ] && [[ "$GREP_FLAGS" != *"-w"* && "$PATTERN" != *"\\b"* ]]
   if [ "$refined_count" -gt 0 ]; then
     matches="$refined_matches"
     count="$refined_count"
+    FINAL_PATTERN="$REFINED_PATTERN"
   fi
 fi
 
@@ -251,7 +305,15 @@ fi
 #  fi
 #fi
 
-formatted_matches=$(echo "$matches" | sed -E 's/^([^:]+:[0-9]+):/\1 /')
+if [ "$FILES_ONLY" = "false" ] && [ -n "$CONTEXT_FLAGS" ] && [ "$count" -le 29 ]; then
+  context_matches=$(printf '%s\n' "$matches" | sed -E 's/:[0-9]+:.*$//' | awk '!seen[$0]++' | \
+    while IFS= read -r f; do
+      [ -n "$f" ] && [ -f "$f" ] && grep_fallback "$GREP_FLAGS $CONTEXT_FLAGS" "$FINAL_PATTERN" "$f"
+    done)
+  formatted_matches=$(printf '%s\n' "$context_matches" | sed -E 's/^([^:]+:[0-9]+):/\1 /')
+else
+  formatted_matches=$(echo "$matches" | sed -E 's/^([^:]+:[0-9]+):/\1 /')
+fi
 
 if [ "$count" -gt 29 ]; then
   echo "Results still exceed 29 lines. Truncating output to top 29 matches:" >&2
@@ -259,7 +321,7 @@ if [ "$count" -gt 29 ]; then
 else
   echo "count = $count"
   echo "$formatted_matches"
-  if [ "$count" -eq 1 ]; then
+  if [ "$count" -eq 1 ] && [ "$FILES_ONLY" = "false" ] && [ -z "$CONTEXT_FLAGS" ]; then
     match_file=$(echo "$matches" | cut -d: -f1)
     echo "grep -n -C 5 \"$PATTERN\" '$match_file'"
   fi
