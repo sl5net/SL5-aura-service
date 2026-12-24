@@ -29,7 +29,7 @@ Um ein lokales LLM auf normalen CPUs (ohne GPU) nutzbar zu machen, setzen wir au
 ### Stufe 3: Die API-Generierung (Fallback)
 *   **Logik:** Wenn kein Cache existiert, rufen wir die Ollama API (`http://localhost:11434/api/generate`).
 *   **Optimierung:**
-    *   **Hard Limits:** `num_predict=60` zwingt das Modell, nach ca. 40 Wörtern zu stoppen.
+    *   **Hard Limits:** num_predict=150 (AURA_TECH_PROFILE) bzw. 512 (AURA_NORMAL_PROFILE / Slow-Modus) begrenzt die Antwortlänge.
     *   **Input Piping:** Große Texte (README) werden über STDIN übergeben, um Argumenten-Limits des Betriebssystems zu umgehen.
 *   **Latenz:** **~15-25s** (abhängig von CPU)
 
@@ -37,7 +37,7 @@ Um ein lokales LLM auf normalen CPUs (ohne GPU) nutzbar zu machen, setzen wir au
 
 ## 3. System Grounding (Anti-Halluzination)
 
-Generische LLMs erfinden oft GUIs (Buttons, Menüs). Wir injizieren bei jedem Aufruf das strikte **`AURA_TECH_PROFILE`**:
+Generische LLMs erfinden oft GUIs. intent_router.py nutzt AURA_NORMAL_PROFILE für allgemeine Anfragen (Computer) und injiziert AURA_TECH_PROFILE gezielt bei Aura-Kontext:
 
 1.  **Keine GUI:** Aura ist ein Headless CLI-Dienst.
 2.  **Keine Config-Files:** Logik ist reiner Python-Code, kein `.json`/`.xml`.

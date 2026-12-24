@@ -7,7 +7,7 @@ import os
 
 try:
     # 1. VERSUCH: Relativer Import (für python -m ... Aufruf)
-    from . import cache_core, normalizer, utils
+    from . import cache_core, intent_router, normalizer, utils
 
 except ImportError:
     # 2. FALLBACK: Einfacher Import (für Plugin-Lader)
@@ -17,6 +17,8 @@ except ImportError:
 
     import cache_core
     import normalizer
+
+    import intent_router
     import utils
 
 import hashlib
@@ -447,6 +449,9 @@ def get_clipboard_content():
 def load_history():
     if not utils.MEMORY_FILE.exists(): return []
     try:
+        if time.time() - utils.MEMORY_FILE.stat().st_mtime > 900:
+            utils.MEMORY_FILE.unlink(missing_ok=True)
+            return []
         with open(utils.MEMORY_FILE, 'r', encoding='utf-8') as f:
             return json.load(f)
     except Exception:
@@ -832,25 +837,20 @@ def execute(match_data):
         full_match_text = match_obj.group(0).lower()
         slow_triggers = ["slow", "langsam", "genau", "gründlich", "normal"]
         # is_slow_request = any(w in user_input_raw.lower() for w in slow_triggers)
+
         is_slow_request = any(w in full_match_text for w in slow_triggers)
+        profile_mode = intent_router.resolve_llm_profile_mode(full_match_text, user_input_raw)
 
-        if is_slow_request:
-            utils.log_debug("Mode: SLOW/DETAILED")
-            system_role = AURA_NORMAL_PROFILE  # Der ausführliche Prompt
-            ollama_params = {
-                "temperature": 0.3,
-                "mirostat": 2,
-                "num_predict": 512
-            }
-            bypass_cache = True  # Im Slow-Mode immer frisch generieren
+        if profile_mode == "TECH" and not is_slow_request:
+            system_role = AURA_TECH_PROFILE
+            ollama_params = {"temperature": 0.1, "num_predict": 150}
+            bypass_cache = False
         else:
-            system_role = AURA_TECH_PROFILE  # Der extrem kurze Prompt
-            ollama_params = {
-                "temperature": 0.1,
-                "num_predict": 100
-            }
-            bypass_cache = False  # Normaler Modus nutzt den semantischen Cache
-
+            utils.log_debug(f"Mode: {profile_mode} (slow={is_slow_request})")
+            system_role = AURA_NORMAL_PROFILE
+            ollama_params = {"temperature": 0.3, "mirostat": 2, "num_predict": 512}
+            bypass_cache = is_slow_request
+            
         print("\n--- DEBUG START 28.4.'26 21:31 Tue ---")
         print(f"Raw Input: '{user_input_raw}'")
         print(f"Is Slow Triggered: {is_slow_request}")
@@ -1008,9 +1008,9 @@ def execute(match_data):
             "keep_alive": 0,
             "options": {
                 "temperature": 0.1,
+                "num_predict": 100,
                 **ollama_params,
                 "top_k": 20,
-                "num_predict": 100,
                 "stop": ["User:", "Verlauf:", "System:", "Aura:"]
             }
         }
@@ -1071,8 +1071,8 @@ def execute(match_data):
             response = response.replace('config/maps/Ordner', 'config/maps Ordner')
 
             # Dazu habe ich keine Infos
-            if 'Dazu habe ich keine Info' in response or 'sl5_record_trigger.py' in response:
-                response = answer_for_all_fallback
+            if 'sl5_record_trigger.py' in response:
+                response = response.replace('sl5_record_trigger.py', '/tmp/sl5_record.trigger')
 
             if (False  # noqa: E129
                 or "r'/tmp" in response # noqa: E127

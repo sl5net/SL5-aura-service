@@ -49,8 +49,8 @@ done
 ### 3. Plugin Logic (`ask_ollama.py`)
 
 The script is located in `config/maps/plugins/z_fallback_llm/de-DE/`.
-*   **Trigger:** Detects words like "Computer", "Aura", "Clipboard", "Summary".
-*   **Memory:** Keeps a `conversation_history.json` to remember context (e.g., "What did I just ask?").
+*   **Trigger & Modes:** `"Computer"` defaults to general mode (`AURA_NORMAL_PROFILE`). `"Aura"`/`"Auri"` (`AURA_VARIANT_MODE` in `config/settings.py`) and Aura-domain keywords switch to `AURA_TECH_PROFILE` (`intent_router.py`). Optional `"slow"` modifiers bypass the cache; `exclude_windows` skips browsers/file managers.
+*   **Memory:** Keeps `conversation_history.json` for context with an automatic 15-minute inactivity timeout.
 *   **Prompt Engineering:** Prioritizes current clipboard data over historical conversation context to prevent hallucinations.
 
 ---

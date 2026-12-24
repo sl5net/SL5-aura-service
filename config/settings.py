@@ -364,3 +364,7 @@ JAVA_EXECUTABLE_PATH = r"/usr/bin/java"
 
 LOG_delete_on_startup = True
 LOG_in_selftest = False
+
+# Trigger variant mode: "aura_and_auri" | "auri_only"
+AURA_VARIANT_MODE = "aura_and_auri"
+

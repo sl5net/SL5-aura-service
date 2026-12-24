@@ -71,3 +71,4 @@ Das Skript befindet sich in `config/maps/plugins/z_fallback_llm/de-DE/`.
 4. **Speicher zurücksetzen:**
 * *Sprachbefehl:* „Computer, vergiss alles.“ (Löscht den JSON-Verlauf).
   
+

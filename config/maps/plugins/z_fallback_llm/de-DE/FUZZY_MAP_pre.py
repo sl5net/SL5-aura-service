@@ -17,10 +17,11 @@ SL5NET_AURA_PROJECT_ROOT = get_aura_project_root()
 INTERNAL_PATH = SL5NET_AURA_PROJECT_ROOT / "config" / "maps" / "plugins" / "internals" / "de-DE"
 
 acp = SL5NET_AURA_PROJECT_ROOT / "config" / "maps"/"plugins"/"internals"/"de-DE"/"aura_constants.py"
-AURA_VARIANTS = runpy.run_path(acp)["AURA_VARIANTS"]
 
-
+_aura_consts = runpy.run_path(acp)
+AURA_VARIANTS = _aura_consts["AURA_VARIANTS"]
 aura1 = AURA_VARIANTS
+aura_call = _aura_consts.get("AURA_CALL_VARIANTS", r'(Aura|Auri|Aurora|laura|dora|Ära|hurra|prora)')
 
 FUZZY_MAP_pre = [
     # Catch-all rule: Matches everything (.*) as the last resort.
@@ -132,7 +133,8 @@ Es gibt keine Accounts, Passwörter, Logins.
 
 
     # EXAMPLE: Aura
-    ('ask_ollama', fr'^\s*{aura1}\s*\b(?:normal|slow|Flow|flow|langsam|genau|gründlich)\b\s*(.*)$', 10,  # min_accuracy
+
+    ('ask_ollama', fr'^\s*(?:{aura1}|Computer)[,:]?\s*\b(?:normal|slow|Flow|flow|langsam|genau|gründlich)\b\s*(.*)$', 10,  # min_accuracy
         {
         'command_flags': re.IGNORECASE,
         'on_match_exec': [CONFIG_DIR / 'ask_ollama.py'],
@@ -143,7 +145,7 @@ Es gibt keine Accounts, Passwörter, Logins.
 
     # https://ollama.com/download
     # EXAMPLE: Aura
-    ('ask_ollama', r'^\s*(Aura|Aurora|laura|dora|Ära|hurra|prora|Computer)\s+(.*)$', 100, # min_accuracy
+    ('ask_ollama', fr'^\s*(?:{aura_call}|Computer)[,:]?\s+(.*)$', 100, # min_accuracy
         {
             'command_flags': re.IGNORECASE,
             'on_match_exec': [CONFIG_DIR / 'ask_ollama.py'],
