@@ -1,57 +1,75 @@
-# 🧠 Tryb hybrydowy SL5 Aura: lokalna integracja LLM i schowka
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../Local_LLM_Integration.md).*
 
-**Stan:** Stabilny
-**Technologia:** Ollama (Llama 3.2) + architektura File Bridge
-**Prywatność:** 100% offline
+# XionSL5 Aura Hybrid Tryb: Lokalna integracja LLM i schowka
 
-## Koncepcja: „Architekt i stażysta”
+/ Stan: Stabilny
+* * Technologia: * * Ollama (Llama 3.2) + Architektura mostu plików
+* * Prywatność: * * 100% Offline
 
-Tradycyjnie Aura opiera się na regułach deterministycznych (RegEx) – szybko i precyzyjnie. To jest **„Architekt”**.
-**Lokalna wtyczka LLM** pełni funkcję **„Stażysty”**: obsługuje niejasne żądania, podsumowuje teksty i odpowiada na ogólne pytania.
+# # The Concept: "Architect & Intern"
 
-## 🛠 Architektura: Most schowka
+Tradycyjnie Aura opiera się na zasadach deterministycznych (RegEx) - szybko i precyzyjnie. To jest * * "Architect" * *.
+Wtyczka * * Local LLM * * działa jako * * "Intern" * *: Zajmuje się rozmytymi żądaniami, podsumowuje teksty i odpowiada na ogólne pytania.
 
-Ze względu na ograniczenia bezpieczeństwa w systemie Linux (Wayland/X11) procesy działające w tle (takie jak Aura) często nie mogą uzyskać bezpośredniego dostępu do schowka. Rozwiązaliśmy ten problem za pomocą **architektury mostowej**:
+Architektura: most schowka
 
-1. **Dostawca (sesja użytkownika):** W sesji użytkownika uruchamiany jest mały skrypt powłoki (`clipboard_bridge.sh`). Obserwuje schowek i kopiuje jego zawartość do pliku tymczasowego (`/tmp/aura_clipboard.txt`).
-2. **Konsument (Aura):** Wtyczka Pythona odczytuje ten plik. Ponieważ dostęp do plików jest uniwersalny, pomijane są problemy z uprawnieniami.
+Ze względu na ograniczenia bezpieczeństwa w Linuksie (Wayland / X11) procesy w tle (jak Aura) często nie mają bezpośredniego dostępu do schowka. Rozwiązaliśmy to dzięki architekturze mostów.
+
+1.  * * The Provider (Sesja użytkowników): * * Mały skrypt powłoki (`clipboard_bridge.sh`) działa w sesji użytkownika. Ogląda schowek i odbija jego zawartość do pliku tymczasowego (`/tmp/aura_clipboard.txt`).
+2.  * * Konsument (Aura): * * Wtyczka Python czyta ten plik. Ponieważ dostęp do plików jest uniwersalny, problemy z pozwoleniami są pomijane.
 
 ---
 
-## 🚀 Przewodnik konfiguracji
+# # AddiSetup Guide
 
-### 1. Zainstaluj Ollamę
-__KOD_BLOKU_0__
+Zainstaluj Ollamę
+```bash
+sudo pacman -S ollama xclip wl-clipboard
+sudo systemctl enable --now ollama
+ollama run llama3.2
+```
 
-### 2. Skonfiguruj skrypt mostu
-Utwórz plik `~/clipboard_bridge.sh` i uczyń go wykonywalnym:
+# # # 2. Ustaw skrypt Bridge
+Utwórz `~/clipboard_bridge.sh` i uczyń go wykonywalnym:
 
-__KOD_BLOKU_1__
+```bash
+#!/bin/bash
+# Mirrors clipboard to a file in RAM
+FILE="/tmp/aura_clipboard.txt"
+while true; do
+    if command -v wl-paste &> /dev/null; then
+        wl-paste --no-newline > "$FILE" 2>/dev/null
+    else
+        xclip -selection clipboard -o > "$FILE" 2>/dev/null
+    fi
+    sleep 1.5
+done
+```
 
-**Ważne:** Dodaj ten skrypt do autostartu systemu!
+/ Ważne: Dodaj ten skrypt do Autostartu systemu!
 
-### 3. Logika wtyczki (`ask_ollama.py`)
+# # # 3. Wtyczka Logic (`ask_ollama.py`)
 
 Skrypt znajduje się w `config/maps/plugins/z_fallback_llm/de-DE/`.
-* **Wyzwalacz:** Wykrywa słowa takie jak „Komputer”, „Aura”, „Schowek”, „Podsumowanie”.
-* **Pamięć:** Przechowuje plik `conversation_history.json` w celu zapamiętania kontekstu (np. „O co ja właśnie zapytałem?”).
-* **Szybka inżynieria:** nadaje priorytet bieżącym danym ze schowka w stosunku do historycznego kontekstu rozmowy, aby zapobiec halucynacjom.
+*   * * Trigger & Modes: * * `"Computer"` domyślne do trybu ogólnego (`AURA_NORMAL_PROFILE`). `"Aura"` / `"Auri"` (`AURA_VARIANT_MODE` in `config/settings.py`) i słowa kluczowe domeny Aura- przełącz na `AURA_TECH_PROFILE` (`intent_router.py`). Opcjonalne modyfikatory `"slow"` omijają pamięć podręczną; `exclude_windows` pomija przeglądarki / menedżerów plików.
+*   * * Memory: * * Keeps `conversation_history.json` for context with an automatic 15- minute inactivity timeout.
+*   * * Szybka inżynieria: * * Prioritizes aktualne dane schowka nad kontekstem historycznych rozmów, aby zapobiec halucynacjom.
 
 ---
 
-## 📝 Przykłady użycia
+- Przykłady zastosowania
 
-1. **Podsumuj tekst:**
-* *Działanie:* Skopiuj długi e-mail lub tekst ze strony internetowej (Ctrl+C).
-* *Polecenie głosowe:* „Komputer, podsumuj tekst w schowku.”
+1.  * * Summaryze Text: * *
+    *   * Akcja: * Skopiuj długą wiadomość e-mail lub tekst strony internetowej (Ctrl + C).
+    *   * Voice Command: * "Computer, streszczenie tekstu w schowku".
 
-2. **Tłumaczenie/Analiza:**
-* *Działanie:* Skopiuj fragment kodu.
-* *Polecenie głosowe:* „Komputer, co robi kod w schowku?”
+2.  Tłumaczenie / analiza: * *
+    *   * Akcja: * Skopiuj kod.
+    *   * Voice Command: * "Komputer, co robi kod w schowku?"
 
-3. **Czat ogólny:**
-* *Polecenie głosowe:* „Komputer, opowiedz mi dowcip o programistach”.
+3.  * * General Chat: * *
+    *   * Voice Command: * "Computer, tell me a joke about programmers".
 
-4. **Zresetuj pamięć:**
-* *Polecenie głosowe:* „Komputer, zapomnij o wszystkim”. (Czyści historię JSON).
-XSPACEbreakX
+4.  * * Reset Memory: * *
+    *   * Voice Command: * "Computer, zapomnij o wszystkim"..
+    

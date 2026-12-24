@@ -1,62 +1,64 @@
-# 🧠 SL5 Aura: integración avanzada de LLM sin conexión
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../LLM_Integration_Technical_Guide.md).*
 
-**Estado:** Listo para producción
-**Motor:** Ollama (Llama 3.2 3B)
-**Latencia:** Instantánea (<0,1 s en caché) / ~20 s (generación en CPU)
+# 🧠 SL5 Aura: Advanced Offline LLM Integration
 
-## 1. La Filosofía del "Arquitecto y Pasante"
-Aura opera en un modelo híbrido para equilibrar la **precisión** y la **flexibilidad**:
-* **The Architect (RegEx/Python):** Ejecución instantánea y determinista de comandos del sistema (por ejemplo, "Abrir navegador", "Subir volumen").
-* **El pasante (LLM local):** Maneja consultas confusas, resúmenes y conocimientos generales. Solo se activa si no hay coincidencias de reglas estrictas ni se utilizan palabras clave específicas.
+**Status:** Producción lista
+**Engine:** Ollama (Llama 3.2 3B)
+**Latency:** Instant (traducido 0.1s en Cache Hit) / ~20s (Generación en CPU)
 
----
-
-## 2. Arquitectura de rendimiento
-
-Para que un LLM local se pueda utilizar en CPU estándar sin aceleración de GPU, implementamos una **Estrategia de rendimiento de 3 capas**:
-
-### Capa 1: El "modo instantáneo" (palabras clave)
-* **Desencadenante:** Palabras como "Instant", "Schnell", "Sofort".
-* **Lógica:** Omite el LLM por completo. Compara las palabras clave ingresadas por el usuario con la base de datos SQLite local mediante la intersección establecida.
-* **Latencia:** **< 0,05 s**
-
-### Capa 2: La caché inteligente (SQLite)
-* **Lógica:** Cada mensaje tiene un hash (SHA256). Antes de preguntarle a Ollama, revisamos `llm_cache.db`.
-* **Función "Variación activa":** Incluso si existe un acierto en caché, el sistema a veces (20% de probabilidad) genera una *nueva* variante para aprender diferentes frases para la misma pregunta. Idealmente, almacenamos ~5 variantes por pregunta.
-* **Función "Hashing semántico":** Para preguntas largas (>50 caracteres), utilizamos el LLM para extraer palabras clave primero (por ejemplo, "guía de instalación") y aplicar hash a ellas en lugar de la oración completa. Esto coincide con "¿Cómo lo instalo?" con "Instrucciones de instalación por favor".
-* **Latencia:** **~0,1 s**
-
-### Capa 3: La generación de API (alternativa)
-* **Lógica:** Si no existe ningún caché, llamamos a la API de Ollama (`http://localhost:11434/api/generate`).
-* **Optimización:**
-* **Límites estrictos:** `num_predict=60` obliga al modelo a detenerse después de ~40 palabras.
-* **Tubería de entrada:** Los textos grandes (README) se pasan a través de STDIN para evitar los límites de argumentos del sistema operativo.
-* **Latencia:** **~15-25s** (dependiente de la CPU)
+## 1. The "Architect & Intern" Philosophy
+Aura opera en un modelo híbrido para equilibrar **precisión** y **flexibilidad**:
+*   **El Arquitecto (RegEx/Python):** Ejecución puntual e instantánea para comandos del sistema (por ejemplo, "Open Browser", "Volume Up").
+*   **El Intern (Local LLM):** Manijas consultas borrosas, sumamarización y conocimiento general. Sólo se activa si no se utilizan partidos de reglas estrictas o palabras clave específicas.
 
 ---
 
-## 3. Conexión a tierra del sistema (antialucinaciones)
+## 2. Performance Architecture
 
-Los LLM genéricos tienden a inventar elementos GUI (botones, menús). Inyectamos un estricto **`AURA_TECH_PROFILE`** en cada mensaje del sistema:
+Para hacer un LLM local utilizable en las CPU estándar sin aceleración de GPU, implementamos una estrategia de rendimiento **3 capas**:
 
-1. **Sin GUI:** Aura es un servicio CLI sin cabeza.
-2. **Sin archivos de configuración:** La lógica es código Python, no `.json`/`.xml`.
-3. **Disparadores:** El control externo funciona mediante la creación de archivos (`touch /tmp/sl5_record.trigger`), no mediante API.
-4. **Instalación:** Tarda entre 10 y 20 minutos debido a las descargas del modelo de 4 GB (evita la mentira "Se instala en 3 segundos").
+### Layer 1: The "Instant Mode" (Keywords)
+*   **Trigger:** Palabras como "Instant", "Schnell", "Sofort".
+*   **Logic:** Paga completamente el LLM. Compara las palabras clave de entrada de usuario contra la base de datos local SQLite usando la intersección de conjuntos.
+*   **Latencia:** ** 0,05**
+
+### Layer 2: The Smart Cache (SQLite)
+*   **Logic:** Cada impulso es aplastado (SHA256). Antes de preguntar a Ollama, revisamos `llm_cache.db`.
+*   **Característica " Variación activa":** Incluso si existe un golpe de caché, el sistema a veces (20% de probabilidad) genera una variante *nueva* para aprender diferentes frases para la misma pregunta. Idealmente, almacenamos ~5 variantes por pregunta.
+*   **Característica "Adoración Semántica":** Para preguntas largas (conej.: 50 chars), utilizamos el LLM para extraer palabras clave primero (por ejemplo, "guía de instalación") y apretarlas en lugar de la frase completa. Esto coincide con "¿Cómo puedo instalar?" con "Instrucciones de instalación por favor".
+*   **Latency: ** **~0.1s**
+
+### Layer 3: The API Generation (Fallback)
+*   **Logic:** Si no existe ningún caché, llamamos la API de Ollama (`http://localhost:11434/api/generate`).
+*   **Optimización**
+    *   ** Límites de riesgo:** `num_predict=150` (`AURA_TECH_PROFILE`) o `512` (`AURA_NORMAL_PROFILE` / modo lento) limita la longitud de respuesta.
+    *   **Pintura de entrada:** Los textos grandes (README) se pasan a través de STDIN para evitar los límites del argumento OS.
+*   **Latency:** **~15-25s** (CPU dependiente)
 
 ---
 
-## 4. El puente del portapapeles (seguridad de Linux)
+## 3. System Grounding (Anti-Hallucination)
 
-Los servicios en segundo plano (systemd) no pueden acceder al portapapeles de X11/Wayland directamente debido al aislamiento de seguridad.
-* **Solución:** Un script de sesión de usuario (`clipboard_bridge.sh`) refleja el contenido del portapapeles en un archivo de disco RAM (`/tmp/aura_clipboard.txt`).
-* **Aura:** Lee este archivo, omitiendo todos los problemas de permisos.
+Genéricos LLM tienden a inventar elementos GUI. `intent_router.py` utiliza **`AURA_NORMAL_PROFILE`** para consultas generales (`Computer`) e inyecciones **`AURA_TECH_PROFILE`** para consultas de Aura-dominio:
+
+1.  **No GUI:** Aura es un servicio CLI sin cabeza.
+2.  **No Config Files:** La lógica es el código Python, no `.json`/`.xml`.
+3.  *Los trucos* El control externo funciona mediante la creación de archivos (`touch /tmp/sl5_record.trigger`), no APIs.
+4.  **Instalación** Toma 10-20 minutos debido a descargas de modelos 4GB (prevenidos "Se instala en 3 segundos" mentiras).
 
 ---
 
-## 5. Autoaprendizaje (calentamiento de caché)
+## 4. The Clipboard Bridge (Linux Security)
 
-Proporcionamos un script `warm_up_cache.py`.
-1. Lee el proyecto `README.md`.
-2. Le pide al LLM que invente posibles preguntas de los usuarios sobre el proyecto.
-3. Simula estas preguntas contra Aura para prellenar la base de datos.
+Los servicios de fondo (sistemas) no pueden acceder directamente al portapapeles X11/Wayland debido al aislamiento de seguridad.
+*   **Solución:** Un script de sesión de usuario (`clipboard_bridge.sh`) refleja el contenido del portapapeles a un archivo RAM-disk (`/tmp/aura_clipboard.txt`).
+*   *Aura* Lea este archivo, pasando por todos los problemas de permiso.
+
+---
+
+## 5. Autoaprendizaje (Cache Warming)
+
+Ofrecemos un script `warm_up_cache.py`.
+1.  Lee el proyecto `README.md`.
+2.  Hace que el LLM invente preguntas de usuario sobre el proyecto.
+3.  simula estas preguntas contra Aura para pre-llenar la base de datos.

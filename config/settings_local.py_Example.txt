@@ -219,3 +219,6 @@ DEV_MODE_memory = False
 DEV_MODE_zip_processing = False
 DEV_MODE_show_window_title_stuff = False
 DEV_MODE_show_when_private_map_found = False
+
+# Trigger variant mode: "aura_and_auri" | "auri_only"
+AURA_VARIANT_MODE = "aura_and_auri"

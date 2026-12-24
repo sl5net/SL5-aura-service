@@ -1,3 +1,5 @@
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../Local_LLM_Integration.md).*
+
 # 🧠 Modo híbrido SL5 Aura: LLM local e integración del portapapeles
 
 **Estado:** Estable
@@ -13,8 +15,8 @@ El **Complemento LLM local** actúa como **"Pasante"**: maneja solicitudes confu
 
 Debido a restricciones de seguridad en Linux (Wayland/X11), los procesos en segundo plano (como Aura) a menudo no pueden acceder directamente al portapapeles. Resolvimos esto con una **Arquitectura de Puente**:
 
-1. **El proveedor (sesión de usuario):** Un pequeño script de shell (`clipboard_bridge.sh`) se ejecuta en la sesión del usuario. Observa el portapapeles y refleja su contenido en un archivo temporal (`/tmp/aura_clipboard.txt`).
-2. **El consumidor (Aura):** El complemento de Python lee este archivo. Dado que el acceso a archivos es universal, se evitan los problemas de permisos.
+1.  **El proveedor (sesión de usuario):** Se ejecuta un pequeño script de shell (`clipboard_bridge.sh`) en la sesión del usuario. Observa el portapapeles y refleja su contenido en un archivo temporal (`/tmp/aura_clipboard.txt`).
+2.  **El consumidor (Aura):** El complemento Python lee este archivo. Dado que el acceso a archivos es universal, se evitan los problemas de permisos.
 
 ---
 
@@ -49,25 +51,25 @@ done
 ### 3. Lógica del complemento (`ask_ollama.py`)
 
 El script se encuentra en `config/maps/plugins/z_fallback_llm/de-DE/`.
-* **Activador:** Detecta palabras como "Computadora", "Aura", "Portapapeles", "Resumen".
-* **Memoria:** Mantiene un `conversation_history.json` para recordar el contexto (por ejemplo, "¿Qué acabo de preguntar?").
-* **Ingeniería rápida:** Prioriza los datos actuales del portapapeles sobre el contexto de la conversación histórica para evitar alucinaciones.
+*   **Disparador y modos:** `"Computer"` tiene por defecto el modo general (`AURA_NORMAL_PROFILE`). `"Aura"`/`"Auri"` (`AURA_VARIANT_MODE` en `config/settings.py`) y las palabras clave del dominio Aura cambian a `AURA_TECH_PROFILE` (`intent_router.py`). Los modificadores opcionales `"slow"` omiten el caché; `exclude_windows` omite los navegadores/administradores de archivos.
+*   **Memoria:** Mantiene `conversation_history.json` para contexto con un tiempo de espera de inactividad automático de 15 minutos.
+*   **Ingeniería rápida:** Prioriza los datos actuales del portapapeles sobre el contexto de conversación histórica para evitar alucinaciones.
 
 ---
 
 ## 📝 Ejemplos de uso
 
-1. **Resumir texto:**
-* *Acción:* Copie un correo electrónico largo o un texto de sitio web (Ctrl+C).
-* *Comando de voz:* "Computadora, resume el texto en el portapapeles".
+1.  **Summarize Text:**
+    *   *Acción:* Copiar un correo electrónico largo o texto del sitio web (Ctrl+C).
+    *   *Comando Voz:* "Computer, resumir el texto en el portapapeles".
 
-2. **Traducción/Análisis:**
-* *Acción:* Copie un fragmento de código.
-* *Comando de voz:* "Computadora, ¿qué hace el código en el portapapeles?"
+2.  **Traducción/Análisis**
+    *   *Acción:* Copia un fragmento de código.
+    *   *Voice Command:* "Computer, ¿qué hace el código en el portapapeles?"
 
-3. **Chat general:**
-* *Comando de voz:* "Computadora, cuéntame un chiste sobre programadores".
+3.  ** Charla general**
+    *   Comando Voz:* "Computer, dime una broma sobre programadores".
 
-4. **Restablecer memoria:**
-* *Comando de voz:* "Computadora, olvídate de todo". (Borra el historial JSON).
-  
+4.  **Reset Memory:**
+    *   *Voice Command:* "Computer, olvídalo todo". (Clears JSON history).
+    
