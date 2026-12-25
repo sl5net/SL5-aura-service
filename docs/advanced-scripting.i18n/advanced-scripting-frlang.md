@@ -221,3 +221,37 @@ def execute(match_data):
 -   **Sécurité** Soyez conscient que cette fonctionnalité peut exécuter n'importe quel code Python. Utilisez seulement des scripts de sources de confiance.
 -   **Module Lifecycle & State Persistence:** Les scripts enregistrés dans `on_match_exec` sont chargés via `spec.loader.exec_module` (`load_module_from_path`), de sorte que les variables de niveau module ne persistent pas de façon fiable sur les déclencheurs. État persiste sur disque (par exemple via JSON dans `Path(__file__).resolve().parent / "state.json"`), comme indiqué dans l'exemple `shopping_list.py` et le plugin `random_reminder_loop`.
 
+## Exemple réutilisable : messages d'accueil basés sur le temps (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` est un plugin `on_match_exec` indépendant de la langue qui résout un espace réservé de message d'accueil dans `match_data['text_after_replacement']` en utilisant l'heure actuelle (`0–23`). Si l'espace réservé est absent, il renvoie directement le message d'accueil sélectionné.
+
+-   **`cache` :** Définissez `'cache': False` pour que les salutations dynamiques soient réévaluées à chaque correspondance (voir `docs/Feature_Spotlight/Result_Caching.md`).
+-   **`greeting_placeholder` :** Chaîne facultative, la valeur par défaut est `"{greeting}"`. Utilise `str.replace`, donc les accolades littérales ailleurs dans le modèle sont sûres. Dans les chaînes Python `f`, échappez-le en tant que `{{greeting}}`.
+-   **`greeting_slots` :** Tuple/liste facultative d'entrées `(start_hour, end_hour, candidates)`. Le bouclage de minuit (par exemple, `(22, 5, ...)`) est pris en charge. `candidates` peut être une chaîne unique ou une séquence de variantes (choisies au hasard).
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
+
+

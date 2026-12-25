@@ -221,3 +221,37 @@ def execute(match_data):
 -   **Sicherheit:** Beachten Sie, dass diese Funktion jeden Python-Code ausführen kann. Verwenden Sie nur Skripte aus vertrauenswürdigen Quellen.
 -   **Modul Lifecycle & State Persistence: Scripts, die in `on_match_exec` registriert sind, werden über `spec.loader.exec_module` (`load_module_from_path`) geladen, so dass Variablen auf Modulebene nicht zuverlässig über Trigger hinweg bestehen bleiben. Persist-Zustand auf der Festplatte (zum Beispiel über JSON in `Path(__file__).resolve().parent / "state.json"`), wie im Beispiel `shopping_list.py` und dem Plugin `random_reminder_loop` gezeigt.
 
+## Wiederverwendbares Beispiel: Zeitbasierte Begrüßungen (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` ist ein sprachunabhängiges `on_match_exec`-Plugin, das einen Begrüßungsplatzhalter in `match_data['text_after_replacement']` anhand der aktuellen Stunde (`0–23`) auflöst. Fehlt der Platzhalter, wird die ausgewählte Begrüßung direkt zurückgegeben.
+
+-   **`cache`:** Legen Sie `'cache': False` fest, damit dynamische Begrüßungen bei jeder Übereinstimmung neu ausgewertet werden (siehe `docs/Feature_Spotlight/Result_Caching.md`).
+-   **`greeting_placeholder`:** Optionale Zeichenfolge, standardmäßig `"{greeting}"`. Verwendet `str.replace`, sodass literale Klammern an anderer Stelle in der Vorlage sicher sind. Escapen Sie es in Python-`f`-Strings als `{{greeting}}`.
+-   **`greeting_slots`:** Optionales Tupel/Liste von `(start_hour, end_hour, candidates)`-Einträgen. Mitternachts-Wrap-Around (z. B. `(22, 5, ...)`) wird unterstützt. `candidates` kann eine einzelne Zeichenfolge oder eine Folge von Varianten (zufällig ausgewählt) sein.
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
+
+

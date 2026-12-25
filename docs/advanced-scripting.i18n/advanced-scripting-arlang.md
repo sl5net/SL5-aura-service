@@ -221,5 +221,37 @@ def execute(match_data):
 -   .ﺔﻗﻮﺛﻮﻣ ﺭﺩﺎﺼﻣ ﻦﻣ ﺔﻴﺼﻨﻟﺍ ﺞﻣﺍﺮﺒﻟﺍ ﻂﻘﻓ ﻡﺪﺨﺘﺳﺍ .Python ـﻟ ﺔﻴﺠﻣﺮﺑ ﺕﺎﻤ
 -   .`random_reminder_loop` ﻲﻓﺎﺿﻹ﻿ﺍ ﻥﻮﻜﻤﻟﺍﻭ `shopping_list.py` ﻝﺎﺜﻣ ﻲﻓ ﺢﺿﻮﻣ ﻮﻫ ﺎﻤ
 
+## مثال قابل لإعادة الاستخدام: الترحيبات المستندة إلى الوقت (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` هو مكون إضافي لـ `on_match_exec` لا يتحدث اللغة، ويعمل على حل العنصر النائب للترحيب في `match_data['text_after_replacement']` باستخدام الساعة الحالية (`0–23`). إذا كان العنصر النائب غائبًا، فإنه يُرجع الترحيب المحدد مباشرةً.
+
+-   **`cache`:** قم بتعيين `'cache': False` بحيث تتم إعادة تقييم التحيات الديناميكية في كل مباراة (راجع `docs/Feature_Spotlight/Result_Caching.md`).
+-   **`greeting_placeholder`:** سلسلة اختيارية، القيمة الافتراضية هي `"{greeting}"`. يستخدم `str.replace`، لذا فإن الأقواس الحرفية في أي مكان آخر في القالب تكون آمنة. داخل سلاسل Python `f`، يمكنك الهروب منها كـ `{{greeting}}`.
+-   **`greeting_slots`:** مجموعة/قائمة اختيارية لإدخالات `(start_hour, end_hour, candidates)`. يتم دعم التفاف منتصف الليل (على سبيل المثال، `(22, 5, ...)`). قد يكون `candidates` عبارة عن سلسلة واحدة أو سلسلة من المتغيرات (يتم اختيارها عشوائيًا).
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
 
 

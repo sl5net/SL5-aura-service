@@ -221,3 +221,37 @@ def execute(match_data):
 -   ** 警卫:** 注意此特性可以执行任何 Python 代码. 只使用来自可信来源的脚本 。
 -   **Module生命周期和状态持久性:**在`on_match_exec`中注册的脚本通过`spec.loader.exec_module`(`load_module_from_path`)加载,因此模块级变量无法可靠地在触发器之间持续. 如`shopping_list.py`实例和`random_reminder_loop`插件所示,磁盘上的持久性状态(例如通过`Path(__file__).resolve().parent / "state.json"`中的JSON).
 
+## 可重用示例：基于时间的问候语 (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` 是一个与语言无关的 `on_match_exec` 插件，它使用当前小时 (`0–23`) 解析 `match_data['text_after_replacement']` 中的问候语占位符。如果占位符不存在，则直接返回选定的问候语。
+
+-   **`cache`：** 设置 `'cache': False`，以便在每场比赛中重新评估动态问候语（请参阅 `docs/Feature_Spotlight/Result_Caching.md`）。
+-   **`greeting_placeholder`:** 可选字符串，默认为 `"{greeting}"`。使用 `str.replace`，因此模板中其他地方的文字大括号是安全的。在 Python `f`-strings 中，将其转义为 `{{greeting}}`。
+-   **`greeting_slots`：** `(start_hour, end_hour, candidates)` 条目的可选元组/列表。支持午夜环绕（例如 `(22, 5, ...)`）。 `candidates` 可以是单个字符串或变体序列（随机选择）。
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
+
+

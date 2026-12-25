@@ -221,3 +221,37 @@ def execute(match_data):
 -   **सुरक्षा:* ध्यान रखें कि यह सुविधा किसी भी पायथन कोड को निष्पादित कर सकती है। केवल विश्वसनीय स्रोतों से स्क्रिप्ट का उपयोग करें।
 -   ** मॉड्यूल लाइफसाइकिल और स्टेट पर्सिस्टेंस:* `on_match_exec` में पंजीकृत स्क्रिप्ट्स को `spec.loader.exec_module` (`load_module_from_path`) के माध्यम से लोड किया जाता है, इसलिए मॉड्यूल-स्तरीय वेरिएबल तेजी से चालू नहीं होते हैं। डिस्क पर विशेषज्ञ राज्य (उदाहरण के लिए `Path(__file__).resolve().parent / "state.json"` में JSON के माध्यम से), जैसा कि `shopping_list.py` उदाहरण और `random_reminder_loop` प्लगइन में दिखाया गया है।
 
+## पुन: प्रयोज्य उदाहरण: समय-आधारित अभिवादन (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` एक भाषा-अज्ञेयवादी `on_match_exec` प्लगइन है जो वर्तमान घंटे (`0–23`) का उपयोग करके `match_data['text_after_replacement']` में ग्रीटिंग प्लेसहोल्डर को हल करता है। यदि प्लेसहोल्डर अनुपस्थित है, तो यह सीधे चयनित अभिवादन लौटाता है।
+
+-   **`cache`:** `'cache': False` सेट करें ताकि प्रत्येक मैच पर गतिशील शुभकामनाओं का पुनर्मूल्यांकन किया जा सके (`docs/Feature_Spotlight/Result_Caching.md` देखें)।
+-   **`greeting_placeholder`:** वैकल्पिक स्ट्रिंग, डिफ़ॉल्ट `"{greeting}"` है। `str.replace` का उपयोग करता है, इसलिए टेम्पलेट में अन्यत्र शाब्दिक ब्रेसिज़ सुरक्षित हैं। पायथन `f`-स्ट्रिंग्स के अंदर, इसे `{{greeting}}` के रूप में छोड़ें।
+-   **`greeting_slots`:** `(start_hour, end_hour, candidates)` प्रविष्टियों की वैकल्पिक टपल/सूची। मिडनाइट रैप-अराउंड (उदाहरण के लिए, `(22, 5, ...)`) समर्थित है। `candidates` एक एकल स्ट्रिंग या वेरिएंट का अनुक्रम हो सकता है (यादृच्छिक रूप से चुना गया)।
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
+
+

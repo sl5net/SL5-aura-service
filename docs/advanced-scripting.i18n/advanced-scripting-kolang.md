@@ -221,3 +221,37 @@ def execute(match_data):
 -   **보안:** 이 기능은 Python 코드를 실행할 수 있다는 것을 알고 있습니다. 신뢰할 수있는 소스에서 스크립트 만 사용합니다.
 -   **Module Lifecycle & State Persistence: ** `on_match_exec`에 등록 된 스크립트는 `spec.loader.exec_module` (`load_module_from_path`)를 통해로드되므로 모듈 레벨 변수는 트리거를 가로지르지 않습니다. `shopping_list.py` 예제와 `random_reminder_loop` 플러그인에서 보이는 것과 같이 디스크 (예를 들어 `Path(__file__).resolve().parent / "state.json"`의 JSON을 통해)에 대한 인식 상태.
 
+## 재사용 가능한 예: 시간 기반 인사말(`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`는 현재 시간(`0–23`)을 사용하여 `match_data['text_after_replacement']`의 인사말 자리 표시자를 해결하는 언어 독립적인 `on_match_exec` 플러그인입니다. 자리 표시자가 없으면 선택한 인사말을 직접 반환합니다.
+
+-   **`cache`:** 일치할 때마다 동적 인사말이 재평가되도록 `'cache': False`를 설정합니다(`docs/Feature_Spotlight/Result_Caching.md` 참조).
+-   **`greeting_placeholder`:** 선택적 문자열, 기본값은 `"{greeting}"`입니다. `str.replace`를 사용하므로 템플릿의 다른 위치에 있는 리터럴 중괄호는 안전합니다. Python `f` 문자열 내에서 `{{greeting}}`로 이스케이프합니다.
+-   **`greeting_slots`:** `(start_hour, end_hour, candidates)` 항목의 선택적 튜플/목록입니다. 자정 순환(예: `(22, 5, ...)`)이 지원됩니다. `candidates`는 단일 문자열이거나 일련의 변형일 수 있습니다(무작위로 선택됨).
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
+
+

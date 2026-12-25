@@ -221,3 +221,37 @@ def execute(match_data):
 -   **セキュリティ:** この機能は、任意の Python コードを実行できることに注意してください。 信頼できるソースからスクリプトを使用するだけです。
 -   **モジュールのライフサイクルと状態の永続性:** `on_match_exec` に登録されたスクリプトは、`spec.loader.exec_module` (`load_module_from_path`) 経由で読み込まれています。そのため、モジュールレベルの変数はトリガー全体で確実に永続的ではありません。 ディスク上の永続状態(`Path(__file__).resolve().parent / "state.json"`のJSON経由など)、`shopping_list.py`例と`random_reminder_loop`プラグインに示すように。
 
+## 再利用可能な例: 時間ベースの挨拶 (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` は、現在の時間 (`0–23`) を使用して `match_data['text_after_replacement']` の挨拶プレースホルダーを解決する、言語に依存しない `on_match_exec` プラグインです。プレースホルダーが存在しない場合は、選択された挨拶が直接返されます。
+
+-   **`cache`:** 動的グリーティングが一致するたびに再評価されるように `'cache': False` を設定します (`docs/Feature_Spotlight/Result_Caching.md` を参照)。
+-   **`greeting_placeholder`:** オプションの文字列。デフォルトは `"{greeting}"` です。 `str.replace` を使用するため、テンプレート内の他の場所にあるリテラル中括弧は安全です。 Python `f` 文字列内では、`{{greeting}}` としてエスケープします。
+-   **`greeting_slots`:** `(start_hour, end_hour, candidates)` エントリのオプションのタプル/リスト。深夜のラップアラウンド (`(22, 5, ...)` など) がサポートされています。 `candidates` は、単一の文字列または一連のバリアント (ランダムに選択) の場合があります。
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
+
+

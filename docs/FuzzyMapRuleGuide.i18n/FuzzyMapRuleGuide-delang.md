@@ -1,3 +1,5 @@
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../FuzzyMapRuleGuide.md).*
+
 # FUZZY_MAP-Regelhandbuch
 
 ## Regelformat
@@ -11,49 +13,52 @@
 | 1 | Ersatz | Der Ausgabetext nach der Regel stimmt mit | überein
 | 2 | Muster | Regex oder Fuzzy-String zum Vergleich mit |
 | 3 | Schwelle | Für Regex-Regeln: ignoriert. Für Fuzzy-Regeln: Mindestübereinstimmungspunktzahl (0–100) |
-| 4 | Optionen | Optionales Wörterbuch (siehe „Optionsreferenz“ unten). Für Standardwerte | verwenden Sie „0“ oder lassen es weg
+| 4 | Optionen | Optionales Wörterbuch (siehe „Optionsreferenz“ unten). Verwenden Sie `0` oder lassen Sie es für Standardwerte | weg
+
 
 ### Dateibasierte Ersetzungen
-Wenn „Ersatz“ mit einem in „FILE4REPLACEMENT_ALLOWED_PREFIXES“ konfigurierten Präfix beginnt
+Wenn `replacement` mit einem in `FILE4REPLACEMENT_ALLOWED_PREFIXES` konfigurierten Präfix beginnt
 (Standard: `-` oder `.`), Aura behandelt es als Dateinamen und sucht nach seinem Inhalt im
 Plugin-Verzeichnis, anstatt die Literalzeichenfolge zu verwenden. Dadurch bleiben Geheimnisse (Passwörter,
 API-Schlüssel) aus dem Quellcode.
-Weitere Informationen finden Sie unter [File_Based_Replacement.md](../../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-delang.md).
+Weitere Informationen finden Sie unter [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-delang.md).
 
 ### Roher Ersatz
-Standardmäßig („False“) werden Ersetzungszeichenfolgen von Pythons „re.sub()“ verarbeitet, das die Verwendung von Regex-Rückverweisen wie „\1“ oder „\2“ zum Einfügen erfasster Gruppen unterstützt (zum Beispiel: „(r'\1‘, r‘(\d)\s+(?=\d)‘, 95)‘).
-Wenn Ihre Ersetzung eine mehrzeilige Zeichenfolge ist oder Backslashes ohne Escapezeichen enthält (z. B. Codevorlagen oder Pfade) und genau so beibehalten werden soll, wie sie ist, aktivieren Sie „raw_replacement“: True im Optionswörterbuch:
+Standardmäßig (`False`) werden Ersetzungszeichenfolgen von Pythons `re.sub()` verarbeitet, das die Verwendung von Regex-Rückverweisen wie `\1` oder `\2` zum Einfügen erfasster Gruppen unterstützt (zum Beispiel: `(r'\1', r'(\d)\s+(?=\d)', 95)`).
+Wenn Ihre Ersetzung eine mehrzeilige Zeichenfolge ist oder Backslashes ohne Escapezeichen enthält (z. B. Codevorlagen oder Pfade) und genau so beibehalten werden soll, wie sie ist, aktivieren Sie `'raw_replacement': True` im Optionswörterbuch:
 ```python
 (System_Instructions, r'^(system instructions)$', 10, {'command_flags': re.IGNORECASE, 'raw_replacement': True})
 ```
 
 ### Verfügbare vom Benutzer konfigurierbare Optionen:
 
-* **`command_flags`** (Ganzzahl): Regex-Flags, die während der Musterkompilierung verwendet werden.
-*Beispiel:* `{'command_flags': re.IGNORECASE}`
-* **`raw_replacement`** (boolean): Bei „True“ wird der Ersetzungstext als reines String-Literal behandelt und durch Pythons „re.sub“-Backslash-Analyse umgangen. Entscheidend für mehrzeilige Eingabeaufforderungen oder Zeichenfolgen mit Backslashes ohne Escapezeichen (`\`).
-*Beispiel:* `{'raw_replacement': True}`
-* **`cache`** (boolean): Schaltet den AURA-Ergebniscache um. Für Regeln, die dynamische Ausgaben generieren (z. B. aktuelle Uhrzeit, zufällige Witze), auf „False“ setzen, um sicherzustellen, dass sie bei jedem Spiel neu ausgewertet werden.
-*Beispiel:* `{'cache': False}`
-* **`skip_list`** (Liste von Zeichenfolgen): Gibt Nachbearbeitungs-Pipeline-Module an, die übersprungen werden sollen, wenn diese Regel übereinstimmt.
-*Beispiel:* `{'skip_list': ['LanguageTool']}` (überspringt die Grammatikprüfung)
-* **`only_in_windows`** (Liste der Regex-Strings): Beschränkt die Regel so, dass sie nur dann ausgelöst wird, wenn der Titel des aktiven Fensters mit einem der angegebenen Muster übereinstimmt.
-*Beispiel:* `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
-* **`exclude_windows`** (Liste der Regex-Strings): Verhindert, dass die Regel ausgelöst wird, wenn der Titel des aktiven Fensters mit einem der angegebenen Muster übereinstimmt.
-*Beispiel:* `{'exclude_windows': [r'Terminal', r'Claude']}`
-* **`window_ignore_case`** (boolean): Steuert, ob der Fensterabgleich („only_in_windows“ / „exclude_windows“) ohne Berücksichtigung der Groß-/Kleinschreibung („True“) oder unter Berücksichtigung der Groß-/Kleinschreibung („False“) ausgewertet wird. Wenn es weggelassen wird, wird auf die globale Einstellung „LOWERCASE_WINDOW_TITLES“ in „config/settings.py“ zurückgegriffen.
-*Beispiel:* `{'window_ignore_case': False}`
-* **`on_match_exec`** (Liste von Pfad-/String-Objekten): Pfade zu Skripten/Plugins, die ausgeführt werden sollen, wenn diese Regel übereinstimmt (wird häufig von Catch-All- und Fallback-Regeln verwendet).
-*Beispiel:* `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
+*   **`command_flags`** (Ganzzahl): Regex-Flags, die während der Musterkompilierung verwendet werden.
+    *Beispiel:* `{'command_flags': re.IGNORECASE}`
+*   **`raw_replacement`** (boolean): Bei `True` wird der Ersetzungstext als reines Zeichenfolgenliteral behandelt und durch Pythons `re.sub`-Backslash-Analyse umgangen. Entscheidend für mehrzeilige Eingabeaufforderungen oder Zeichenfolgen mit Backslashes ohne Escapezeichen (`\`).
+    *Beispiel:* `{'raw_replacement': True}`
+*   **`cache`** (boolean): Schaltet den AURA-Ergebniscache um. Legen Sie `False` für Regeln fest, die dynamische Ausgaben generieren (z. B. aktuelle Uhrzeit, zufällige Witze), um sicherzustellen, dass sie bei jedem Spiel neu ausgewertet werden.
+    *Beispiel:* `{'cache': False}`
+*   **`skip_list`** (Liste von Zeichenfolgen): Gibt Nachbearbeitungs-Pipelinemodule an, die übersprungen werden sollen, wenn diese Regel übereinstimmt.
+    *Beispiel:* `{'skip_list': ['LanguageTool']}` (überspringt die Grammatikprüfung)
+*   **`only_in_windows`** (Liste der Regex-Zeichenfolgen): Beschränkt die Regel so, dass sie nur dann ausgelöst wird, wenn der Titel des aktiven Fensters mit einem der angegebenen Muster übereinstimmt.
+    *Beispiel:* `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
+*   **`exclude_windows`** (Liste der Regex-Zeichenfolgen): Verhindert, dass die Regel ausgelöst wird, wenn der Titel des aktiven Fensters mit einem der angegebenen Muster übereinstimmt.
+    *Beispiel:* `{'exclude_windows': [r'Terminal', r'Claude']}`
+*   **`window_ignore_case`** (boolean): Steuert, ob der Fensterabgleich (`only_in_windows` / Wenn weggelassen, wird auf die globale Einstellung `LOWERCASE_WINDOW_TITLES` in `config/settings.py` zurückgegriffen.
+    *Beispiel:* `{'window_ignore_case': False}`
+*   **`on_match_exec`** (Liste der Pfad-/String-Objekte): Pfade zu Skripten/Plugins, die ausgeführt werden sollen, wenn diese Regel übereinstimmt (wird häufig von Catch-All- und Fallback-Regeln verwendet).
+    *Beispiel:* `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
+
+*   **`greeting_placeholder`** (optionale Zeichenfolge, Standard `"{greeting}"`): Platzhalter ersetzt durch `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Legen Sie `'cache': False` fest, damit die Begrüßung dynamisch aktualisiert wird. Weitere Informationen finden Sie unter `docs/advanced-scripting.md`.
+*   **`greeting_slots`** (optionales Tupel/Liste von `(start_hour, end_hour, candidates)`): Stundenbereiche (0–23, unterstützt Mitternachtsumlauf wie `(22, 5, ...)`). `candidates` kann eine einzelne Zeichenfolge oder eine Sequenz zur zufälligen Auswahl sein.
 
 ## Pipeline-Logik
 - Regeln werden **top-down** verarbeitet
 
-
 ## Pipeline-Logik
 
 - Regeln werden **top-down** verarbeitet
-- **Alle** Matching-Regeln werden angewendet (kumulativ)
+- **Alle** Abgleichsregeln werden angewendet (kumulativ)
 - Ein **fullmatch** (`^...$`) stoppt die Pipeline sofort
 - Frühere Regeln haben Vorrang vor späteren Regeln
 
@@ -93,13 +98,14 @@ Wenn Ihre Ersetzung eine mehrzeilige Zeichenfolge ist oder Backslashes ohne Esca
 | `FUZZY_MAP.py` | Post-LanguageTool | Wird nach der Rechtschreibprüfung angewendet |
 | `PUNCTUATION_MAP.py` | Pre-LanguageTool | Zeichensetzungsregeln |
 
+
 ## Tipps
 
 - Stellen Sie **spezifische** Regeln vor **allgemeine** Regeln
-- Verwenden Sie „^...$“ fullmatch nur, wenn Sie die gesamte weitere Verarbeitung stoppen möchten
-- „FUZZY_MAP_pre.py“ ist ideal für Korrekturen vor der Rechtschreibprüfung
-- Testregeln mit: „s your test input“ in der Aura-Konsole
-- Backups werden automatisch als „.peter_backup“ erstellt
+- Verwenden Sie `^...$` fullmatch nur, wenn Sie die gesamte weitere Verarbeitung stoppen möchten
+- `FUZZY_MAP_pre.py` ist ideal für Korrekturen vor der Rechtschreibprüfung
+- Testen Sie Regeln mit: `s your test input` in der Aura-Konsole
+- Backups werden automatisch als `.peter_backup` erstellt
 
 ## Beispiele
 
@@ -118,8 +124,8 @@ FUZZY_MAP_pre = [
 
 ## Ihre erste Regel – Schritt für Schritt
 
-1. Öffnen Sie „config/maps/plugins/sandbox/de-DE/FUZZY_MAP_pre.py“.
-2. Fügen Sie Ihre Regel in „FUZZY_MAP_pre = [...]“ hinzu
+1. Öffnen Sie `config/maps/plugins/sandbox/de-DE/FUZZY_MAP_pre.py`
+2. Fügen Sie Ihre Regel in `FUZZY_MAP_pre = [...]` hinzu
 3. Speichern – Aura wird automatisch neu geladen, kein Neustart erforderlich
 4. Diktieren Sie Ihre Auslösephrase und beobachten Sie, wie sie ausgelöst wird
 
@@ -143,3 +149,4 @@ FUZZY_MAP_pre = [
 **Warum?** Auras Auto-Fix scannt nur die ersten ca. 1 KB einer Datei.
 Wenn Ihre Regeln nach einer langen Kopfzeile angezeigt werden, kann Auto-Fix sie nicht finden oder reparieren.
 Der Pfadkommentar in Zeile 1 wird ebenfalls empfohlen – er hilft Benutzern, die Datei schnell zu identifizieren.
+

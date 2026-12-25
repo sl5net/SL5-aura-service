@@ -167,6 +167,7 @@ while true; do
             echo 'abort'"
     fi
 
+
     if [ -n "$CURRENT_QUERY" ]; then
         INIT_INPUT=$(bash "$SCRIPT_DIR/run_rule.sh" --load-full)
         DITO_STATE="0"
@@ -188,6 +189,17 @@ while true; do
             echo restart > $RESTART_MARKER
             echo 'abort'"
     fi
+
+
+    BUTTONS_STATE=$(cat "$SL5NET_AURA_PROJECT_ROOT/data/_search_rules_state/.search_rules_buttons_state" 2>/dev/null)
+    if [ "$BUTTONS_STATE" = "1" ]; then
+        HEADER_TEXT=$(bash "$SCRIPT_DIR/func/common/handle_header_click.sh" --render-header "${AURA_ACTIVE_WINDOW_TITLE:0:3}")
+        BUTTON_OPTS=(--bind="click-header:transform:bash \"$SCRIPT_DIR/func/common/handle_header_click.sh\" \"\$FZF_CLICK_HEADER_WORD\" \"$RESTART_MARKER\" \"$DITO_STATE\" \"$ONE_PER_FILE_STATE\" {q} {2} {3}")
+    else
+        HEADER_TEXT="Caller:${AURA_ACTIVE_WINDOW_TITLE:0:3}… |Enter⇨EXAMPLE / Ctrl+R⇨prompt | Ctrl+N⇨New …E⇨Edit | Alt+G⇨Ditto | Alt+F⇨1/File | Ctrl+L⇨Lang | Alt+W⇨Win | 2xClick: Set | RClick⇨Up | Alt+R⇨Reset | Alt+E⇨+EXAMPLE | F1⇨Legend | Alt+B⇨Btns"
+        BUTTON_OPTS=()
+    fi
+
 
     F_OUT=$(echo "$INIT_INPUT" | \
         fzf --print-query \
@@ -223,7 +235,9 @@ while true; do
             --bind="alt-r:execute-silent(bash \$SCRIPT_DIR/func/common/proot_control.sh reset \$SL5NET_AURA_PROJECT_ROOT/config/maps; echo restart > $RESTART_MARKER)+abort" \
             --history="$H_FILE" --query="$CURRENT_QUERY" \
             --with-nth=1 \
-            --header="Caller:${AURA_ACTIVE_WINDOW_TITLE:0:3}… |Enter⇨EXAMPLE / Ctrl+R⇨prompt | Ctrl+N⇨New …E⇨Edit | Alt+G⇨Ditto | Alt+F⇨1/File | Ctrl+L⇨Lang | Alt+W⇨Win | 2xClick: Set | RClick⇨Up | Alt+R⇨Reset | Alt+E⇨+EXAMPLE | F1⇨Legend"  \
+            --header="$HEADER_TEXT" \
+            "${BUTTON_OPTS[@]}" \
+            --bind="alt-b:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_buttons.sh; echo {q} > ${RESTART_MARKER}.query; echo restart > $RESTART_MARKER)+abort" \
             --bind="f1:execute-silent(bash \$SCRIPT_DIR/func/common/toggle_legend.sh)+refresh-preview" \
             --bind="ctrl-z:previous-history" \
             --bind="ctrl-y:next-history" \
@@ -256,9 +270,15 @@ if [ -f "$RESTART_MARKER" ]; then
     break
 done
 rm -f "$RESTART_MARKER"
+ACTION_KEY=""
+if [ -f "${RESTART_MARKER}.action" ]; then
+    ACTION_KEY=$(cat "${RESTART_MARKER}.action" 2>/dev/null)
+    rm -f "${RESTART_MARKER}.action"
+fi
 [[ -z "$F_OUT" ]] && exit 0
 QUERY_TYPED=$(echo "$F_OUT" | sed -n '1p')
 KEY=$(echo "$F_OUT" | sed -n '2p')
+[[ -z "$KEY" && -n "$ACTION_KEY" ]] && KEY="$ACTION_KEY"
 
 SEL=$(echo "$F_OUT" | sed -n '3p')
 if [[ -n "$SEL" ]]; then

@@ -221,3 +221,37 @@ def execute(match_data):
 -   ** Segurança:** Esteja ciente de que este recurso pode executar qualquer código Python. Somente usar scripts de fontes confiáveis.
 -   **Module Lifecycle & State Persistence:** Os scripts registrados em `on_match_exec` são carregados via `spec.loader.exec_module` (`load_module_from_path`), portanto as variáveis de nível de módulo não persistem de forma confiável entre gatilhos. Persista estado no disco (por exemplo, via JSON em `Path(__file__).resolve().parent / "state.json"`), como mostrado no exemplo `shopping_list.py` e no plugin `random_reminder_loop`.
 
+## Exemplo reutilizável: saudações baseadas em tempo (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` é um plugin `on_match_exec` independente de idioma que resolve um espaço reservado de saudação em `match_data['text_after_replacement']` usando a hora atual (`0–23`). Se o espaço reservado estiver ausente, ele retorna diretamente a saudação selecionada.
+
+-   **`cache`:** Defina `'cache': False` para que as saudações dinâmicas sejam reavaliadas em cada partida (consulte `docs/Feature_Spotlight/Result_Caching.md`).
+-   **`greeting_placeholder`:** Sequência opcional, o padrão é `"{greeting}"`. Usa `str.replace`, portanto, chaves literais em outras partes do modelo são seguras. Dentro das strings `f` do Python, escape como `{{greeting}}`.
+-   **`greeting_slots`:** Tupla/lista opcional de entradas `(start_hour, end_hour, candidates)`. O wrap-around da meia-noite (por exemplo, `(22, 5, ...)`) é suportado. `candidates` pode ser uma única string ou uma sequência de variantes (escolhidas aleatoriamente).
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
+
+
