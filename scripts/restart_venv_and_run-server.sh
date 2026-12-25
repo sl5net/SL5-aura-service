@@ -11,7 +11,9 @@ cd "$SL5NET_AURA_PROJECT_ROOT" || { echo "Error cd $SL5NET_AURA_PROJECT_ROOT to 
 
 SERVER_SCRIPT="$SCRIPT_DIR/activate-venv_and_run-server.sh"
 
-SERVICE_NAME_MAIN="aura_engine.py"
+#SERVICE_NAME_MAIN="aura_engine.py"
+SERVICE_NAME_MAIN="/aura_engine\.py"
+
 SERVICE_NAME_API="scripts.py.service_api"
 
 os_type=$(uname -s)

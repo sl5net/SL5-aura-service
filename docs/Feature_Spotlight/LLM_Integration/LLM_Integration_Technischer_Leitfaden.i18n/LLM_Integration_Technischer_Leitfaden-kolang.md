@@ -1,62 +1,64 @@
-# 🧠 SL5 Aura: Erweiterte 오프라인 LLM 통합
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../LLM_Integration_Technischer_Leitfaden.md).*
 
-**상태:** 생산 개시
+# 🧠 SL5 Aura: 고급 오프라인 LLM 통합
+
+**상태:** 제작 준비 완료
 **엔진:** 올라마(Llama 3.2 3B)
-**Latenz:** Sofort(<0.1초 캐시 적중) / ~20초(CPU 생성)
+**지연 시간:** 즉시(캐시 적중 시 <0.1초) / ~20초(CPU에서 생성)
 
-## 1. "Architekt & Praktikant" 철학 죽기
-Aura nutzt ein Hybrid-Modell, 음 **Präzision** 및 **Flexibilität** zu vereinen:
-* **Der Architekt(RegEx/Python):** Deterministische, sofortige Ausführung für Systembefehle("Browser öffnen", "Lauter").
-* **Der Praktikant(Lokales LLM):** Übernimmt unscharfe Anfragen, Zusammenfassungen und Allgemeinwissen. 활동을 시작하려면 Regel greift를 사용하세요.
+## 1. '건축가 & 인턴' 철학
+Aura는 하이브리드 모델을 사용하여 **정밀성**과 **유연성**을 결합합니다.
+*   **아키텍트(RegEx/Python):** 시스템 명령("브라우저 열기", "볼륨 높이기")에 대한 결정적이고 즉각적인 실행입니다.
+*   **인턴(로컬 LLM):** 퍼지 쿼리, 요약 및 일반 지식을 처리합니다. 엄격한 규칙이 적용되지 않는 경우에만 활성화됩니다.
 
 ---
 
-## 2. 성능-건축
+## 2. 성능 아키텍처
 
-Um ein lokales LLM auf Normalen CPUs (ohne GPU) nutzbar zu machen, setzen wir auf eine **3-Stufen-Strategie**:
+일반 CPU(GPU 없음)에서 로컬 LLM을 사용할 수 있도록 하기 위해 **3단계 전략**을 사용합니다.
 
-### Stufe 1: Der "Instant Modus"(Schlagworte)
-* **트리거:** "Instant", "Schnell", "Sofort"를 선택하세요.
-* **논리:** Umgeht das LLM komplett. Vergleicht Schlagworte der Eingabe direct mit der SQLite-Datenbank.
-* **라텐츠:** **< 0.05초**
+### 1단계: '인스턴트 모드'(키워드)
+*   **트리거:** "즉시", "빠른", "즉시"와 같은 단어입니다.
+*   **논리:** LLM을 완전히 우회합니다. 입력 키워드를 SQLite 데이터베이스와 직접 비교합니다.
+*   **지연 시간:** **< 0.05초**
 
-### Stufe 2: 지능적인 캐시(SQLite)
-* **로직:** Jeder Prompt wird gehasht(SHA256). Anfrage와 Ollama는 `llm_cache.db`를 통해 확인할 수 있습니다.
-* **"활성 변형" 기능:** Auch bei einem Cache-Treffer generiert das System manchmal (20% Chance) proaktiv eine *neue* Antwort-Variante. Ziel: ~5 Varianten pro Frage für mehr Lebendigkeit.
-* **"의미론적 해싱" 기능:** Bei langen Fragen (>50 Zeichen) extrahiert das LLM zuerst 키워드(z.B. "installation anleitung") 및 해시 다이제. 그래서 "Wie installiere ich es?"라고 묻습니다. 그리고 "Installationshilfe bitte"는 동일합니다.
-* **라텐츠:** **~0.1초**
+### 레벨 2: 지능형 캐시(SQLite)
+*   **논리:** 모든 프롬프트는 해시됩니다(SHA256). `llm_cache.db`는 Ollama에 대한 모든 요청 전에 확인됩니다.
+*   **"활성 변형" 기능:** 캐시 적중이 발생하더라도 시스템은 때때로(20% 확률) *새* 답변 변형을 사전에 생성합니다. 목표: 더욱 생동감을 주기 위해 질문당 최대 5개의 변형을 제공합니다.
+*   **"의미적 해싱" 기능:** 긴 질문(>50자)의 경우 LLM은 먼저 키워드(예: "설치 지침")를 추출하고 해시합니다. 그래서 "어떻게 설치하나요?" 및 "설치 도움말"은 동일한 것으로 인식되었습니다.
+*   **지연 시간:** **~0.1초**
 
-### Stufe 3: Die API 생성(대체)
-* **로직:** 캐시가 존재하는지 확인하고 Ollama API(`http://localhost:11434/api/generate`)를 사용하세요.
-* **최적화:**
-* **엄격한 제한:** `num_predict=60` zwingt das Modell, nach ca. 40 Wörtern zu stoppen.
-* **입력 배관:** Große Texte(README) werden über STDIN übergeben, um Argumenten-Limits des Betriebssystems zu umgehen.
-* **Latenz:** **~15-25s** (CPU에 따라 다름)
+### 3단계: API 생성(대체)
+*   **논리:** 캐시가 없으면 Ollama API(`http://localhost:11434/api/generate`)를 호출합니다.
+*   **최적화:**
+    *   **하드 제한:** num_predict=150(AURA_TECH_PROFILE) 또는 512(AURA_NORMAL_PROFILE / 느린 모드)는 응답 길이를 제한합니다.
+    *   **입력 파이프:** 운영 체제 인수 제한을 우회하기 위해 큰 텍스트(README)가 STDIN을 통해 전달됩니다.
+*   **지연 시간:** **~15~25초**(CPU에 따라 다름)
 
 ---
 
 ## 3. 시스템 접지(환각 방지)
 
-Generische LLM은 종종 GUI(버튼, 메뉴)를 사용합니다. Wir injizieren bei jedem Aufruf das strikte **`AURA_TECH_PROFILE`**:
+일반 LLM은 종종 GUI를 발명합니다. intent_router.py는 일반 요청(컴퓨터)에 AURA_NORMAL_PROFILE을 사용하고 Aura 컨텍스트에 특별히 AURA_TECH_PROFILE을 주입합니다.
 
-1. **Keine GUI:** Aura는 Headless CLI 기반입니다.
-2. **Keine 구성 파일:** Logik ist reiner Python-Code, kein `.json`/`.xml`.
-3. **트리거:** Dateisystem-Events에 대한 외부 제어(`touch /tmp/sl5_record.trigger`), API에 적합하지 않습니다.
-4. **설치:** Dauert real 10-20 Min wegen 4GB 모델 다운로드(verhindert falsche Versprechen).
-
----
-
-## 4. 다이 클립보드 브리지(Linux 보안)
-
-Hintergrunddienste (systemd) können aus Sicherheitsgründen oft nicht auf die Zwischenablage (X11/Wayland) zugreifen.
-* **요성:** 사용자 세션(`clipboard_bridge.sh`)의 스크립트는 RAM 디스크 날짜(`/tmp/aura_clipboard.txt`)에 흡입됩니다.
-* **Aura:** Liest diese Datei und umgeht so alle Rechte-Probleme.
+1.  **GUI 없음:** Aura는 헤드리스 CLI 서비스입니다.
+2.  **구성 파일 없음:** 로직은 `.json`/`.xml`가 아닌 순수 Python 코드입니다.
+3.  **트리거:** 외부 제어는 API가 아닌 파일 시스템 이벤트(`touch /tmp/sl5_record.trigger`)를 통해 발생합니다.
+4.  **설치:** 4GB 모델 다운로드로 인해 실제로 10~20분 정도 걸립니다(잘못된 약속 방지).
 
 ---
 
-## 5. Selbst-Lernen(캐시 워밍)
+## 4. 클립보드 브리지(Linux 보안)
 
-스크립트 `warm_up_cache.py`에 대해 알아보세요:
-1. 가장 중요한 것은 프로젝트의 `README.md`입니다.
-2. Es beauftragt das LLM, sich wahrscheinliche User-Fragen auszudenken.
-3. Es stellt diese Fragen an Aura, um die Datenbank automatisch zu befüllen.
+백그라운드 서비스(systemd)는 보안상의 이유로 클립보드(X11/Wayland)에 액세스할 수 없는 경우가 많습니다.
+*   **해결책:** 사용자 세션(`clipboard_bridge.sh`)의 스크립트는 내용을 RAM 디스크 파일(`/tmp/aura_clipboard.txt`)로 미러링합니다.
+*   **Aura:** 이 파일을 읽고 모든 권한 문제를 우회합니다.
+
+---
+
+## 5. 자가 학습(캐시 워밍)
+
+`warm_up_cache.py` 스크립트를 사용합니다.
+1.  프로젝트의 `README.md`를 읽습니다.
+2.  이는 LLM에게 사용자가 질문할 가능성이 있는 질문을 제시하는 작업을 맡깁니다.
+3.  데이터베이스를 자동으로 채우기 위해 Aura에 이러한 질문을 합니다.

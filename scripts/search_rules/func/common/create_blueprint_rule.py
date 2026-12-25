@@ -59,7 +59,10 @@ def normalize_window_title(raw_title: str) -> str:
     cleaned = " ".join(str(raw_title).split())
     return cleaned
 
-def build_blueprint_header(app_name: str, full_title: str) -> str:
+
+def build_blueprint_header(
+    app_name: str, full_title: str, rel_path: str = ""
+) -> str:
     """Build initial FUZZY_MAP_pre.py module content with _common_meta.
 
     Use the full window title (escaped) in 'only_in_windows' so the exact title
@@ -68,8 +71,11 @@ def build_blueprint_header(app_name: str, full_title: str) -> str:
     
     escaped_full = repr(re.escape(full_title)) if full_title else ""
     win_entry = f"    'only_in_windows': [{escaped_full}],\n" if escaped_full else ""
+
+    path_note = f"# {rel_path}\n" if rel_path else ""
     title_note = f"# Detected window: {full_title}\n" if full_title else ""
     return (
+        f"{path_note}"
         "import re  # noqa: F401\n\n"
         f"{title_note}"
         "_common_meta = {\n"
@@ -195,8 +201,10 @@ def create_or_append_blueprint_rule(
     if target_file.exists():
         content = target_file.read_text(encoding="utf-8")
     else:
+
         full_title = normalize_window_title(window_title)
-        content = build_blueprint_header(app_name, full_title)
+        rel_path = target_file.relative_to(project_root).as_posix()
+        content = build_blueprint_header(app_name, full_title, rel_path=rel_path)
         # content = build_blueprint_header(app_name, " ".join(window_title.split()))
 
     updated_content, rule_line = insert_rule_into_content(

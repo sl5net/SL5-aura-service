@@ -1,62 +1,64 @@
-# 🧠 SL5 Aura: Większa integracja offline LLM
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../LLM_Integration_Technischer_Leitfaden.md).*
 
-**Stan:** Produktybereit
+# 🧠 SL5 Aura: Zaawansowana integracja LLM offline
+
+**Stan:** Gotowy do produkcji
 **Silnik:** Ollama (Lama 3.2 3B)
-**Opóźnienie:** Sofort (<0,1 s przy trafieniu w pamięć podręczną) / ~20 s (generowanie przez procesor)
+**Opóźnienie:** Natychmiastowe (<0,1 s przy trafieniu w pamięć podręczną) / ~20 s (generowanie na procesorze)
 
-## 1. Filozofia „Architekt & Praktikant”.
-Aura nutzt ein Hybrid-Modell, um **Präzision** i **Flexibilität** zu vereinen:
-* **Der Architekt (RegEx/Python):** Deterministische, sofortige Ausführung für Systembefehle („Browser öffnen”, „Lauter”).
-* **Der Praktikant (Lokales LLM):** Übernimmt unscharfe Anfragen, Zusammenfassungen und Allgemeinwissen. Wird nur aktiv, wenn keine strikte Regel greift.
+## 1. Filozofia „Architekt i stażysta”.
+Aura wykorzystuje model hybrydowy, aby połączyć **precyzję** i **elastyczność**:
+*   **Architekt (RegEx/Python):** Deterministyczne, natychmiastowe wykonanie poleceń systemowych („otwórz przeglądarkę”, „zwiększ głośność”).
+*   **Stażysta (lokalny LLM):** Obsługuje niejasne zapytania, podsumowania i wiedzę ogólną. Staje się aktywny tylko wtedy, gdy nie ma zastosowania żadna ścisła reguła.
 
 ---
 
-## 2. Architektura wydajności
+## 2. Architektura wydajnościowa
 
-Um ein lokales LLM auf normalen CPUs (ohne GPU) nutzbar zu machen, setzen wir auf eine **3-Stufen-Strategie**:
+Aby lokalny LLM mógł być używany na normalnych procesorach (bez GPU), polegamy na **strategii 3-etapowej**:
 
-### Krok 1: Der „Instant Modus” (Schlagworte)
-* **Trigger:** Wörter wie „Instant”, „Schnell”, „Sofort”.
-* **Logik:** Umgeht das LLM komplett. Vergleicht Schlagworte der Eingabe direkt mit der SQLite-Datenbank.
-* **Latenz:** **< 0,05 s**
+### Etap 1: „Tryb natychmiastowy” (słowa kluczowe)
+*   **Wyzwalacz:** Słowa takie jak „Natychmiastowy”, „Szybki”, „Natychmiastowy”.
+*   **Logika:** Całkowicie omija LLM. Porównuje wejściowe słowa kluczowe bezpośrednio z bazą danych SQLite.
+*   **Opóźnienie:** **< 0,05 s**
 
-### Stufe 2: Inteligentna pamięć podręczna (SQLite)
-* **Logik:** Jeder Prompt wird gehasht (SHA256). Vor jeder Anfrage i Ollama wird die `llm_cache.db` geprüft.
-* **Funkcja „Aktywna odmiana”:** Auch bei einem Cache-Treffer generiert das System manchmal (20% szansy) proaktywnie *neue* Antwort-Variante. Miejsce: ~5 Varianten pro Frage für mehr Lebendigkeit.
-* **Funkcja „Semantic Hashing”:** Bei langen fragen (>50 Zeichen) extrahiert das LLM zuerst Keywords (np. „installation anleitung”) i hasht diese. Więc werden "Wie installiere ich es?" i „Installationshilfe bitte” są również identyfikowane.
-* **Latenz:** **~0,1 s**
+### Poziom 2: Inteligentna pamięć podręczna (SQLite)
+*   **Logika:** każdy monit jest zaszyfrowany (SHA256). `llm_cache.db` jest sprawdzany przed każdym żądaniem skierowanym do Ollama.
+*   **Funkcja „Aktywna odmiana”:** Nawet w przypadku trafienia w pamięć podręczną system czasami (20% szans) aktywnie generuje *nowy* wariant odpowiedzi. Cel: ~5 odmian na pytanie dla większej żywotności.
+*   **Funkcja „Hashing semantyczny”:** W przypadku długich pytań (> 50 znaków) LLM najpierw wyodrębnia słowa kluczowe (np. „Instrukcje instalacji”) i miesza je. Zatem „Jak to zainstalować?” i „Proszę o pomoc w instalacji” zostały uznane za identyczne.
+*   **Opóźnienie:** **~0,1 s**
 
-### Stufe 3: Die API-Generierung (awaria)
-* **Logika:** Wenn kein Cache istnieję, rufen wir die Ollama API (`http://localhost:11434/api/generate`).
-* **Optymalizacja:**
-* **Twarde limity:** `num_predict=60` zwingt das Modell, nach ca. 40 Wörtern zu stoppen.
-* **Input Rurociąg:** Große Texte (README) werden über STDIN übergeben, um Argumenten-Limits des Betriebssystems zu umgehen.
-* **Latenz:** **~15–25 s** (wyłączony procesor)
+### Etap 3: Generowanie API (awaryjne)
+*   **Logika:** Jeśli nie istnieje pamięć podręczna, wywołujemy API Ollama (`http://localhost:11434/api/generate`).
+*   **Optymalizacja:**
+    *   **Twarde limity:** num_predict=150 (AURA_TECH_PROFILE) lub 512 (AURA_NORMAL_PROFILE / tryb wolny) ogranicza długość odpowiedzi.
+    *   **Potoki wejściowe:** Duże teksty (README) są przesyłane przez STDIN w celu ominięcia limitów argumentów systemu operacyjnego.
+*   **Opóźnienie:** **~15-25s** (w zależności od procesora)
 
 ---
 
 ## 3. Uziemienie systemu (antyhalucynacja)
 
-Generische LLMs tworzy często GUI (przyciski, menu). Wir injizieren bei jedem Aufruf das strikte **`AURA_TECH_PROFILE`**:
+Ogólne LLM często wymyślają GUI. intent_router.py używa AURA_NORMAL_PROFILE do ogólnych żądań (komputery) i wstrzykuje AURA_TECH_PROFILE specjalnie dla kontekstu Aura:
 
-1. **Keine GUI:** Aura jest dostępna w trybie Headless CLI.
-2. **Keine Config-Files:** Logik to reiner Python-Code, taki jak `.json`/`.xml`.
-3. **Wyzwalacz:** Zewnętrzny steuerung erfolgt über Dateisystem-Events (`touch /tmp/sl5_record.trigger`), nicht über API.
-4. **Instalacja:** Prawdziwe 10-20 minut na pobranie modelu 4 GB (verhindert false Versprechen).
-
----
-
-## 4. Most schowka Die (bezpieczeństwo systemu Linux)
-
-Hintergrunddienste (systemd) können aus Sicherheitsgründen oft nicht auf die Zwischenablage (X11/Wayland) zugreifen.
-* **Lösung:** Skript in der User-Session (`clipboard_bridge.sh`) spiegelt den Inhalt in eine RAM-Disk-Datei (`/tmp/aura_clipboard.txt`).
-* **Aura:** Liest diese Datei und umgeht więc alle Rechte-Probleme.
+1.  **Brak GUI:** Aura to bezgłowa usługa CLI.
+2.  **Brak plików konfiguracyjnych:** Logika to czysty kod Pythona, a nie `.json`/`.xml`.
+3.  **Wyzwalacz:** Kontrola zewnętrzna odbywa się poprzez zdarzenia systemu plików (`touch /tmp/sl5_record.trigger`), a nie poprzez interfejsy API.
+4.  **Instalacja:** Naprawdę zajmuje 10–20 minut ze względu na pobranie modelu o pojemności 4 GB (zapobiega fałszywym obietnicom).
 
 ---
 
-## 5. Selbst-Lernen (ogrzewanie pamięci podręcznej)
+## 4. Most schowka (zabezpieczenia systemu Linux)
 
-Wir nutzen das Skript `warm_up_cache.py`:
-1. Jest to plik `README.md` des Projekts.
-2. Es beauftragt das LLM, sich wahrscheinliche User-Fragen auszudenken.
-3. Es stellt diese Fragen an Aura, um die Datenbank automatisch zu befüllen.
+Usługi działające w tle (systemd) często nie mogą uzyskać dostępu do schowka (X11/Wayland) ze względów bezpieczeństwa.
+*   **Rozwiązanie:** Skrypt w sesji użytkownika (`clipboard_bridge.sh`) odzwierciedla zawartość w pliku na dysku RAM (`/tmp/aura_clipboard.txt`).
+*   **Aura:** Odczytuje ten plik i omija wszelkie problemy z uprawnieniami.
+
+---
+
+## 5. Samouczenie się (ogrzewanie pamięci podręcznej)
+
+Używamy skryptu `warm_up_cache.py`:
+1.  Odczytuje `README.md` projektu.
+2.  Zadaniem LLM jest wymyślenie prawdopodobnych pytań użytkowników.
+3.  Zadaje te pytania firmie Aura, aby automatycznie zapełniła bazę danych.

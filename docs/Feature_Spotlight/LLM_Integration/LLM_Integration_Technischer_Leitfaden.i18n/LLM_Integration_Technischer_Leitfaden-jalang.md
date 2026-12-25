@@ -1,62 +1,64 @@
-# 🧠 SL5 Aura: Erweiterte オフライン LLM 統合
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../LLM_Integration_Technischer_Leitfaden.md).*
 
-**ステータス:** 製品情報
+# 🧠 SL5 Aura: 高度なオフライン LLM 統合
+
+**ステータス:** 生産準備完了
 **エンジン:** オラマ (ラマ 3.2 3B)
-**遅延:** Sofort (キャッシュ ヒットにより <0.1 秒) / ~20 秒 (CPU の生成)
+**レイテンシ:** 瞬時 (キャッシュ ヒットで 0.1 秒未満) / ~20 秒 (CPU での生成)
 
-## 1. 「建築家とプラクティカント」の哲学を死ぬ
-ハイブリッド モデルにおけるオーラの説明、**Präzision** と **Flexibilität** の検証:
-* **Der Architekt (RegEx/Python):** Systembefehle の決定機能 (「Browser öffnen」、「Lauter」)。
-* **Der Praktikant (Lokales LLM):** Übernimmt unscharfe Anfragen、Zusammenfassungen und Allgemeinwissen。活動は活発で、Regel の苦悩は消えません。
+## 1. 「アーキテクト＆インターン」の理念
+Aura は、**精度** と **柔軟性** を組み合わせるハイブリッド モデルを使用しています。
+*   **アーキテクト (正規表現/Python):** システム コマンド (「ブラウザーを開く」、「ボリュームを上げる」) を決定的に即時に実行します。
+*   **インターン (ローカル LLM):** あいまいなクエリ、要約、および一般的な知識を処理します。厳密なルールが適用されない場合にのみアクティブになります。
 
 ---
 
-## 2. パフォーマンス建築家
+## 2. パフォーマンスアーキテクチャ
 
-正常な CPU (GPU) を使用している LLM は、**3-Stufen-Strategie**:
+ローカル LLM を通常の CPU (GPU なし) で使用できるようにするには、**3 ステップの戦略** に依存します。
 
-### Stufe 1: Der "Instant Modus" (Schlagworte)
-* **トリガー:** Wörter は、「インスタント」、「シュネル」、「ゾフォート」を指します。
-* **Logic:** LLM komplett の内容。 Vergleicht Schlagworte der Eingabe direkt mit der SQLite-Datenbank。
-* **遅延:** **< 0.05s**
+### ステージ 1: 「インスタント モード」 (キーワード)
+*   **トリガー:** 「インスタント」、「クイック」、「即時」などの単語。
+*   **ロジック:** LLM を完全にバイパスします。入力キーワードを SQLite データベースと直接比較します。
+*   **遅延:** **< 0.05s**
 
-### Stufe 2: インテリジェント キャッシュ (SQLite)
-* **Logik:** Jeder プロンプト wird gehasht (SHA256)。 `llm_cache.db` を削除してください。
-* **機能「アクティブ バリエーション」:** システム マンシュマル (20% の確率) でキャッシュ トレファーの生成を開始します。 Ziel: ~5 Varianten pro Frage für mehr Lebendigkeit。
-* **機能「セマンティック ハッシュ」:** フラゲン (>50 Zeichen) LLM の特別なキーワード (z.B. "installation anleitung") とハッシュ キーワード。 「Wie installiere ich es?」 「インストールに関する情報」も同様です。
-* **遅延:** **~0.1s**
+### レベル 2: インテリジェント キャッシュ (SQLite)
+*   **ロジック:** すべてのプロンプトはハッシュ化されます (SHA256)。 `llm_cache.db` は、Ollama へのすべてのリクエストの前にチェックされます。
+*   **機能「アクティブ バリエーション」:** キャッシュ ヒットがあっても、システムは時々 (20% の確率で) *新しい* 回答バリエーションを積極的に生成します。目標: より活発にするために、質問ごとに最大 5 つのバリエーション。
+*   **機能「セマンティック ハッシュ」:** 長い質問 (>50 文字) の場合、LLM はまずキーワード (例: 「インストール手順」) を抽出し、ハッシュします。それで「どうやってインストールすればいいの？」 「インストールを手伝ってください」と「インストールを手伝ってください」は同一であると認識されました。
+*   **レイテンシ:** **~0.1s**
 
-### Stufe 3: API の生成 (フォールバック)
-* **ロジック:** キャッシュは存在しますが、Ollama API (`http://localhost:11434/api/generate`) を使用する必要があります。
-* **最適化:**
-* **ハードリミット:** `num_predict=60` のモデルの変更、およそ 1 秒40 ヴェルターン・ズ・ストッペン。
-* **入力パイプ:** テキスト (README) は、STDIN の詳細、および Betriebssystems の議論の限界を示しています。
-* **遅延:** **~15 ～ 25 秒** (CPU による影響)
+### ステージ 3: API 生成 (フォールバック)
+*   **ロジック:** キャッシュが存在しない場合は、Ollama API (`http://localhost:11434/api/generate`) を呼び出します。
+*   **最適化：**
+    *   **ハードリミット:** num_predict=150 (AURA_TECH_PROFILE) または 512 (AURA_NORMAL_PROFILE / 低速モード) は、応答の長さを制限します。
+    *   **入力パイプ:** オペレーティング システムの引数制限を回避するために、大きなテキスト (README) が STDIN 経由で渡されます。
+*   **遅延:** **~15 ～ 25 秒** (CPU によって異なります)
 
 ---
 
 ## 3. システムの接地 (幻覚防止)
 
-一般的な LLM は GUI (ボタン、メニュー) と呼ばれます。 **`AURA_TECH_PROFILE`** の制限事項:
+汎用 LLM は GUI を発明することがよくあります。 tent_router.py は、一般的なリクエスト (コンピューター) には AURA_NORMAL_PROFILE を使用し、Aura コンテキスト専用に AURA_TECH_PROFILE を挿入します。
 
-1. **Keine GUI:** Aura はヘッドレス CLI に含まれています。
-2. **Keine 設定ファイル:** ロジックは Python コード、`.json`/`.xml` を記述します。
-3. **トリガー:** Externe Steuerung erfolgt über Dateisystem-Events (`touch /tmp/sl5_record.trigger`)、nicht über API。
-4. **インストール:** Dauert の実際の 4GB モデルのダウンロード (verhindert falsche Versprechen) は 10 ～ 20 分です。
+1.  **GUI なし:** Aura はヘッドレス CLI サービスです。
+2.  **構成ファイルなし:** ロジックは純粋な Python コードであり、`.json`/`.xml` はありません。
+3.  **トリガー:** 外部制御は、API ではなく、ファイル システム イベント (`touch /tmp/sl5_record.trigger`) を介して発生します。
+4.  **インストール:** 4GB モデルのダウンロードのため、実際には 10 ～ 20 分かかります (誤った約束を防ぐため)。
 
 ---
 
 ## 4. クリップボード ブリッジ (Linux セキュリティ)
 
-Hintergrunddienste (systemd) können aus Sicherheitsgründen oft nicht auf die Zwischenablage (X11/Wayland) zugreifen。
-* **Lösung:** ユーザー セッション (`clipboard_bridge.sh`) のスクリプトを参照し、RAM ディスク データ (`/tmp/aura_clipboard.txt`) に取り込みます。
-* **オーラ:** Liest diese Datei und umgeht so alle Rechte-問題。
+バックグラウンド サービス (systemd) は、セキュリティ上の理由からクリップボード (X11/Wayland) にアクセスできないことがよくあります。
+*   **解決策:** ユーザー セッションのスクリプト (`clipboard_bridge.sh`) は、内容を RAM ディスク ファイル (`/tmp/aura_clipboard.txt`) にミラーリングします。
+*   **Aura:** このファイルを読み取り、権限の問題を回避します。
 
 ---
 
-## 5. Selbst-Lernen (キャッシュウォーミング)
+## 5. 自己学習（キャッシュウォーミング）
 
-スクリプト「warm_up_cache.py」を書きます:
-1. プロジェクトの「README.md」が最も重要です。
-2. LLM の美しさ、ユーザーのアクセス制限など。
-3. オーラを破壊する必要はありませんが、日付銀行を自動的に実行する必要があります。
+スクリプト `warm_up_cache.py` を使用します。
+1.  プロジェクトの `README.md` を読み取ります。
+2.  LLM は、ユーザーの可能性のある質問を考え出すように指示されます。
+3.  これらの質問を Aura に尋ねて、データベースに自動的にデータを入力します。
