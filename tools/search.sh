@@ -126,6 +126,17 @@ while [[ $# -gt 0 ]]; do
         while [[ $# -gt 0 ]]; do POSITIONAL+=("$1"); shift; done
         break
         ;;
+    -[iEwacl][iEwacl]*)
+      _flags="${1#-}"
+      if [[ "$_flags" =~ ^[iEwacl]{2,}$ ]]; then
+        shift
+        for (( _flag_idx=${#_flags}-1; _flag_idx>=0; _flag_idx-- )); do
+          set -- "-${_flags:_flag_idx:1}" "$@"
+        done
+        continue
+      fi
+      echo "Unknown option: $1" >&2; exit 1
+      ;;
     -*) echo "Unknown option: $1" >&2; exit 1 ;;
     *) POSITIONAL+=("$1") ;;
   esac

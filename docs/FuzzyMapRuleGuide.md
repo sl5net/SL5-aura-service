@@ -46,9 +46,11 @@ If your replacement is a multiline string or contains unescaped backslashes (suc
 *   **`on_match_exec`** (list of Path/string objects): Paths to scripts/plugins that should be executed when this rule matches (used heavily by catch-all and fallback rules).
     *Example:* `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
 
+*   **`greeting_placeholder`** (optional string, default `"{greeting}"`): Placeholder replaced by `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Set `'cache': False` so the greeting updates dynamically. See `docs/advanced-scripting.md` for details.
+*   **`greeting_slots`** (optional tuple/list of `(start_hour, end_hour, candidates)`): Hour ranges (0–23, supports midnight wrap-around such as `(22, 5, ...)`). `candidates` can be a single string or a sequence for random selection.
+
 ## Pipeline Logic
 - Rules are processed **top-down**
-
 
 ## Pipeline Logic
 

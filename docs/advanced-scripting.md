@@ -219,5 +219,37 @@ def execute(match_data):
 -   **Security:** Be aware that this feature can execute any Python code. Only use scripts from trusted sources.
 -   **Module Lifecycle & State Persistence:** Scripts registered in `on_match_exec` are loaded via `spec.loader.exec_module` (`load_module_from_path`), so module-level variables do not reliably persist across triggers. Persist state on disk (for example via JSON in `Path(__file__).resolve().parent / "state.json"`), as shown in the `shopping_list.py` example and the `random_reminder_loop` plugin.
 
+## Reusable Example: Time-Based Greetings (`time_greeting.py`)
+
+`config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py` is a language-agnostic `on_match_exec` plugin that resolves a greeting placeholder in `match_data['text_after_replacement']` using the current hour (`0–23`). If the placeholder is absent, it returns the selected greeting directly.
+
+-   **`cache`:** Set `'cache': False` so dynamic greetings are re-evaluated on every match (see `docs/Feature_Spotlight/Result_Caching.md`).
+-   **`greeting_placeholder`:** Optional string, defaults to `"{greeting}"`. Uses `str.replace`, so literal braces elsewhere in the template are safe. Inside Python `f`-strings, escape it as `{{greeting}}`.
+-   **`greeting_slots`:** Optional tuple/list of `(start_hour, end_hour, candidates)` entries. Midnight wrap-around (e.g., `(22, 5, ...)`) is supported. `candidates` may be a single string or a sequence of variants (chosen randomly).
+
+```python
+# ---
+(r"""
+{greeting},
+Best regards
+""",
+r'^(dynamic greeting|email greeting)$',
+85, {
+    'command_flags': re.IGNORECASE,
+    'cache': False,
+    'on_match_exec': [
+        SL5NET_AURA_PROJECT_ROOT
+        / 'config' / 'maps' / 'plugins' / 'standard_actions'
+        / 'time_and_greetings' / 'time_greeting.py',
+    ],
+    'greeting_slots': (
+        (5, 11, ('Good morning',)),
+        (11, 18, ('Hello',)),
+        (18, 22, ('Good evening',)),
+        (22, 5, ('Good night',)),
+    ),
+}),
+```
+
 
 

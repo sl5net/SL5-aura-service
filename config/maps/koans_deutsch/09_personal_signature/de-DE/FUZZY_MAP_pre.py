@@ -36,4 +36,30 @@ FUZZY_MAP_pre = [
     # Viele Gruße
     # (f"Viele Grüße {user_name}\n", r"^(viele gr.ße|jede gr.ße)$",
     # 81, {'command_flags': re.IGNORECASE}),
+
+    # TASK: dynamic time-based greeting (reusable plugin)
+    # 1. Uncomment lines 4-5 (SL5NET_AURA_PROJECT_ROOT).
+    # 2. Keep 'cache': False so output refreshes on each match.
+    # 3. For an f-string (e.g. with {user_name}), escape {{greeting}}.
+    # 4. Customize greeting_slots and trigger regex as needed.
+    # (r"""
+    # {greeting},
+    # Best regards
+    # """,
+    # r'^(dynamic greeting|email greeting)$',
+    # 85, {
+    #     'command_flags': re.IGNORECASE,
+    #     'cache': False,
+    #     'on_match_exec': [
+    #         SL5NET_AURA_PROJECT_ROOT
+    #         / 'config' / 'maps' / 'plugins' / 'standard_actions'
+    #         / 'time_and_greetings' / 'time_greeting.py',
+    #     ],
+    #     'greeting_slots': (
+    #         (5, 11, ('Good morning',)),
+    #         (11, 18, ('Hello',)),
+    #         (18, 22, ('Good evening',)),
+    #         (22, 5, ('Good night',)),
+    #     ),
+    # }),
 ]
