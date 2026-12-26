@@ -1,5 +1,12 @@
 #!/bin/bash
 # scripts/search_rules/func/common/handle_header_click.sh
+#
+# Button layout + dispatch for run_rule.sh's clickable header.
+# The (line, col) -> token resolver is shared via resolve_button_token.sh
+# so handle_header_click_search.sh (search_rules.sh) can reuse it with
+# its own, shorter BUTTON_LINES.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 BUTTON_LINES=(
     "[Alt+B:Hide] [Enter:EX] [Ctrl+R:Run] [Ctrl+N:New] [Ctrl+E:Edit]"
@@ -17,31 +24,8 @@ if [ "${1:-}" = "--render-header" ]; then
     exit 0
 fi
 
-resolve_button_token() {
-    local line_num="$1"
-    local col_num="$2"
-    [[ "$line_num" =~ ^[0-9]+$ && "$col_num" =~ ^[0-9]+$ ]] || return 0
-    local idx=$((line_num - 1))
-    (( idx >= 0 && idx < ${#BUTTON_LINES[@]} )) || return 0
-    local row="${BUTTON_LINES[$idx]}"
-    local col0=$((col_num - 1))
-    local pos=0 len=${#row}
-    while (( pos < len )); do
-        if [[ "${row:pos:1}" = "[" ]]; then
-            local rest="${row:pos}"
-            local inside="${rest%%]*}"
-            local tok_len=$(( ${#inside} + 1 ))
-            local end=$(( pos + tok_len - 1 ))
-            if (( col0 >= pos && col0 <= end )); then
-                printf '%s' "${inside}]"
-                return 0
-            fi
-            pos=$(( end + 1 ))
-        else
-            pos=$(( pos + 1 ))
-        fi
-    done
-}
+# resolve_button_token(line, col) now lives in resolve_button_token.sh (shared).
+source "$SCRIPT_DIR/resolve_button_token.sh"
 
 WORD="${1:-}"
 RESTART_MARKER="${2:-}"
@@ -51,9 +35,15 @@ QUERY="${5:-}"
 FILE_PATH="${6:-}"
 LINE_NUM="${7:-}"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+
+
+
 PROJECT_ROOT="${SL5NET_AURA_PROJECT_ROOT:-$(cd "$SCRIPT_DIR/../../.." && pwd)}"
 STATE_DIR="$PROJECT_ROOT/data/_search_rules_state"
+
+
+
 MAPS_DIR="$PROJECT_ROOT/config/maps"
 LOG_FILE="$PROJECT_ROOT/log/handle_header_click.log"
 mkdir -p "$(dirname "$LOG_FILE")"

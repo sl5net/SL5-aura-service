@@ -1,109 +1,152 @@
-# Przewodnik po zasadach FUZZY_MAP
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../FuzzyMapRuleGuide.md).*
 
-## Format reguły
+# FUZZY _ MAP Rule Guide
 
-__KOD_BLOKU_0__
+# # Rule Format
 
-| Pozycja | Imię | Opis |
+```python
+('replacement', r'regex_pattern', threshold, {'command_flags': re.IGNORECASE})
+```
+
+Nazwa 124; Opis 124;
 |---|---|---|
-| 1 | wymiana | Tekst wyjściowy po dopasowaniu reguły |
-| 2 | wzór | Regex lub ciąg rozmyty do dopasowania do |
-| 3 | próg | W przypadku reguł wyrażeń regularnych: ignorowane. W przypadku reguł rozmytych: minimalny wynik dopasowania (0–100) |
-| 4 | opcje | Słownik opcjonalny (patrz „Informacje o opcjach” poniżej). Użyj `0` lub pomiń dla wartości domyślnych |
-
-### Zastąpienia oparte na plikach
-Jeśli „zastąpienie” zaczyna się od prefiksu skonfigurowanego w „FILE4REPLACEMENT_ALLOWED_PREFIXES”
-(domyślnie: `-` lub `.`), Aura traktuje go jako nazwę pliku i wyszukuje jego zawartość w
-katalog wtyczki zamiast używać dosłownego ciągu znaków. Dzięki temu tajemnice (hasła,
-klucze API) z kodu źródłowego.
-Aby uzyskać szczegółowe informacje, zobacz [File_Based_Replacement.md](../../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-pllang.md).
-
-### Surowe zamienniki
-Domyślnie (`False`) ciągi zastępcze są przetwarzane przez funkcję `re.sub()` w Pythonie, która obsługuje użycie odwołań zwrotnych do wyrażeń regularnych, takich jak `\1` lub `\2`, aby wstawić przechwycone grupy (na przykład: `(r'\1', r'(\d)\s+(?=\d)', 95)`).
-Jeśli zamiana jest ciągiem wielowierszowym lub zawiera ukośniki odwrotne bez ucieczki (takie jak szablony kodu lub ścieżki) i powinna zostać zachowana dokładnie tak, jak jest, włącz opcję „raw_replacement”: True w słowniku opcji:
-__KOD_BLOKU_1__
-
-### Dostępne opcje konfigurowane przez użytkownika:
-
-* **`command_flags`** (liczba całkowita): Flagi wyrażeń regularnych używane podczas kompilacji wzorca.
-*Przykład:* `{'command_flags': re.IGNORECASE}`
-* **`raw_replacement`** (boolean): Gdy `True`, tekst zastępczy jest traktowany jako czysty literał łańcuchowy i pomijany przez analizę składniową ukośnika odwrotnego `re.sub` w Pythonie. Ma kluczowe znaczenie w przypadku podpowiedzi wielowierszowych lub ciągów znaków z ukośnikami odwrotnymi bez ucieczki (`\`).
-*Przykład:* `{'raw_replacement': True}`
-* **`cache`** (boolean): Przełącza pamięć podręczną wyników AURA. Ustaw na „Fałsz” dla reguł generujących dane dynamiczne (np. bieżący czas, losowe dowcipy), aby mieć pewność, że są one oceniane na nowo w każdym meczu.
-*Przykład:* `{'cache': Fałsz}`
-* **`skip_list`** (lista ciągów znaków): Określa moduły potoku przetwarzania końcowego, które mają zostać pominięte, gdy pasuje ta reguła.
-*Przykład:* `{'skip_list': ['LanguageTool']}` (pomija sprawdzanie gramatyki)
-* **`only_in_windows`** (lista ciągów wyrażeń regularnych): Ogranicza regułę do uruchomienia tylko wtedy, gdy tytuł aktywnego okna pasuje do jednego z określonych wzorców.
-*Przykład:* `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
-* **`exclude_windows`** (lista ciągów wyrażeń regularnych): Zapobiega uruchomieniu reguły, jeśli tytuł aktywnego okna pasuje do jednego z określonych wzorców.
-*Przykład:* `{'exclude_windows': [r'Terminal', r'Claude']}`
-* **`window_ignore_case`** (boolean): Kontroluje, czy dopasowanie okna (`only_in_windows` / `exclude_windows`) jest oceniane bez rozróżniania wielkości liter (`True`) czy z rozróżnianiem wielkości liter (`False`). Jeśli zostanie pominięty, powraca do ustawienia globalnego `LOWERCASE_WINDOW_TITLES` w `config/settings.py`.
-*Przykład:* `{'window_ignore_case': Fałsz}`
-* **`on_match_exec`** (lista obiektów Path/string): Ścieżki do skryptów/wtyczek, które powinny zostać wykonane, gdy ta reguła zostanie dopasowana (często używane przez reguły catch-all i fallback).
-*Przykład:* `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
-
-## Logika potoku
-- Reguły są przetwarzane **z góry na dół**
+124; 1 124; zamiana 124; Tekst wyjściowy po regule pasuje do Xi124;
+Xi124; 2 Xi124; wzorzec Xi124; Regex lub puszysty ciąg pasujący do Xi124;
+Dla zasad regex: ignorowane. Dla niejasnych zasad: minimalny wynik meczu (0- 100) 124;
+Xion124; 4 Xion124; opcje Xion124; słownik opcjonalny (patrz "Opcje odniesienia" poniżej). Użyj `0` lub pomiń dla domyślnych wartości 124;
 
 
-## Logika potoku
+* * File- Based Replacements *
+Jeśli `replacement` zaczyna się od przedrostka skonfigurowanego w `FILE4REPLACEMENT_ALLOWED_PREFIXES`
+(domyślnie: `-` lub `.`), Aura traktuje go jak nazwę pliku i sprawdza jego zawartość w
+katalog plugin zamiast używania dosłownie łańcucha. To trzyma tajemnice (hasła,
+Klucze API) poza kodem źródłowym.
+Szczegóły można znaleźć w [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-pllang.md).
 
-- Reguły są przetwarzane **z góry na dół**
-- **Wszystkie** reguły dopasowywania są stosowane (skumulowane)
-- **fullmatch** (`^...$`) natychmiast zatrzymuje potok
-- Wcześniejsze zasady mają pierwszeństwo przed późniejszymi zasadami
+# # Surowe zamiany
+Domyślnie (`False`), struny zamienne są przetwarzane przez `re.sub()` firmy Python, który obsługuje użycie regex backreferences takich jak `\1` lub `\2` do wstawiania grup przechwyconych (na przykład `(r'\1', r'(\d)\s+(?=\d)', 95)`).
+Jeśli Twój zamiennik jest ciągiem wieloliniowym lub zawiera nieusuwalne ukośniki (takie jak szablony kodu lub ścieżki) i powinien być zachowany dokładnie jako -is, włącz `'raw_replacement': True` w słowniku opcji:
+```python
+(System_Instructions, r'^(system instructions)$', 10, {'command_flags': re.IGNORECASE, 'raw_replacement': True})
+```
 
-## Typowe wzorce
+# # # Dostępne opcje konfiguracyjne użytkownika:
 
-### Dopasuj pojedyncze słowo (granica słowa)
-__KOD_BLOKU_2__
+*   * * `command_flags` * * (liczba całkowita): flagi Regex używane podczas kompilacji wzorów.
+    * Przykład: * `{'command_flags': re.IGNORECASE}`
+*   * * `raw_replacement` * * * (boolean): Kiedy `True`, zastępczy tekst jest traktowany jako czysty ciąg literacki i pomijany przez `re.sub` XINLINECODEX backslash parsing. Klucz do multiline prompts lub strun z nieusuwalnymi ukośnikami wstecznymi (`\`).
+    * Przykład: * `{'raw_replacement': True}`
+*   * * `cache` * * (boolean): Włącza bufora wyników AURA. Ustaw na `False` zasady generujące dynamiczne wyjście (np. bieżący czas, przypadkowe dowcipy), aby upewnić się, że są one oceniane świeżo na każdym meczu.
+    * Przykład: * `{'cache': False}`
+*   * * `skip_list` * * (lista ciągów): Określa moduły rurociągów postprocesowych do pominięcia, gdy ta zasada pasuje.
+    * Przykład: * `{'skip_list': ['LanguageTool']}`
+*   * * `only_in_windows` * * (lista strun regex): Zwraca regułę tylko wtedy, gdy aktywny tytuł okna pasuje do jednego z podanych wzorów.
+    * Przykład: * `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
+*   * * `exclude_windows` * * (lista strun regex): Zapobiega uruchomieniu reguły, jeśli aktywny tytuł okna pasuje do jednego z podanych wzorów.
+    * Przykład: * `{'exclude_windows': [r'Terminal', r'Claude']}`
+*   * * `window_ignore_case` * * * (boolean): Kontroluje, czy dopasowanie okna (`only_in_windows` / `exclude_windows`) jest oceniane w sposób nieczuły (`True`) lub wrażliwy w zależności od przypadku (`False`). Jeśli pominięto, wraca do globalnego ustawienia `LOWERCASE_WINDOW_TITLES` w `config/settings.py`.
+    * Przykład: * `{'window_ignore_case': False}`
+*   * * `on_match_exec` * * (lista obiektów Path / string): Ścieżki do skryptów / wtyczek, które powinny być wykonywane, gdy ta reguła pasuje (używane mocno przez catch- all i zasady awaryjne).
+    * Przykład: * `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
 
-### Dopasuj wiele wariantów
-__KOD_BLOKU_3__
+*   * * `greeting_placeholder` * * (opcjonalny ciąg znaków, domyślnie `"{greeting}"`): Placeholder zastąpiony `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Ustaw `'cache': False` tak aby powitanie dynamicznie aktualizowało. Szczegóły znajdują się w `docs/advanced-scripting.md`.
+*   * * `greeting_slots` * * (opcjonalna krotka / lista `(start_hour, end_hour, candidates)`): Przedziały godzinne (0- 23, obsługuje obroty o północy, takie jak `(22, 5, ...)`). `candidates` może być pojedynczym łańcuchem lub sekwencją losowego wyboru.
 
-### Fullmatch – zatrzymuje potok
-__KOD_BLOKU_4__
-⚠️ To pasuje do **wszystko**. Rurociąg zatrzymuje się w tym miejscu. Wcześniejsze zasady nadal mają pierwszeństwo.
+# # Pipeline Logic
+- Zasady są przetwarzane * * top- down * *
 
-### Dopasuj początek wejścia
-__KOD_BLOKU_5__
+# # Pipeline Logic
 
-### Dopasuj dokładną frazę
-__KOD_BLOKU_6__
+- Zasady są przetwarzane * * top- down * *
+- * * Stosuje się wszystkie * * zasady dopasowania (skumulowane)
+- A * * fullmatch * * (`^...$`) natychmiast zatrzymuje rurociąg
+- Wcześniejsze przepisy mają pierwszeństwo przed późniejszymi przepisami
 
-## Lokalizacje plików
+# Common Patterns
 
-| Plik | Faza | Opis |
+# # # Match a single word (word border)
+```python
+('Python', r'\bpython\b', 0, {'command_flags': re.IGNORECASE})
+```
+
+# # # Dopasować wiele wariantów
+```python
+('OpenAI', r'\bopen\s*ai\b', 0, {'command_flags': re.IGNORECASE})
+```
+
+# # Fullmatch - zatrzymuje rurociąg
+```python
+('hello koan', r'^.*$', 0, {'command_flags': re.IGNORECASE})
+```
+To pasuje do wszystkiego. Gazociąg zatrzymuje się tutaj. Wcześniejsze przepisy nadal mają pierwszeństwo.
+
+# # # Match start of input
+```python
+('Note: ', r'^notiz\b', 0, {'command_flags': re.IGNORECASE})
+```
+
+# # Dopasuj dokładną frazę
+```python
+('New York', r'\bnew york\b', 0, {'command_flags': re.IGNORECASE})
+```
+
+# # Lokalizacje plików
+
+124; Plik 124; Faza 124; Opis 124;
 |---|---|---|
-| `FUZZY_MAP_pre.py` | Narzędzie do nauki języka | Stosowane przed sprawdzaniem pisowni |
-| `FUZZY_MAP.py` | Narzędzie post-językowe | Stosowane po sprawdzeniu pisowni |
-| `PUNCTUATION_MAP.py` | Narzędzie do nauki języka | Zasady interpunkcji |
+`FUZZY_MAP_pre.py` XINLINEDE0X X124; Pre- LanguageTool X124; Applied before spell checking X124;
+`FUZZY_MAP.py` XINLINEDE1X X124; Post- LanguageTool X124; Applied after spell checking X124;
+`PUNCTUATION_MAP.py` `PUNCTUATION_MAP.py` X124; Pre- LanguageTool X124; Reguły punktualizacji 124;
 
-## Porady
 
-- Umieść **szczegółowe** zasady przed **ogólnymi** zasadami
-- Używaj `^...$` pełnego dopasowania tylko wtedy, gdy chcesz zatrzymać całe dalsze przetwarzanie
-- `FUZZY_MAP_pre.py` jest idealny do poprawek przed sprawdzeniem pisowni
-- Reguły testowe za pomocą: „Twojego wejścia testowego” w konsoli Aura
-- Kopie zapasowe są tworzone automatycznie jako `.peter_backup`
+# # Porady
 
-## Przykłady
+- Wstaw * * szczegółowe zasady * * przed * * ogólne * * te
+- Użyj `^...$` fullmatch tylko wtedy, gdy chcesz zatrzymać wszystkie dalsze przetwarzanie
+- `FUZZY_MAP_pre.py` jest idealny do korekty przed sprawdzaniem pisowni
+- Zasady badania z: `s your test input` w konsoli Aura
+- Kopie są tworzone automatycznie jako `.peter_backup`
 
-__KOD_BLOKU_7__
+Przykłady
 
-## Twoja pierwsza zasada — krok po kroku
+```python
+FUZZY_MAP_pre = [
+    # Correct a common STT mistake
+    ('Raspberry Pi', r'\braspberry\s*pie?\b', 0, {'command_flags': re.IGNORECASE}),
+
+    # Expand abbreviation
+    ('zum Beispiel', r'\bzb\b', 0, {'command_flags': re.IGNORECASE}),
+
+    # Stop pipeline for testing
+    # ('test koan', r'^.*$', 0, {'command_flags': re.IGNORECASE}),
+]
+```
+
+# Your First Rule - Step by Step
 
 1. Otwórz `config/maps/plugins/sandbox/de-DE/FUZZY_MAP_pre.py`
-2. Dodaj swoją regułę wewnątrz `FUZZY_MAP_pre = [...]`
-3. Zapisz — Aura ładuje się automatycznie, nie ma potrzeby ponownego uruchamiania
-4. Podyktuj frazę wyzwalającą i obserwuj, jak zadziała
+2. Dodaj regułę wewnątrz `FUZZY_MAP_pre = [...]`
+3. Zapisz - Aura przeładowuje się automatycznie, nie trzeba ponownie uruchomić
+4. Dyktate swoje frazy wyzwalające i patrzeć, jak ogień
 
 
-## Zalecana struktura plików
+# # Rekomendowane struktury plików
 
-Umieść swoje reguły **przed** długimi blokami komentarzy:
-__KOD_BLOKU_8__
+Umieść swoje zasady * * przed * * długie komentarze bloki:
+```python
+# config/maps/plugins/sandbox/de-DE/FUZZY_MAP_pre.py
+import re  # noqa: F401
+# too<-from
+FUZZY_MAP_pre = [
+    ('My Rule', r'my rule', 0, {'command_flags': re.IGNORECASE}),
+]
+# ============================================================
+# Longer explanations, task descriptions, notes...
+# can be as long as needed — they go AFTER the rules.
+# ============================================================
+```
 
-**Dlaczego?** Funkcja Auto-Fix firmy Aura skanuje tylko pierwszy ~1KB pliku.
-Jeśli reguły pojawiają się po długim nagłówku, funkcja Auto-Fix nie może ich znaleźć ani naprawić.
-Zalecany jest także komentarz do ścieżki w linii 1 — pomaga on szybko zidentyfikować plik.
+Dlaczego? Autofix Aury skanuje tylko pierwsze ~ 1KB pliku.
+Jeśli Twoje zasady pojawiają się po długim nagłówku, Auto- Fix nie może ich znaleźć ani naprawić.
+Komentarz ścieżki na linii 1 jest również zalecane - pomaga ludziom szybko zidentyfikować plik.
+

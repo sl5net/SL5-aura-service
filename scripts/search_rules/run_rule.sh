@@ -190,7 +190,7 @@ while true; do
             echo 'abort'"
     fi
 
-
+# scripts/search_rules/run_rule.sh:193
     BUTTONS_STATE=$(cat "$SL5NET_AURA_PROJECT_ROOT/data/_search_rules_state/.search_rules_buttons_state" 2>/dev/null)
     if [ "$BUTTONS_STATE" = "1" ]; then
         HEADER_TEXT=$(bash "$SCRIPT_DIR/func/common/handle_header_click.sh" --render-header "${AURA_ACTIVE_WINDOW_TITLE:0:3}")

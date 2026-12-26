@@ -155,18 +155,31 @@ export -f open_github
 echo "Line 137: MAPS_DIR: " $MAPS_DIR " pwd: " $PWD
 
 
+LANG_TAG="${2:-}" # reserved, currently unused
 
+# Shared with run_rule.sh: one global on/off state for the clickable
+# button header (Alt+B), so a user's header-style preference stays the
+# same across both search tools instead of being configured twice.
+BUTTONS_STATE_FILE="$SL5NET_AURA_PROJECT_ROOT/data/_search_rules_state/.search_rules_buttons_state"
 
-
-
-
-LANG_TAG="${2:-}" # Optionaler zweiter Parameter (z.B. "de")
+RESTART_MARKER="/tmp/.search_rules_search_restart_$$"
+rm -f "$RESTART_MARKER"
 
 while true; do
+# tools/search_rules.sh:174
+BUTTONS_STATE=$(cat "$BUTTONS_STATE_FILE" 2>/dev/null)
+if [ "$BUTTONS_STATE" = "1" ]; then
+    HEADER_TEXT=$(bash "$SCRIPT_DIR/func/common/handle_header_click_search.sh" --render-header)
+    BUTTON_OPTS=(--bind="click-header:transform:bash \"$SCRIPT_DIR/func/common/handle_header_click_search.sh\" \"\$FZF_CLICK_HEADER_WORD\" \"$RESTART_MARKER\" {q} {1} {2} {3..}")
+else
+    HEADER_TEXT="Enter: Edit | Ctrl+G: GitHub | Ctrl+A: Kopiere Vorschau | Ctrl+X: Kopiere Zeile | Alt+B: Buttons"
+    BUTTON_OPTS=()
+fi
+
 SELECTED_LINE=$(grep --color=never -rnH -I $(echo "${SEARCH_FILES_FILTER:-*}" | sed 's/|/ --include=/g; s/^/--include=/') . "$MAPS_DIR" | \
     fzf --history="$HISTORY_FILE" \
         --query="$INITIAL_QUERY" \
-        --header="Caller:??? | Enter: Edit | Ctrl+G: GitHub | Ctrl+A: Kopiere Vorschau | Ctrl+X: Kopiere Zeile" \
+        --header="$HEADER_TEXT" \
         --delimiter=":" \
         --bind="ctrl-z:previous-history" \
         --bind="ctrl-y:next-history" \
@@ -176,16 +189,31 @@ SELECTED_LINE=$(grep --color=never -rnH -I $(echo "${SEARCH_FILES_FILTER:-*}" | 
         --bind="ctrl-right:forward-word" \
         --bind="home:beginning-of-line" \
         --bind="end:end-of-line" \
-        --bind="ctrl-g:execute-silent(f={1}; rel=\${f#\$SL5NET_AURA_PROJECT_ROOT/}; systemd-run --user --collect --quiet xdg-open \"\$REPO_URL/\$rel#L{2}\")" \
+        --bind="ctrl-g:execute-silent(f={1}; l={2}; rel=\${f#\$SL5NET_AURA_PROJECT_ROOT/}; systemd-run --user --collect --quiet xdg-open \"\$REPO_URL/\$rel#L\$l\")" \
         --bind='ctrl-x:execute-silent(echo {3..} | xclip -selection clipboard)' \
         --bind='ctrl-a:execute-silent(awk -v t={2} "BEGIN {t=t+0} NR>t-5 && NR<t+5 {print \$0}" {1} | xclip -selection clipboard)' \
+        "${BUTTON_OPTS[@]}" \
+        --bind="alt-b:execute-silent(bash \"$SCRIPT_DIR/func/common/toggle_buttons.sh\"; printf '%s\n' {q} > \"${RESTART_MARKER}.query\"; echo restart > \"$RESTART_MARKER\")+abort" \
         --preview-window="up:50%" \
         --preview='awk -v t={2} "BEGIN {t=t+0} NR>t-5 && NR<t+5 {printf \"%s%4d: %s\n\", (NR==t ? \">\" : \" \"), NR, \$0}" {1}' \
 )
 # xdg-openzoran suche ducken
 
+# Alt+B pressed (directly or via header-button click): reload with the
+# button-header visibility toggled, keeping the typed query.
+if [ -f "$RESTART_MARKER" ]; then
+    rm -f "$RESTART_MARKER"
+    if [ -f "${RESTART_MARKER}.query" ]; then
+        INITIAL_QUERY=$(cat "${RESTART_MARKER}.query" 2>/dev/null)
+        rm -f "${RESTART_MARKER}.query"
+    fi
+    continue
+fi
+
 # 5. EXECUTION (Robust opening) #
 if [ -n "$SELECTED_LINE" ]; then
+  
+  
     FILE_PATH="$(echo "$SELECTED_LINE" | cut -d: -f1)"
     RAW_LINE_NUM="$(echo "$SELECTED_LINE" | cut -d: -f2)"
     if [[ "$RAW_LINE_NUM" =~ ^[0-9]+$ ]]; then
