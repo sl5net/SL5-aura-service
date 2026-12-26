@@ -305,6 +305,11 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
         from .log_memory_details import log_memory_details
         log_memory_details("next: auto_reload_modified_maps", logger)
 
+
+    from .rule_exclusion import prune_runtime_exclusions
+    if prune_runtime_exclusions(lang_code=lang_code):
+        clear_global_maps(logger)
+
     # First reload all modules in memory to capture changes
     was_reloaded_temp = auto_reload_modified_maps(logger,run_mode_override)
 
@@ -438,6 +443,21 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
                 # print(f"eltern_pfad_maps={eltern_pfad_maps} -> anzahl: {anzahl}")
                 # exit(1)
 
+
+        from .rule_exclusion import get_active_runtime_exclusions, is_target_excluded
+        _excl_target = hierarchical_key or modname.split("config.maps.", 1)[-1].replace(".", "/")
+        _rules_exclude = getattr(settings, "RULES_EXCLUDE", ())
+        if is_target_excluded(_excl_target, _rules_exclude, get_active_runtime_exclusions()):
+            if modname in sys.modules:
+                del sys.modules[modname]
+                import gc
+                gc.collect()
+            if hierarchical_key and hierarchical_key not in DISABLED_modname_list:
+                DISABLED_modname_list.append(hierarchical_key)
+            if global_state.LOGGING_ENABLED:
+                logger.info(f"🚫🗺️ EXCLUDED (RULES_EXCLUDE): {_excl_target}")
+            continue
+
         try:
             # process_text_in_background.py:430 (load_maps_for_language)
             module = importlib.import_module(modname)
@@ -525,16 +545,24 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
                 #     sys.stderr.flush()
 
 
+
                 for entry in module.FUZZY_MAP_pre:
-                    # Assumption: entry is either Dict or a tuple with Dict at the end
                     if isinstance(entry, dict):
                         entry.update(injection_data)
+                        fuzzy_map_pre.append(entry)
                     elif isinstance(entry, (list, tuple)) and len(entry) > 0:
                         last_item = entry[-1]
                         if isinstance(last_item, dict):
                             last_item.update(injection_data)
-
-                fuzzy_map_pre.extend(module.FUZZY_MAP_pre)
+                            fuzzy_map_pre.append(entry)
+                        elif len(entry) in (2, 3):
+                            _, _, norm_threshold, norm_opts = normalize_fuzzy_map_rule_entry(entry)
+                            norm_opts.update(injection_data)
+                            fuzzy_map_pre.append((entry[0], entry[1], norm_threshold, norm_opts))
+                        else:
+                            fuzzy_map_pre.append(entry)
+                    else:
+                        fuzzy_map_pre.append(entry)
             if hasattr(module, 'FUZZY_MAP'):
                 # 1. Get the raw map data
                 raw_map = module.FUZZY_MAP
@@ -785,6 +813,8 @@ def apply_all_rules_may_until_stable(processed_text, fuzzy_map_pre, logger,
         # scripts/py/func/process_text_in_background.py:248 (apply_all_rules_may_until_stable)
         #for replacement, match_phrase, threshold, *flags_list, rule_mode in fuzzy_map_pre:
 
+
+        _local_pass_exclusions = []
         for entry in fuzzy_map_pre:
 
             if SEQUENCE_LOCK.execute_only_event.is_set():
@@ -803,7 +833,17 @@ def apply_all_rules_may_until_stable(processed_text, fuzzy_map_pre, logger,
 
             # 1. Try to determine privacy from options
             # Assuming 'options_dict' is defined earlier in the loop (it usually is)
+
             source_modname = options_dict.get('source_modname', '')
+
+            from .rule_exclusion import is_rule_excluded
+            if is_rule_excluded(
+                options_dict,
+                match_phrase,
+                getattr(settings, "RULES_EXCLUDE", ()),
+                _local_pass_exclusions,
+            ):
+                continue
 
             if options_dict.get('is_private'):
                 # Best case: The loader already flagged it
@@ -926,6 +966,7 @@ def apply_all_rules_may_until_stable(processed_text, fuzzy_map_pre, logger,
                     log4DEV(f'original_text_before_rule = processed_text ===> {original_text_before_rule}',logger)
                     log4DEV(f'original_text_before_rule = processed_text ===> {original_text_before_rule} <- {processed_text}',logger)
 
+
                     if new_text != original_text_before_rule:
 
                         # skip_list = options_dict.get('skip_list', [])
@@ -934,6 +975,14 @@ def apply_all_rules_may_until_stable(processed_text, fuzzy_map_pre, logger,
                         a_rule_matched = True
                         new_processed_text = new_text
                         skip_list = rule_skip_list
+
+                        from .rule_exclusion import activate_rule_exclusions
+                        activate_rule_exclusions(
+                            options_dict,
+                            match_phrase,
+                            pass_exclusions=_local_pass_exclusions,
+                            raw_global_rules=getattr(settings, "RULES_EXCLUDE", ()),
+                        )
 
                         if is_private:
                             if global_state.LOGGING_ENABLED:
@@ -1228,7 +1277,11 @@ def process_text_in_background(logger,
         new_punctuation = []
         new_fuzzy_pre = custom_rules
         new_fuzzy = []
+
     else:
+        from .rule_exclusion import prune_runtime_exclusions
+        if prune_runtime_exclusions(window_title=_active_window_title, lang_code=LT_LANGUAGE):
+            clear_global_maps(logger)
         # scripts/py/func/process_text_in_background.py:1176 (process_text_in_background)
         new_punctuation, new_fuzzy_pre, new_fuzzy = load_maps_for_language(LT_LANGUAGE, logger, run_mode_override)
 
@@ -2280,16 +2333,18 @@ def apply_all_rules_until_stable(text, rules_map, logger_instance, interface, ru
 
             # scripts/py/func/process_text_in_background.py -> apply_all_rules_until_stable :1471
             # scripts/py/func/process_text_in_background.py -> apply_all_rules_until_stable :1471
+
             replacement_text, regex_pattern, threshold, options_dict = rule_entry
             if replacement_text is None:
                 continue
 
-
-
-
-            # logger_instance.info(f'2189 regex_pattern={regex_pattern}')
-            # logger_instance.info(f'2190 rule_entry={rule_entry}')
-            # logger_instance.info(f'2191 options_dict={options_dict}')
+            from .rule_exclusion import is_rule_excluded
+            if is_rule_excluded(
+                options_dict,
+                regex_pattern,
+                getattr(settings, "RULES_EXCLUDE", ()),
+            ):
+                continue
 
             rule_is_private = options_dict.get('is_private', False)
 
@@ -2464,7 +2519,14 @@ def apply_all_rules_until_stable(text, rules_map, logger_instance, interface, ru
                     _cached, _is_full = _cached_res if isinstance(_cached_res, tuple) else (_cached_res, False)
                     _cache_hit = True
 
+
                     if _cached != current_text:
+                        from .rule_exclusion import activate_rule_exclusions
+                        activate_rule_exclusions(
+                            options_dict,
+                            regex_pattern,
+                            raw_global_rules=getattr(settings, "RULES_EXCLUDE", ()),
+                        )
                         if _is_full:
                             full_text_replaced_by_rule = True
                             return _cached, full_text_replaced_by_rule, skip_list, privacy_taint_occurred
@@ -2564,7 +2626,14 @@ def apply_all_rules_until_stable(text, rules_map, logger_instance, interface, ru
                         privacy_taint_occurred = True
 
                         made_a_change = made_a_change + 1
+
                         skip_list = skip_list_temp
+                        from .rule_exclusion import activate_rule_exclusions
+                        activate_rule_exclusions(
+                            options_dict,
+                            regex_pattern,
+                            raw_global_rules=getattr(settings, "RULES_EXCLUDE", ()),
+                        )
 
                         current_text = new_current_text
 

@@ -39,7 +39,8 @@ parser = argparse.ArgumentParser(description="Map tagger (non-interactive option
 parser.add_argument("--yes", "-y", action="store_true", help="Automatically accept suggestions / skip prompts")
 parser.add_argument("filter_path", nargs="?", default=None, help="Optional path or filename to filter scanning")
 
-args = parser.parse_args()
+
+args = parser.parse_args() if __name__ == "__main__" else parser.parse_args([])
 
 if args.yes:
     SKIP_ALL_FAILURES = True  # oder separate FLAG_AUTOMATIC = True

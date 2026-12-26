@@ -39,9 +39,19 @@ FUZZY_MAP_pre = [
      ('90', r'^90$'),
      {'flags': re.IGNORECASE, 'skip_list': ['LanguageTool']}),
 
+
     # EXAMPLE: 0ad AppImage
     (r'tilde/Apps/0ad-0.28.0-x86_64.AppImage',
-     rf'^({zad}|0ad)\s+App\w+$',
+     rf'^{zad}\s+App\w+$',
      ('90', r'^90$'),
-     {'flags': re.IGNORECASE, 'skip_list': ['LanguageTool']}),
+     {
+         'flags': re.IGNORECASE,
+         'skip_list': ['LanguageTool'],
+         'exclude_rules': [
+             r'*@while_window:0\s+A\.?D',
+             r'!*plugins/game/0ad*@while_window:0\s+A\.?D',
+         ],
+     }),
+    
+    
 ]

@@ -79,8 +79,30 @@ def auto_reload_modified_maps(logger,run_mode_override):
                 continue
 
             # Get path relative to /config/maps to check subfolders
+
             relative_path = map_file_path.relative_to(maps_base_dir)
             if not is_map_path_for_current_language(relative_path, current_language):
+                continue
+
+            from .config.dynamic_settings import is_plugin_enabled
+            from .rule_exclusion import (
+                extract_hierarchical_key_from_relative_path,
+                get_active_runtime_exclusions,
+                is_target_excluded,
+            )
+
+            _hier_key = extract_hierarchical_key_from_relative_path(relative_path)
+            _excl_target = _hier_key or str(relative_path.with_suffix("")).replace(os.path.sep, "/")
+            _plugins_cfg = getattr(settings, "PLUGINS_ENABLED", {})
+            _rules_exclude = getattr(settings, "RULES_EXCLUDE", ())
+            if (_hier_key and not is_plugin_enabled(_hier_key, _plugins_cfg)) or is_target_excluded(
+                _excl_target, _rules_exclude, get_active_runtime_exclusions()
+            ):
+                _mod_rel = map_file_path.relative_to(project_root)
+                _mod_name = str(_mod_rel.with_suffix("")).replace(os.path.sep, ".")
+                if _mod_name in sys.modules:
+                    del sys.modules[_mod_name]
+                    reload_performed = True
                 continue
             # Security Check: Prevent loading of private maps (starting with _) in API mode
             # This checks ANY part of the path relative to maps_base_dir

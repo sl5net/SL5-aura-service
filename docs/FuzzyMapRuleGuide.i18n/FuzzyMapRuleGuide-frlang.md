@@ -21,7 +21,7 @@ Si `replacement` commence par un préfixe configuré dans `FILE4REPLACEMENT_ALLO
 (par défaut : `-` ou `.`), Aura le traite comme un nom de fichier et recherche son contenu dans le
 répertoire du plugin au lieu d'utiliser la chaîne littérale. Cela garde des secrets (mots de passe,
 Clés API) hors code source.
-Voir [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-frlang.md) pour plus de détails.
+Voir [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-frlang.md) pour plus de détails.
 
 ### Remplacements bruts
 Par défaut (`False`), les chaînes de remplacement sont traitées par `re.sub()` de Python, qui prend en charge l'utilisation de références regex telles que `\1` ou `\2` pour insérer des groupes capturés (par exemple : `(r'\1', r'(\d)\s+(?=\d)', 95)`).
@@ -51,6 +51,58 @@ Si votre remplacement est une chaîne multiligne ou contient des barres obliques
 
 *   **`greeting_placeholder`** (chaîne facultative, `"{greeting}"` par défaut) : espace réservé remplacé par `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Définissez `'cache': False` pour que le message d'accueil soit mis à jour de manière dynamique. Voir `docs/advanced-scripting.md` pour plus de détails.
 *   **`greeting_slots`** (tuple/liste facultative de `(start_hour, end_hour, candidates)`) : plages horaires (0 à 23, prend en charge le bouclage de minuit tel que `(22, 5, ...)`). `candidates` peut être une chaîne unique ou une séquence pour une sélection aléatoire.
+*   **`exclude_rules`** (liste de chaînes/dicts) : désactive temporairement les autres règles (identifiées par leur chemin de dossier de plugin), limitées par une condition (session, délai d'attente, événement, basé sur une fenêtre). Voir « Règles d'exclusion » ci-dessous.
+    *Exemple :* `{'exclude_rules': [r'!game/0ad*@while_window:0\s+A\.?D']}`
+
+## Règles d'exclusion (`exclude_rules`)
+
+Désactive temporairement les autres groupes de règles (identifiés par leur plugin
+chemin du dossier) tant qu'une condition de portée est remplie. Il s'agit de désactiver
+*autres* règles, ne limitant pas la propre fenêtre de cette règle — voir
+`only_in_windows` / `exclude_windows` pour cela.
+
+### Syntaxe du modèle
+
+| Préfixe / Forme | Signification |
+|---|---|
+| (aucun) | Glob (`fnmatch`) s'il contient `*`, `?` ou `[` ; sinon correspondance exacte ou préfixe de chemin |
+| `!` | Annule la correspondance : une exception qui autorise à nouveau une clé autrement exclue |
+| `re:` | Traitez le reste comme une expression régulière Python (`re.search`), pas comme un glob |
+| Segment `plugins/` | Facultatif : `game/0ad*` et `plugins/game/0ad*` sont équivalents ; le dossier principal `plugins/` est toujours supprimé en interne |
+
+
+### Suffixe de portée (`@...`)
+
+| Portée | Clé de dictée | Signification |
+|---|---|---|
+| `session` (par défaut) | `scope: "session"` | Actif pendant toute la session Aura |
+| `once` | `scope: "once"` | S'applique une fois, puis jeté |
+| `timeout:<seconds>` | `timeout: <seconds>` | Expire après N secondes |
+| `event:<name>` | `event: "<name>"` | Expire au prochain événement correspondant |
+| `until_window:<regex>` | `until_window: "<regex>"` | Expire une fois que le titre de la fenêtre active correspond à `<regex>` |
+| `while_window:<regex>` | `while_window: "<regex>"` | Actif uniquement lorsque le titre de la fenêtre correspond à `<regex>` |
+
+Une exclusion `while_window` bénéficie d'un court délai de grâce (actuellement 60 s)
+juste après la création, il survit donc avant qu'Aura ait confirmé le
+la fenêtre cible est réellement focalisée. Une fois confirmé, il est supprimé
+seulement lorsque vous quittez cette fenêtre.
+
+### Exemple
+
+```python
+{
+    'exclude_rules': [
+        r'!game/0ad*@while_window:0\s+A\.?D',
+    ],
+}
+```
+
+Désactive le groupe de règles `game/0ad` lorsqu'une fenêtre intitulée comme
+"0 après JC" est concentré et le réactive lorsque vous vous éloignez.
+
+⚠️ L'expression régulière de portée correspond au **titre de la fenêtre active** ; le
+le modèle d'exclusion lui-même correspond à la **clé basée sur le dossier de la règle** —
+ne confondez pas les deux.
 
 ## Logique du pipeline
 - Les règles sont traitées **de haut en bas**

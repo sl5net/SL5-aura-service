@@ -15,17 +15,17 @@ from pathlib import Path
 CONFIG_DIR = Path(__file__).parent
 
 
-# EXAMPLE: git
+# EXAMPLE: version number
 gitGit = r'(git|Geht|Sie geht|git|get|gitter|glitch|Gliedstaat|kids|kate|geht[^\s]*|geh|gitter|Gitta|kate|käthe|kitte|fiat|mit|kit|peach|quitt)'
 
 # ein kit mit text in english
 
-# EXAMPLE: Commit
+# EXAMPLE: stob Button
 commitGit = r'(Commit|Komet|Komik|Comics|Gummi|gummis|kommt|kommend|mit|hitch|komm|Kometen|kubicki|komisch|gewinnen|gromit|komme|kubis|cobit|cubic|beach|gemütlich|quitt|google)'
 
 FUZZY_MAP_pre = [
 
-    # EXAMPLE: versionsnummer
+    # EXAMPLE: punkt chemnitz
     ('git describe --tags --abbrev=0', r'^(version number|versionsnummer)$',
      90,
      {'command_flags': re.IGNORECASE, 'skip_list': ['LanguageTool'],
@@ -51,13 +51,13 @@ FUZZY_MAP_pre = [
     # EXAMPLE: b punkt chemnitz b
     ('PUNCTUATION_MAP ', r'\b(punkt chemnitz)\b', 80, {'command_flags': re.IGNORECASE}),
 
-    # EXAMPLE: git commit
+    # EXAMPLE: releas protokoll pulltern komet
     ('git commit ', rf'^\s*{gitGit}\s+{commitGit}\s*$', 80,    {'command_flags': re.IGNORECASE, 'skip_list': ['LanguageTool'],}),
     # here only_in_windows is romoved becouse its tested in the sel-test, and we maybe in some other windows 17.4.'26 15:08 Fri
 
 
     # happens very seldem :D 18.11.'25 17:53 Tue
-    # EXAMPLE: Quarzwerk gibt komm Mitmensch
+    # EXAMPLE: git commit
     ('git commit message ', r'\bQuarzwerk gibt komm Mitmensch\b ', 80, {'command_flags': re.IGNORECASE}),
 
 
@@ -77,7 +77,7 @@ FUZZY_MAP_pre = [
     # EXAMPLE: git commit
     ('git commit ', r'\bgittern komet\b\s*', 80, {'command_flags': re.IGNORECASE}),
 
-    # EXAMPLE: git commit Text in english
+    # EXAMPLE: geht kommen mit text
     ('please short Raw Commit-Message(no CLI) for uncommitted changes in English. Keep subjects under ~50 characters when possible. Use imperative mood (e.g., "Add", "Fix", "Respect").', rf'^{gitGit}\b\s*\b{commitGit} text in english$', 80, {'command_flags': re.IGNORECASE}),
 
 
@@ -98,11 +98,11 @@ FUZZY_MAP_pre = [
     # - it stops with first full-match. Examples: ^...$ = Full Match = Stop Criterion! 
     # - first is read first imported, lower rules maybe not get read.
 
-    # EXAMPLE: pull requests
+    # EXAMPLE: kitschiger
     ('pull requests', r'^\s*(pull\s*requests?|Pullover\s*Quest)\s*$', 82, # min_accuracy
    {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: pull requests
+    # EXAMPLE: Kot abschnittt
     ('pull requests', r'\b(null|pull) requests\b', 82, # min_accuracy
    {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -119,24 +119,24 @@ FUZZY_MAP_pre = [
    {'command_flags': re.IGNORECASE}),
 
 
-    # EXAMPLE: git checkout
+    # EXAMPLE: Ranch Namen
     ('git checkout ', r'^\s*(git|geht)\s+(Git Checkout|Check-out)\s*$', 80, # min_accuracy
    {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: git checkout
+    # EXAMPLE: Ranch Namen
     ('git checkout ', r'^\s*(kitschiger|Geht Tscheka)\s*$', 80, # min_accuracy
  {'command_flags': re.IGNORECASE}),
 
-    # EXAMPLE: git branch
+    # EXAMPLE: komm mit
     ('git branch -d', r'\b(Branch|Prince)\s*löschen\b', 82, # min_accuracy
  {'command_flags': re.IGNORECASE}),
-    # EXAMPLE: Branch Name
+    # EXAMPLE: kommen mit Message
     ('Branch Name', r'\bRanch\s*Namen\b', 82, # min_accuracy
  {'command_flags': re.IGNORECASE}),
-    # EXAMPLE: Commit
+    # EXAMPLE: stob Button
     (' Commit ', r'\bkomm\s*mit\b\s*', 82, # min_accuracy
            {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: Commit Message
+    # EXAMPLE: neues Verlies
     (' Commit Message ', r'\bkommen\s*mit\s*Message\b', 82, # min_accuracy
            {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -153,7 +153,7 @@ FUZZY_MAP_pre = [
     # geht's starte Gliedstaat ist
     # Geht Staat git status git status Jetzt startet
 
-    # EXAMPLE: git status
+    # EXAMPLE: Gliedstaat
     ('git status ', r'^\s*(Geht|Sie geht|git|get|gitter|glitch|Gliedstaat|kids|kate)\s+(status|Staat|staates|statisch|staatlich|start|startet|starten|stadel|dates)\s*$', 82, # min_accuracy
    {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -165,7 +165,7 @@ FUZZY_MAP_pre = [
     ('git status ', r'^\s*(Gliedstaat|Kickstarter|Jetzt startet)\s*$', 80, # min_accuracy
    {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: gitschtal
+    # EXAMPLE: git
     ('git status', r'^\s*(gitschtal|glitschte|quatscht hatte|quitscht|quitscht werden|Quatscht hatte|Geht tat uns)\s+$', 80, # min_accuracy
    {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -174,7 +174,7 @@ FUZZY_MAP_pre = [
 
     # --- git add . --- git add .
     # Gitta hat
-    # EXAMPLE: git add .
+    # EXAMPLE: kate bush
     ('git add .', r'^\s*(git|geht[^\s]*|geh|gitter|Gitta|kate|käthe|kitte|fiat|mit)\s+(add|at|tat|dad|hat|duett|rutsch|es|jetzt|App|er hat)\s*(\.|\bpunkt\b)?\s*$', 82, # min_accuracy
            {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -194,11 +194,11 @@ FUZZY_MAP_pre = [
     #gehtHat quickGeht schnell
     #git add . && git commit -m "WIP" && git push; && git
 
-    # EXAMPLE: git WIP push
+    # EXAMPLE: womit
     ('!git add . && git commit -m "WIP" && git push', r'^\s*(git|geht[^\s]*|geh|gitter|Gitta|kate|käthe|kitte|fiat|mit)\s+(add|at|tat|dad|hat|duett|rutsch|es|jetzt|App)\s*(quick|schnell|dirty|wip)?\s*$', 82,      {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
 
-    # EXAMPLE: git WIP push
+    # EXAMPLE: kate bush
     ('!git add . && git commit -m "WIP" && git push; && git ', r'^\s*(git|geht[^\s]*|geh|gitter|Gitta|kate|käthe|kitte|fiat|mit)\s*(quick|schnell|dirty|wip)?\s*$', 82,      {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
     ############################################
 
@@ -232,7 +232,7 @@ FUZZY_MAP_pre = [
     ('git commit ', r'^geht cobit einen$', 85, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: git push
+    # EXAMPLE: git pull
     ('git push ', r'^\s*(git|big|geht|gitter)\s*(busch|push|pushen|prüfen|futsch)\s*$', 85, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
     # EXAMPLE: kate bush
@@ -247,16 +247,16 @@ FUZZY_MAP_pre = [
     # EXAMPLE: git pull
     ('git pull ', r'^\s*(git|geht|quiet|gitter)\s*(pull|pohl|pool)\s*$', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: s git pull s
+    # EXAMPLE: Vergleich mit vorletztem Commit
     ('git pull ', r'^\s*git\s*pull\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
     # --- git diff ---
-    # EXAMPLE: git diff
+    # EXAMPLE: Letzter Commit mit Diff
     ('git diff ', r'^\s*(kit|git|geht|peach)\s*(diff|tief|tiff|tüv|juice|tipps|geht\'s|kittys|dies|die)\s*$', 75,      {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
 
-    # EXAMPLE: Vergleich mit vorletztem Commit s
+    # EXAMPLE: Zeigt staged aber nicht committed changes
     ('git diff HEAD~1', r'^Vergleich mit vorletztem Commit\s*$', 75, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -270,7 +270,7 @@ FUZZY_MAP_pre = [
 
 
 
-    # EXAMPLE: git switch
+    # EXAMPLE: Feature prince
     ('git switch ', r'^\s*(git|geht|peach)\s*(switch|Schmidt)\s*$', 75, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -297,13 +297,13 @@ FUZZY_MAP_pre = [
     # EXAMPLE: Feature prince
     ('feature branch', r'\bFeature\s*prince\b', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: Branch löschen
+    # EXAMPLE: komm mit
     ('git branch -d', r'\b(Branch|Prince)\s*löschen\b', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
     # EXAMPLE: Ranch Namen
     ('Branch Name', r'\bRanch\s*Namen\b', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: Commit Message
+    # EXAMPLE: neues Verlies
     (' Commit', r'\bkomm\s*mit\b', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
     # EXAMPLE: kommen mit Message
@@ -312,7 +312,7 @@ FUZZY_MAP_pre = [
     # EXAMPLE: neues Release
     ('neues Release', r'\bneues\s*(Verlies|Release)\b', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: Code Abschnitt
+    # EXAMPLE: lobt Case
     ('Code Abschnitt', r'\bKot\s*abschnittt\b', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
     # EXAMPLE: stop button
@@ -324,34 +324,34 @@ FUZZY_MAP_pre = [
 
     # --- git status ---
     # This one regex replaces 5 old entries.
-    # EXAMPLE: git status
+    # EXAMPLE: Klitschko mit
     ('git status', r'^\s*(git|geht|gitter|kids)\s+(status|staates|dates)\s*$', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
     # --- git add . ---
-    # EXAMPLE: git add
+    # EXAMPLE: kate Commit
     ('git add .', r'^\s*(git|geht|geh|gitter|kate|fiat|mit)\s+(add|ab|at|ritt|tat|dad|hat|duett|es)\s*(\.|\bpunkt\b)?\s*$', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
     # --- git commit ---
     #  Kate Commit einen  git commit
 
-    # EXAMPLE: Klitschko mit s
+    # EXAMPLE: Geht Commit
     ('git commit ', r'^\s*Klitschko mit\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: kate Commit s
+    # EXAMPLE: Einen Kometen
     ('git commit ', r'^\s*kate Commit\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: Geht Komet
+    # EXAMPLE: Geht Commit
     ('git commit ', r'^\s*Geht (Komet|kommend|Commit)\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: Einen Kometen s
+    # EXAMPLE: Geht komm Commit
     ('git commit ', r'^\s*Einen Kometen\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: Geht Commit s
+    # EXAMPLE: Geht Commit
     ('git commit ', r'^\s*Geht Commit\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -363,7 +363,7 @@ FUZZY_MAP_pre = [
     ('git commit ', r'^\s*(Geht|git|mit) (komm|Kometen|Commit)\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
-    # EXAMPLE: Komet
+    # EXAMPLE: womit
     ('commit ', r'\s+Komet\s+', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -389,7 +389,7 @@ FUZZY_MAP_pre = [
     # EXAMPLE: git
     ('git pull', r'^\s*(git|geht|gitter)\s*(pohl|pool)\s*$', 82, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: s git pull s
+    # EXAMPLE: Zeige was im letzten Commit geändert wurde
     ('git pull', r'^\s*git\s*pull\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
@@ -399,7 +399,7 @@ FUZZY_MAP_pre = [
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 
 
-    # EXAMPLE: Zeige was im letzten Commit geändert wurde s
+    # EXAMPLE: gibt Knorr
     ('git show HEAD > gitDiff.txt; kate gitDiff.txt', r'^\s*Zeige was im letzten Commit geändert wurde\s*$', 75, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
 

@@ -48,6 +48,70 @@ If your replacement is a multiline string or contains unescaped backslashes (suc
 
 *   **`greeting_placeholder`** (optional string, default `"{greeting}"`): Placeholder replaced by `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Set `'cache': False` so the greeting updates dynamically. See `docs/advanced-scripting.md` for details.
 *   **`greeting_slots`** (optional tuple/list of `(start_hour, end_hour, candidates)`): Hour ranges (0–23, supports midnight wrap-around such as `(22, 5, ...)`). `candidates` can be a single string or a sequence for random selection.
+*   **`exclude_rules`** (list of strings/dicts): Temporarily disables other rules (identified by their plugin folder path), scoped by a condition (session, timeout, event, window-based). See "Exclusion Rules" below.
+    *Example:* `{'exclude_rules': [r'!game/0ad*@while_window:0\s+A\.?D']}`
+
+## Exclusion Rules (`exclude_rules`)
+
+Temporarily disables other rule groups (identified by their plugin
+folder path) while a scope condition holds. This is about disabling
+*other* rules, not restricting this rule's own window — see
+`only_in_windows` / `exclude_windows` for that.
+
+### Pattern Syntax
+
+| Prefix / Form | Meaning |
+|---|---|
+| (none) | Glob (`fnmatch`) if it contains `*`, `?` or `[`; otherwise exact or path-prefix match |
+| `!` | Negates the match: an exception that re-allows an otherwise-excluded key |
+| `re:` | Treat the rest as a Python regex (`re.search`), not a glob |
+| `plugins/` segment | Optional — `game/0ad*` and `plugins/game/0ad*` are equivalent; the leading `plugins/` folder is always stripped internally |
+
+
+⚠️ **Common mistake:** writing the full relative path including
+`plugins/` together with a leading wildcard, e.g. `!*plugins/game/0ad*`.
+Before the Dec 2026 fix, this silently matched zero rules — no error,
+no warning — because the key Aura compares against never contains the
+`plugins` segment. As of the fix, both forms are equivalent:
+
+```python
+r'!game/0ad*@while_window:0\s+A\.?D'
+r'!*plugins/game/0ad*@while_window:0\s+A\.?D'
+```
+
+
+### Scope Suffix (`@...`)
+
+| Scope | Dict key | Meaning |
+|---|---|---|
+| `session` (default) | `scope: "session"` | Active for the whole Aura session |
+| `once` | `scope: "once"` | Applies once, then discarded |
+| `timeout:<seconds>` | `timeout: <seconds>` | Expires after N seconds |
+| `event:<name>` | `event: "<name>"` | Expires on the next matching event |
+| `until_window:<regex>` | `until_window: "<regex>"` | Expires once the active window title matches `<regex>` |
+| `while_window:<regex>` | `while_window: "<regex>"` | Active only while the window title matches `<regex>` |
+
+A `while_window` exclusion gets a short grace period (currently 60s)
+right after creation, so it survives before Aura has confirmed the
+target window is actually focused. Once confirmed, it is removed
+only when you switch away from that window.
+
+### Example
+
+```python
+{
+    'exclude_rules': [
+        r'!game/0ad*@while_window:0\s+A\.?D',
+    ],
+}
+```
+
+Disables the `game/0ad` rule group while a window titled like
+"0 A.D." is focused, and re-enables it when you switch away.
+
+⚠️ The scope regex matches the **active window title**; the
+exclusion pattern itself matches the **rule's folder-based key** —
+don't confuse the two.
 
 ## Pipeline Logic
 - Rules are processed **top-down**

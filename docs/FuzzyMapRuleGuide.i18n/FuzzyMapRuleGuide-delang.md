@@ -21,7 +21,7 @@ Wenn `replacement` mit einem in `FILE4REPLACEMENT_ALLOWED_PREFIXES` konfiguriert
 (Standard: `-` oder `.`), Aura behandelt es als Dateinamen und sucht nach seinem Inhalt im
 Plugin-Verzeichnis, anstatt die Literalzeichenfolge zu verwenden. Dadurch bleiben Geheimnisse (Passwörter,
 API-Schlüssel) aus dem Quellcode.
-Weitere Informationen finden Sie unter [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-delang.md).
+Weitere Informationen finden Sie unter [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-delang.md).
 
 ### Roher Ersatz
 Standardmäßig (`False`) werden Ersetzungszeichenfolgen von Pythons `re.sub()` verarbeitet, das die Verwendung von Regex-Rückverweisen wie `\1` oder `\2` zum Einfügen erfasster Gruppen unterstützt (zum Beispiel: `(r'\1', r'(\d)\s+(?=\d)', 95)`).
@@ -51,6 +51,58 @@ Wenn Ihre Ersetzung eine mehrzeilige Zeichenfolge ist oder Backslashes ohne Esca
 
 *   **`greeting_placeholder`** (optionale Zeichenfolge, Standard `"{greeting}"`): Platzhalter ersetzt durch `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Legen Sie `'cache': False` fest, damit die Begrüßung dynamisch aktualisiert wird. Weitere Informationen finden Sie unter `docs/advanced-scripting.md`.
 *   **`greeting_slots`** (optionales Tupel/Liste von `(start_hour, end_hour, candidates)`): Stundenbereiche (0–23, unterstützt Mitternachtsumlauf wie `(22, 5, ...)`). `candidates` kann eine einzelne Zeichenfolge oder eine Sequenz zur zufälligen Auswahl sein.
+*   **`exclude_rules`** (Liste von Strings/Dicts): Deaktiviert vorübergehend andere Regeln (identifiziert durch ihren Plugin-Ordnerpfad), deren Gültigkeitsbereich durch eine Bedingung (Sitzung, Zeitüberschreitung, Ereignis, fensterbasiert) festgelegt ist. Siehe „Ausschlussregeln“ unten.
+    *Beispiel:* `{'exclude_rules': [r'!game/0ad*@while_window:0\s+A\.?D']}`
+
+## Ausschlussregeln (`exclude_rules`)
+
+Deaktiviert vorübergehend andere Regelgruppen (identifiziert durch ihr Plugin).
+Ordnerpfad), solange eine Bereichsbedingung gilt. Hier geht es um Deaktivierung
+*Andere* Regeln, die das eigene Fenster dieser Regel nicht einschränken – siehe
+`only_in_windows` / `exclude_windows` dafür.
+
+### Mustersyntax
+
+| Präfix / Form | Bedeutung |
+|---|---|
+| (keine) | Glob (`fnmatch`), wenn es `*`, `?` oder `[` enthält; andernfalls exakt oder Pfad-Präfix-Übereinstimmung |
+| `!` | Negiert die Übereinstimmung: eine Ausnahme, die einen ansonsten ausgeschlossenen Schlüssel | wieder zulässt
+| `re:` | Behandeln Sie den Rest als Python-Regex (`re.search`), nicht als Glob |
+| `plugins/`-Segment | Optional – `game/0ad*` und `plugins/game/0ad*` sind gleichwertig; Der führende `plugins/`-Ordner wird intern immer entfernt |
+
+
+### Bereichssuffix (`@...`)
+
+| Geltungsbereich | Diktiertaste | Bedeutung |
+|---|---|---|
+| `session` (Standard) | `scope: "session"` | Aktiv für die gesamte Aura-Sitzung |
+| `once` | `scope: "once"` | Einmal anwenden, dann verwerfen |
+| `timeout:<seconds>` | `timeout: <seconds>` | Läuft nach N Sekunden ab |
+| `event:<name>` | `event: "<name>"` | Läuft beim nächsten passenden Ereignis ab |
+| `until_window:<regex>` | `until_window: "<regex>"` | Läuft ab, sobald der Titel des aktiven Fensters mit `<regex>` | übereinstimmt
+| `while_window:<regex>` | `while_window: "<regex>"` | Nur aktiv, solange der Fenstertitel mit `<regex>` | übereinstimmt
+
+Für einen `while_window`-Ausschluss gilt eine kurze Kulanzfrist (derzeit 60 Sekunden).
+direkt nach der Erstellung, also überlebt es, bevor Aura das bestätigt hat
+Das Zielfenster ist tatsächlich fokussiert. Nach der Bestätigung wird es entfernt
+nur, wenn Sie von diesem Fenster wegschalten.
+
+### Beispiel
+
+```python
+{
+    'exclude_rules': [
+        r'!game/0ad*@while_window:0\s+A\.?D',
+    ],
+}
+```
+
+Deaktiviert die `game/0ad`-Regelgruppe, während ein Fenster mit dem Titel „like“ angezeigt wird
+„0 n. Chr.“ ist fokussiert und aktiviert es wieder, wenn Sie wegschalten.
+
+⚠️ Der reguläre Ausdruck des Bereichs entspricht dem **Titel des aktiven Fensters**; Die
+Das Ausschlussmuster selbst stimmt mit dem **ordnerbasierten Schlüssel der Regel** überein –
+verwechseln Sie die beiden nicht.
 
 ## Pipeline-Logik
 - Regeln werden **top-down** verarbeitet

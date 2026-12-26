@@ -67,12 +67,8 @@ AWK_SCRIPT='{
     gsub(/^[ \t]+/, "", content);
     if (length(content) == 0) next;
     short_path = full_path;
-
     gsub(proot, "⬟", short_path);
-
     short_path = apply_lang_flags(short_path);
-
-
     gsub(/config\/maps\//, "🗺️", short_path);
     gsub(/plugins\//, "🧩", short_path);
     if (one_per_file == "1") {
@@ -86,7 +82,6 @@ if (use_ditto == "1") {
         } else {
             ditto_count = 0;
         }
-
         if (ditto_count >= 10) {
             display_path = short_path;
             ditto_count = 0;

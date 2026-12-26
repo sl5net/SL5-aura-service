@@ -22,7 +22,8 @@ def _load_repair_function(logger):
             getattr(module, "validate_and_cleanup_example", None),
             getattr(module, "get_smart_suggestion", None),
         )
-    except Exception as e:
+
+    except (Exception, SystemExit) as e:
         logger.debug(f"Could not import map_tagger.py ({e}), skipping example repair")
         return None, None
 

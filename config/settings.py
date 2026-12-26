@@ -233,6 +233,7 @@ show_PLUGINS_ENABLED = True
 show_PLUGINS_DISABLED = True
 
 
+
 PLUGINS_ENABLED = {
     "standard_actions/count_loud": False,
     "standard_actions/wikipedia_local": False,
@@ -240,7 +241,14 @@ PLUGINS_ENABLED = {
     "empty_all": False,
     "1_collect_unmatched_training": True,
 }
+
+# Optional global rule/plugin exclusions (wildcards, 're:...', '!' allow overrides, '@timeout:Ns', '@event:...')
+RULES_EXCLUDE = []
+
+
 # count_loud▉
+
+
 
 # needs restart. implemented in the python part:
 ADD_TO_SENCTENCE = ". "

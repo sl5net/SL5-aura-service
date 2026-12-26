@@ -31,8 +31,13 @@ OUT_OF_ORDER_CACHE: dict[int, Any] = {}
 # Access must be synchronized by SEQUENCE_LOCK.lock.
 SESSION_LAST_PROCESSED: dict[Any, int] = {}
 
+
 # Signature times mapping (also protected by lock)
 SIGNATURE_TIMES: dict[Any, float] = {}
+
+# Runtime exclusion specs and event tracking (protected by SEQUENCE_LOCK.lock)
+ACTIVE_RULE_EXCLUSIONS: list[Any] = []
+EXCLUSION_EVENT_CONTEXT: dict[str, Any] = {}
 
 # Small ring keeping last recognitions (kept small; protect with lock if mutated from multiple threads)
 _last_recognitions = []
