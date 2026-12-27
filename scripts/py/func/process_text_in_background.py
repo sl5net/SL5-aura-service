@@ -1119,8 +1119,8 @@ def process_text_in_background(logger,
     suspend_flag = (Path("C:/tmp") if platform.system() == "Windows" else Path(
         "/tmp")) / "sl5_aura" / "aura_vosk_suspended.flag"
     is_suspended = suspend_flag.exists()
-    if is_suspended:
-        return ""
+    if is_suspended and input_source == 'mic':
+        return ""  # early-exit guard; see is_live_speech_request check below for output_dir_override nuance
 
 
     new_current_text = None
