@@ -54,6 +54,7 @@ RESERVED_SKIP_LIST_TOKENS = frozenset({
 
 
 DEFAULT_WHILE_WINDOW_LAUNCH_GRACE_SECONDS = 60.0
+_ALWAYS_EXCLUDE_WHILE_WINDOW_ORIGIN = ("always_exclude_while_window", "", "")
 
 
 @dataclass(frozen=True)
@@ -383,6 +384,124 @@ def prune_runtime_exclusions(
                 "Pruned expired/event exclusions (events=%s, remaining=%d).",
                 sorted(triggered_events),
                 len(kept),
+            )
+    return changed
+
+
+def sync_always_exclude_while_window(window_title: Optional[str]) -> bool:
+    """Auto-activate while_window exclusions declared via a plugin's
+    own ALWAYS_EXCLUDE_WHILE_WINDOW attribute (collected into
+    global_state.ALWAYS_EXCLUDE_WHILE_WINDOW_RULES by
+    load_maps_for_language()), independent of any rule match.
+
+    Unlike activate_rule_exclusions(), this fires on window focus
+    alone, so the window is already confirmed: window_seen=True is
+    set immediately, with no launch-grace period. Removal on window
+    change is handled by the existing while_window branch in
+    prune_runtime_exclusions().
+    """
+    if not window_title:
+        return False
+
+    changed = False
+    with global_state.SEQUENCE_LOCK.lock:
+        _sync_from_shared_file()
+        existing_keys = {
+            spec.pattern
+            for spec in global_state.ACTIVE_RULE_EXCLUSIONS
+            if spec.scope == "while_window"
+            and spec.origin_signature == _ALWAYS_EXCLUDE_WHILE_WINDOW_ORIGIN
+        }
+        for hierarchical_key, patterns in global_state.ALWAYS_EXCLUDE_WHILE_WINDOW_RULES.items():
+            if hierarchical_key in existing_keys:
+                continue
+            matched_pattern = next(
+                (p for p in patterns if _matches_window_pattern(window_title, p)),
+                None,
+            )
+            if matched_pattern is None:
+                continue
+            global_state.ACTIVE_RULE_EXCLUSIONS.append(
+                ExclusionSpec(
+                    pattern=hierarchical_key,
+                    is_regex=False,
+                    negated=False,
+                    scope="while_window",
+                    expires_at=None,
+                    event_name=matched_pattern,
+                    origin_signature=_ALWAYS_EXCLUDE_WHILE_WINDOW_ORIGIN,
+                    window_seen=True,
+                )
+            )
+            changed = True
+        if changed:
+            _write_shared_exclusions(global_state.ACTIVE_RULE_EXCLUSIONS)
+            _module_logger.info(
+                "Auto-activated ALWAYS_EXCLUDE_WHILE_WINDOW exclusion(s) for window '%s'.",
+                window_title,
+            )
+    return changed
+
+
+_ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_ORIGIN = ("while_window_always_exclude_rules", "", "")
+
+
+def sync_always_exclude_rules_while_window(window_title: Optional[str]) -> bool:
+    """Auto-activate while_window exclusions declared via a plugin's
+    own WHILE_WINDOW_ALWAYS_EXCLUDE_RULES attribute (collected into
+    global_state.ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_BY_SOURCE by
+    load_maps_for_language()), independent of any rule match.
+
+    Each declared entry uses the same string syntax as exclude_rules
+    (optional '!' negation, optional 're:' prefix, '@while_window:'
+    scope suffix) and is parsed with parse_exclusion_entry(), so one
+    declaration can target an entire subtree via a wildcard (e.g.
+    'game/0ad*') — it only needs to appear in one rule file of that
+    plugin, not in every file.
+
+    Unlike activate_rule_exclusions(), this fires on window focus
+    alone, so the window is already confirmed: window_seen=True is
+    set immediately, with no launch-grace period. Removal on window
+    change is handled by the existing while_window branch in
+    prune_runtime_exclusions(). Fully independent of, and does not
+    modify, sync_always_exclude_while_window().
+    """
+    if not window_title:
+        return False
+
+    changed = False
+    with global_state.SEQUENCE_LOCK.lock:
+        _sync_from_shared_file()
+        existing = {
+            (spec.pattern, spec.negated, spec.event_name)
+            for spec in global_state.ACTIVE_RULE_EXCLUSIONS
+            if spec.origin_signature == _ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_ORIGIN
+        }
+        for _source_key, raw_entries in global_state.ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_BY_SOURCE.items():
+            for raw_entry in raw_entries:
+                spec = parse_exclusion_entry(raw_entry)
+                if spec is None or spec.scope != "while_window":
+                    continue
+                if not _matches_window_pattern(window_title, spec.event_name):
+                    continue
+                dedup_key = (spec.pattern, spec.negated, spec.event_name)
+                if dedup_key in existing:
+                    continue
+                global_state.ACTIVE_RULE_EXCLUSIONS.append(
+                    replace(
+                        spec,
+                        window_seen=True,
+                        expires_at=None,
+                        origin_signature=_ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_ORIGIN,
+                    )
+                )
+                existing.add(dedup_key)
+                changed = True
+        if changed:
+            _write_shared_exclusions(global_state.ACTIVE_RULE_EXCLUSIONS)
+            _module_logger.info(
+                "Auto-activated WHILE_WINDOW_ALWAYS_EXCLUDE_RULES exclusion(s) for window '%s'.",
+                window_title,
             )
     return changed
 

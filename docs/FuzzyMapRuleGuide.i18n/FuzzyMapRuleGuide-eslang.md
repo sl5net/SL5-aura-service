@@ -21,7 +21,7 @@ Si `replacement` comienza con un prefijo configurado en `FILE4REPLACEMENT_ALLOWE
 (predeterminado: `-` o `.`), Aura lo trata como un nombre de archivo y busca su contenido en el
 directorio del complemento en lugar de usar la cadena literal. Esto guarda secretos (contraseñas,
 Claves API) fuera del código fuente.
-Consulte [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-eslang.md) para obtener más detalles.
+Consulte [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-eslang.md) para obtener más detalles.
 
 ### Reemplazos crudos
 De forma predeterminada (`False`), las cadenas de reemplazo son procesadas por `re.sub()` de Python, que admite el uso de referencias inversas de expresiones regulares como `\1` o `\2` para insertar grupos capturados (por ejemplo: `(r'\1', r'(\d)\s+(?=\d)', 95)`).

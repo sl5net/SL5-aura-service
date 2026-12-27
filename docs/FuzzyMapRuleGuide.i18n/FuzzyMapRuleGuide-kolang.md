@@ -30,27 +30,79 @@ API 키)를 소스 코드에서 가져옵니다.
 (System_Instructions, r'^(system instructions)$', 10, {'command_flags': re.IGNORECASE, 'raw_replacement': True})
 ```
 
-### 사용 가능한 사용자 설정 옵션:
+### 사용 가능한 사용자 구성 옵션:
 
-*   **`command_flags`** (integer): 패턴 컴파일 중에 사용되는 Regex 플래그.
-    *폭:* `{'command_flags': re.IGNORECASE}`
-*   **`raw_replacement`** (boolean): `True`의 경우, 교체 텍스트는 Python의 `re.sub` 백슬래시 패싱에 의해 순 문자열 리터로 처리됩니다. unescaped backslashes (`\`)와 멀티 라인 프롬프트 또는 문자열에 대한 Crucial.
-    *예금:* `{'raw_replacement': True}`
-*   **`cache`** (boolean) : AURA 결과 캐시를 토글합니다. 동적 출력 (예, 현재 시간, 임의 농담)을 생성하는 규칙에 대한 `False`로 설정하여 각 경기마다 신선도를 평가합니다.
-    *예금:* `{'cache': False}`
-*   **`skip_list`** (문자 목록): 이 규칙이 일치할 때 포스트 처리 파이프라인 모듈을 지정합니다.
-    *Example:* `{'skip_list': ['LanguageTool']}` (skips 문법 검사)
-*   **`only_in_windows` ** ( regex 문자열 목록): 활성 창 제목이 지정된 패턴 중 하나를 일치하면 규칙을 제한합니다.
-    *예금:* `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
-*   **`exclude_windows`** ( regex 문자열 목록): 활성 창 제목이 지정된 패턴 중 하나를 일치하면 트리거에서 규칙을 방지합니다.
-    *예금:* `{'exclude_windows': [r'Terminal', r'Claude']}`
-*   **`window_ignore_case`** (boolean): 윈도우 매칭 (`only_in_windows` / `exclude_windows`)가 감지 된 경우 (`True`) 또는 케이스 감지 (`False`)를 평가합니다. omitted 경우, `config/settings.py`의 글로벌 설정 `LOWERCASE_WINDOW_TITLES`로 돌아갑니다.
-    *예금:* `{'window_ignore_case': False}`
-*   **`on_match_exec`** ( 경로/문자 목록): 이 규칙이 일치할 때 실행해야 하는 스크립트/문자 경로 (캐치-all 및 fallback 규칙에 의해 크게 사용됨).
-    *폭:* `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
+*   **`command_flags`** (정수): 패턴 컴파일 중에 사용되는 Regex 플래그입니다.
+    *예:* `{'command_flags': re.IGNORECASE}`
+*   **`raw_replacement`**(부울): `True`인 경우 대체 텍스트는 순수 문자열 리터럴로 처리되며 Python의 `re.sub` 백슬래시 구문 분석을 통해 무시됩니다. 이스케이프 처리되지 않은 백슬래시(`\`)가 있는 문자열이나 여러 줄 프롬프트에 매우 중요합니다.
+    *예:* `{'raw_replacement': True}`
+*   **`cache`** (부울): AURA 결과 캐시를 토글합니다. 동적 출력(예: 현재 시간, 무작위 농담)을 생성하는 규칙의 경우 `False`로 설정하여 모든 일치에서 새로 평가되도록 합니다.
+    *예:* `{'cache': False}`
+*   **`skip_list`**(문자열 목록): 이 규칙이 일치할 때 건너뛸 후처리 파이프라인 모듈을 지정합니다.
+    *예:* `{'skip_list': ['LanguageTool']}`(문법 검사 건너뛰기)
+*   **`only_in_windows`**(정규식 문자열 목록): 활성 창 제목이 지정된 패턴 중 하나와 일치하는 경우에만 트리거되도록 규칙을 제한합니다.
+    *예:* `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
+*   **`exclude_windows`**(정규식 문자열 목록): 활성 창 제목이 지정된 패턴 중 하나와 일치하는 경우 규칙이 트리거되지 않도록 합니다.
+    *예:* `{'exclude_windows': [r'Terminal', r'Claude']}`
+*   **`window_ignore_case`**(부울): 창 일치(`only_in_windows` / `exclude_windows`)가 대소문자를 구분하지 않고(`True`) 또는 대소문자를 구분하여(`False`) 평가되는지 여부를 제어합니다. 생략하면 `config/settings.py`의 전역 설정 `LOWERCASE_WINDOW_TITLES`로 대체됩니다.
+    *예:* `{'window_ignore_case': False}`
+*   **`on_match_exec`** (경로/문자열 개체 목록): 이 규칙이 일치할 때 실행되어야 하는 스크립트/플러그인에 대한 경로입니다(포괄 및 대체 규칙에서 많이 사용됨).
+    *예:* `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
 
-*   **`greeting_placeholder`** (옵션 문자열, 기본 `"{greeting}"`): `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`로 대체된 Placeholder. `'cache': False`를 설정하여 역동적으로 인사 업데이트하십시오. 자세한 내용은 `docs/advanced-scripting.md` 참조.
-*   **`greeting_slots`** (`(start_hour, end_hour, candidates)`의 선택적 튜플 / 목록) : 시간 범위 (0–23, `(22, 5, ...)`와 같은 자정 포장을 지원합니다). `candidates`는 단일 문자열 또는 무작위 선택의 순서일 수 있습니다.
+*   **`greeting_placeholder`**(선택적 문자열, 기본값 `"{greeting}"`): 자리 표시자가 `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`로 대체되었습니다. 인사말이 동적으로 업데이트되도록 `'cache': False`를 설정합니다. 자세한 내용은 `docs/advanced-scripting.md`를 참조하세요.
+*   **`greeting_slots`** (`(start_hour, end_hour, candidates)`의 선택적 튜플/목록): 시간 범위(0-23, `(22, 5, ...)`와 같은 자정 순환 지원). `candidates`는 단일 문자열이거나 무작위 선택을 위한 시퀀스일 수 있습니다.
+*   **`exclude_rules`**(문자열/딕셔너리 목록): 조건(세션, 시간 초과, 이벤트, 창 기반)으로 범위가 지정된 다른 규칙(플러그인 폴더 경로로 식별됨)을 일시적으로 비활성화합니다. 아래의 "제외 규칙"을 참조하세요.
+    *예:* `{'exclude_rules': [r'!game/0ad*@while_window:0\s+A\.?D']}`
+
+## 제외 규칙(`exclude_rules`)
+
+다른 규칙 그룹을 일시적으로 비활성화합니다(해당 플러그인으로 식별됨).
+폴더 경로) 범위 조건이 유지되는 동안. 비활성화에 관한 내용입니다.
+*기타* 규칙, 이 규칙의 자체 창을 제한하지 않음 — 참조
+`only_in_windows` / `exclude_windows`입니다.
+
+### 패턴 구문
+
+| 접두사/양식 | 의미 |
+|---|---|
+| (없음) | `*`, `?` 또는 `[`가 포함된 경우 Glob(`fnmatch`); 그렇지 않은 경우에는 정확한 일치 또는 경로 접두어 일치 |
+| `!` | 일치를 무효화합니다. 제외된 키를 다시 허용하는 예외 |
+| `re:` | 나머지는 glob이 아닌 Python 정규식(`re.search`)으로 처리 |
+| `plugins/` 세그먼트 | 선택 사항 - `game/0ad*`와 `plugins/game/0ad*`는 동일합니다. 선행 `plugins/` 폴더는 항상 내부적으로 제거됩니다. |
+
+
+### 범위 접미사(`@...`)
+
+| 범위 | 사전 키 | 의미 |
+|---|---|---|
+| `session`(기본값) | `scope: "session"` | 전체 Aura 세션 동안 활성 |
+| `once` | `scope: "once"` | 한 번 적용한 후 폐기됨 |
+| `timeout:<seconds>` | `timeout: <seconds>` | N초 후에 만료됨 |
+| `event:<name>` | `event: "<name>"` | 다음 일치 이벤트에 만료 |
+| `until_window:<regex>` | `until_window: "<regex>"` | 활성 창 제목이 `<regex>`와 일치하면 만료됩니다 |
+| `while_window:<regex>` | `while_window: "<regex>"` | 창 제목이 `<regex>`와 일치하는 동안에만 활성화 |
+
+`while_window` 제외에는 짧은 유예 기간(현재 60초)이 적용됩니다.
+생성 직후에 Aura가 확인하기 전에도 살아남습니다.
+대상 창은 실제로 초점이 맞춰져 있습니다. 확인되면 삭제됩니다
+해당 창에서 다른 곳으로 전환할 때만 가능합니다.
+
+### 예
+
+```python
+{
+    'exclude_rules': [
+        r'!game/0ad*@while_window:0\s+A\.?D',
+    ],
+}
+```
+
+다음과 같은 제목의 창이 표시되는 동안 `game/0ad` 규칙 그룹을 비활성화합니다.
+"서기 0년" 집중되어 있으며, 전환하면 다시 활성화됩니다.
+
+⚠️ 범위 정규식은 **활성 창 제목**과 일치합니다. 그만큼
+제외 패턴 자체가 **규칙의 폴더 기반 키**와 일치합니다 —
+둘을 혼동하지 마십시오.
 
 ## 파이프라인 논리
 - 규칙은 처리됩니다 ** top-down**

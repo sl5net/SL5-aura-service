@@ -21,7 +21,7 @@ Wenn `replacement` mit einem in `FILE4REPLACEMENT_ALLOWED_PREFIXES` konfiguriert
 (Standard: `-` oder `.`), Aura behandelt es als Dateinamen und sucht nach seinem Inhalt im
 Plugin-Verzeichnis, anstatt die Literalzeichenfolge zu verwenden. Dadurch bleiben Geheimnisse (Passwörter,
 API-Schlüssel) aus dem Quellcode.
-Weitere Informationen finden Sie unter [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-delang.md).
+Weitere Informationen finden Sie unter [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-delang.md).
 
 ### Roher Ersatz
 Standardmäßig (`False`) werden Ersetzungszeichenfolgen von Pythons `re.sub()` verarbeitet, das die Verwendung von Regex-Rückverweisen wie `\1` oder `\2` zum Einfügen erfasster Gruppen unterstützt (zum Beispiel: `(r'\1', r'(\d)\s+(?=\d)', 95)`).

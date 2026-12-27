@@ -21,7 +21,7 @@ Si `replacement` commence par un préfixe configuré dans `FILE4REPLACEMENT_ALLO
 (par défaut : `-` ou `.`), Aura le traite comme un nom de fichier et recherche son contenu dans le
 répertoire du plugin au lieu d'utiliser la chaîne littérale. Cela garde des secrets (mots de passe,
 Clés API) hors code source.
-Voir [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-frlang.md) pour plus de détails.
+Voir [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-frlang.md) pour plus de détails.
 
 ### Remplacements bruts
 Par défaut (`False`), les chaînes de remplacement sont traitées par `re.sub()` de Python, qui prend en charge l'utilisation de références regex telles que `\1` ou `\2` pour insérer des groupes capturés (par exemple : `(r'\1', r'(\d)\s+(?=\d)', 95)`).

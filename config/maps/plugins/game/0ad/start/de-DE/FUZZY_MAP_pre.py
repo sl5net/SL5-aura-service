@@ -1,6 +1,19 @@
-
+# config/maps/plugins/game/0ad/start/de-DE/FUZZY_MAP_pre.py
 import re
 from pathlib import Path
+
+ALWAYS_EXCLUDE_WHILE_WINDOW = [r'0\s+A\.?D']
+
+
+WHILE_WINDOW_ALWAYS_EXCLUDE_RULES = [
+    r'*@while_window:0\s+A\.?D',
+    r'!game/0ad*@while_window:0\s+A\.?D',
+]
+
+# ALWAYS_EXCLUDE_WHILE_WINDOW = [
+#     r'*@while_window:0\s+A\.?D',
+#     r'!game/0ad*@while_window:0\s+A\.?D',
+# ]
 
 CONFIG_DIR = Path(__file__).parent
 

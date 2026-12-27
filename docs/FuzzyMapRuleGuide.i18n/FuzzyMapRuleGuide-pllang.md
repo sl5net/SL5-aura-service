@@ -30,27 +30,79 @@ Jeśli Twój zamiennik jest ciągiem wieloliniowym lub zawiera nieusuwalne ukoś
 (System_Instructions, r'^(system instructions)$', 10, {'command_flags': re.IGNORECASE, 'raw_replacement': True})
 ```
 
-# # # Dostępne opcje konfiguracyjne użytkownika:
+### Dostępne opcje konfigurowane przez użytkownika:
 
-*   * * `command_flags` * * (liczba całkowita): flagi Regex używane podczas kompilacji wzorów.
-    * Przykład: * `{'command_flags': re.IGNORECASE}`
-*   * * `raw_replacement` * * * (boolean): Kiedy `True`, zastępczy tekst jest traktowany jako czysty ciąg literacki i pomijany przez `re.sub` XINLINECODEX backslash parsing. Klucz do multiline prompts lub strun z nieusuwalnymi ukośnikami wstecznymi (`\`).
-    * Przykład: * `{'raw_replacement': True}`
-*   * * `cache` * * (boolean): Włącza bufora wyników AURA. Ustaw na `False` zasady generujące dynamiczne wyjście (np. bieżący czas, przypadkowe dowcipy), aby upewnić się, że są one oceniane świeżo na każdym meczu.
-    * Przykład: * `{'cache': False}`
-*   * * `skip_list` * * (lista ciągów): Określa moduły rurociągów postprocesowych do pominięcia, gdy ta zasada pasuje.
-    * Przykład: * `{'skip_list': ['LanguageTool']}`
-*   * * `only_in_windows` * * (lista strun regex): Zwraca regułę tylko wtedy, gdy aktywny tytuł okna pasuje do jednego z podanych wzorów.
-    * Przykład: * `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
-*   * * `exclude_windows` * * (lista strun regex): Zapobiega uruchomieniu reguły, jeśli aktywny tytuł okna pasuje do jednego z podanych wzorów.
-    * Przykład: * `{'exclude_windows': [r'Terminal', r'Claude']}`
-*   * * `window_ignore_case` * * * (boolean): Kontroluje, czy dopasowanie okna (`only_in_windows` / `exclude_windows`) jest oceniane w sposób nieczuły (`True`) lub wrażliwy w zależności od przypadku (`False`). Jeśli pominięto, wraca do globalnego ustawienia `LOWERCASE_WINDOW_TITLES` w `config/settings.py`.
-    * Przykład: * `{'window_ignore_case': False}`
-*   * * `on_match_exec` * * (lista obiektów Path / string): Ścieżki do skryptów / wtyczek, które powinny być wykonywane, gdy ta reguła pasuje (używane mocno przez catch- all i zasady awaryjne).
-    * Przykład: * `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
+*   **`command_flags`** (liczba całkowita): flagi wyrażeń regularnych używane podczas kompilacji wzorca.
+    *Przykład:* `{'command_flags': re.IGNORECASE}`
+*   **`raw_replacement`** (boolean): W przypadku `True` tekst zastępczy jest traktowany jako czysty literał łańcuchowy i pomijany przez analizę składniową ukośnika odwrotnego `re.sub` w języku Python. Ma kluczowe znaczenie w przypadku podpowiedzi wielowierszowych lub ciągów znaków z ukośnikami odwrotnymi bez ucieczki (`\`).
+    *Przykład:* `{'raw_replacement': True}`
+*   **`cache`** (boolean): Przełącza pamięć podręczną wyników AURA. Ustaw na `False` dla reguł generujących dynamiczne dane wyjściowe (np. bieżący czas, losowe dowcipy), aby mieć pewność, że są one oceniane na nowo przy każdym meczu.
+    *Przykład:* `{'cache': False}`
+*   **`skip_list`** (lista ciągów): Określa moduły potoku przetwarzania końcowego, które mają zostać pominięte w przypadku dopasowania tej reguły.
+    *Przykład:* `{'skip_list': ['LanguageTool']}` (pomija sprawdzanie gramatyki)
+*   **`only_in_windows`** (lista ciągów wyrażeń regularnych): Ogranicza regułę do uruchomienia tylko wtedy, gdy tytuł aktywnego okna pasuje do jednego z określonych wzorców.
+    *Przykład:* `{'only_in_windows': [r'^Mozilla Firefox$', r'Chrome']}`
+*   **`exclude_windows`** (lista ciągów wyrażeń regularnych): zapobiega uruchomieniu reguły, jeśli tytuł aktywnego okna pasuje do jednego z określonych wzorców.
+    *Przykład:* `{'exclude_windows': [r'Terminal', r'Claude']}`
+*   **`window_ignore_case`** (boolean): Określa, czy dopasowywanie okna (`only_in_windows` / `exclude_windows`) jest oceniane bez uwzględniania wielkości liter (`True`) czy z uwzględnianiem wielkości liter (`False`). Jeśli zostanie pominięty, powraca do ustawienia globalnego `LOWERCASE_WINDOW_TITLES` w `config/settings.py`.
+    *Przykład:* `{'window_ignore_case': False}`
+*   **`on_match_exec`** (lista obiektów Path/string): Ścieżki do skryptów/wtyczek, które powinny zostać wykonane, gdy ta reguła zostanie dopasowana (często używane przez reguły catch-all i fallback).
+    *Przykład:* `{'on_match_exec': [SL5NET_AURA_PROJECT_ROOT / 'scripts' / 'custom_action.py']}`
 
-*   * * `greeting_placeholder` * * (opcjonalny ciąg znaków, domyślnie `"{greeting}"`): Placeholder zastąpiony `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Ustaw `'cache': False` tak aby powitanie dynamicznie aktualizowało. Szczegóły znajdują się w `docs/advanced-scripting.md`.
-*   * * `greeting_slots` * * (opcjonalna krotka / lista `(start_hour, end_hour, candidates)`): Przedziały godzinne (0- 23, obsługuje obroty o północy, takie jak `(22, 5, ...)`). `candidates` może być pojedynczym łańcuchem lub sekwencją losowego wyboru.
+*   **`greeting_placeholder`** (ciąg opcjonalny, domyślny `"{greeting}"`): Symbol zastępczy zastąpiony przez `config/maps/plugins/standard_actions/time_and_greetings/time_greeting.py`. Ustaw `'cache': False`, aby powitanie było aktualizowane dynamicznie. Aby uzyskać szczegółowe informacje, zobacz `docs/advanced-scripting.md`.
+*   **`greeting_slots`** (opcjonalna krotka/lista `(start_hour, end_hour, candidates)`): zakresy godzin (0–23, obsługuje zawijanie o północy, np. `(22, 5, ...)`). `candidates` może być pojedynczym ciągiem lub sekwencją do losowego wyboru.
+*   **`exclude_rules`** (lista ciągów znaków/dykt): Tymczasowo wyłącza inne reguły (identyfikowane na podstawie ścieżki ich folderu wtyczek), objęte warunkiem (sesja, limit czasu, zdarzenie, oparte na oknie). Zobacz „Zasady wykluczeń” poniżej.
+    *Przykład:* `{'exclude_rules': [r'!game/0ad*@while_window:0\s+A\.?D']}`
+
+## Reguły wykluczeń (`exclude_rules`)
+
+Tymczasowo wyłącza inne grupy reguł (identyfikowane przez ich wtyczkę
+ścieżka folderu), gdy warunek zakresu jest spełniony. Tu chodzi o wyłączenie
+*inne* reguły, nie ograniczające własnego okna tej reguły — patrz
+W tym celu `only_in_windows` / `exclude_windows`.
+
+### Składnia wzorca
+
+| Przedrostek / Formularz | Znaczenie |
+|---|---|
+| (brak) | Glob (`fnmatch`), jeśli zawiera `*`, `?` lub `[`; w przeciwnym razie dopasowanie dokładne lub przedrostek ścieżki |
+| `!` | Neguje dopasowanie: wyjątek, który ponownie zezwala na klucz |, który w przeciwnym razie byłby wykluczony
+| `re:` | Traktuj resztę jako wyrażenie regularne Pythona (`re.search`), a nie glob |
+| Segment `plugins/` | Opcjonalnie — `game/0ad*` i `plugins/game/0ad*` są równoważne; wiodący folder `plugins/` jest zawsze usuwany wewnętrznie |
+
+
+### Sufiks zakresu (`@...`)
+
+| Zakres | Klawisz dyktowania | Znaczenie |
+|---|---|---|
+| `session` (domyślnie) | `scope: "session"` | Aktywny przez całą sesję Aury |
+| `once` | `scope: "once"` | Stosuje się raz, a następnie odrzuca |
+| `timeout:<seconds>` | `timeout: <seconds>` | Wygasa po N sekundach |
+| `event:<name>` | `event: "<name>"` | Wygasa w następnym pasującym zdarzeniu |
+| `until_window:<regex>` | `until_window: "<regex>"` | Wygasa, gdy tytuł aktywnego okna odpowiada `<regex>` |
+| `while_window:<regex>` | `while_window: "<regex>"` | Aktywne tylko wtedy, gdy tytuł okna jest zgodny z `<regex>` |
+
+Wykluczenie `while_window` otrzymuje krótki okres karencji (obecnie 60 s)
+zaraz po stworzeniu, więc przetrwa, zanim Aura potwierdzi
+okno docelowe jest faktycznie aktywne. Po potwierdzeniu jest on usuwany
+tylko wtedy, gdy odejdziesz od tego okna.
+
+### Przykład
+
+```python
+{
+    'exclude_rules': [
+        r'!game/0ad*@while_window:0\s+A\.?D',
+    ],
+}
+```
+
+Wyłącza grupę reguł `game/0ad`, gdy okno ma tytuł podobny
+„0 AD” jest skupiony i włącza go ponownie, gdy się przełączysz.
+
+⚠️ Wyrażenie regularne zakresu odpowiada **tytułowi aktywnego okna**; the
+sam wzorzec wykluczenia pasuje do **klucza opartego na folderze reguły** —
+nie myl tych dwóch.
 
 # # Pipeline Logic
 - Zasady są przetwarzane * * top- down * *

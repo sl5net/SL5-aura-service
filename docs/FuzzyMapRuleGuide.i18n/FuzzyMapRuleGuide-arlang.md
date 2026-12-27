@@ -21,7 +21,7 @@
 (الافتراضي: `-` أو `.`)، تتعامل معه Aura كاسم ملف وتبحث عن محتواه في
 دليل البرنامج المساعد بدلا من استخدام السلسلة الحرفية. هذا يحافظ على الأسرار (كلمات المرور،
  مفاتيح API) خارج التعليمات البرمجية المصدر.
-                     راجع [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement-arlang.md) للحصول على التفاصيل.
+                     راجع [File_Based_Replacement.md](../Feature_Spotlight/Secure_Private_Maps/File_Based_Replacement.i18n/File_Based_Replacement-arlang.md) للحصول على التفاصيل.
 
 ### البدائل الخام
 افتراضيًا (`False`)، تتم معالجة سلاسل الاستبدال بواسطة `re.sub()` الخاص بـ Python، والذي يدعم استخدام المراجع الخلفية regex مثل `\1` أو `\2` لإدراج المجموعات الملتقطة (على سبيل المثال: `(r'\1', r'(\d)\s+(?=\d)', 95)`).

@@ -320,6 +320,8 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
     punctuation_map = {}
     fuzzy_map_pre   = []
     fuzzy_map       = []
+    global_state.ALWAYS_EXCLUDE_WHILE_WINDOW_RULES = {}
+    global_state.ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_BY_SOURCE = {}
 
     # process_text_in_background.py:290 (load_maps_for_language)
     try:
@@ -536,6 +538,14 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
                 punctuation_map.update(module.PUNCTUATION_MAP)
 
 
+            if hierarchical_key and hasattr(module, 'ALWAYS_EXCLUDE_WHILE_WINDOW'):
+                global_state.ALWAYS_EXCLUDE_WHILE_WINDOW_RULES[hierarchical_key] = list(
+                    module.ALWAYS_EXCLUDE_WHILE_WINDOW
+                )
+            if hierarchical_key and hasattr(module, 'WHILE_WINDOW_ALWAYS_EXCLUDE_RULES'):
+                global_state.ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_BY_SOURCE[hierarchical_key] = list(
+                    module.WHILE_WINDOW_ALWAYS_EXCLUDE_RULES
+                )
             if hasattr(module, 'FUZZY_MAP_pre'):
 
                 # if 'z_fallback_llm' in modname:
@@ -1279,9 +1289,22 @@ def process_text_in_background(logger,
         new_fuzzy = []
 
     else:
-        from .rule_exclusion import prune_runtime_exclusions
+        from .rule_exclusion import (
+            prune_runtime_exclusions,
+            sync_always_exclude_while_window,
+            sync_always_exclude_rules_while_window,
+        )
+        if sync_always_exclude_while_window(_active_window_title):
+            if global_state.LOGGING_ENABLED:
+                logger.info(f"🪟🚫 ALWAYS_EXCLUDE_WHILE_WINDOW activated for window: '{_active_window_title}'")
+            clear_global_maps(logger)
+        if sync_always_exclude_rules_while_window(_active_window_title):
+            if global_state.LOGGING_ENABLED:
+                logger.info(f"🪟🚫 WHILE_WINDOW_ALWAYS_EXCLUDE_RULES activated for window: '{_active_window_title}'")
+            clear_global_maps(logger)
         if prune_runtime_exclusions(window_title=_active_window_title, lang_code=LT_LANGUAGE):
             clear_global_maps(logger)
+            
         # scripts/py/func/process_text_in_background.py:1176 (process_text_in_background)
         new_punctuation, new_fuzzy_pre, new_fuzzy = load_maps_for_language(LT_LANGUAGE, logger, run_mode_override)
 
