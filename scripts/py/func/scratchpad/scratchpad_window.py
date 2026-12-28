@@ -8,7 +8,10 @@ from .apply_match_replacement import apply_match_replacement
 from .get_languagetool_matches import get_languagetool_matches
 from .highlight_matches import highlight_matches
 from .inject_text_to_window import inject_text_to_window
+
+from .modifier_state import is_alt_pressed, is_ctrl_pressed
 from .resolve_keysym_char import resolve_keysym_char
+
 from typing import Optional, Tuple
 from .scratchpad_layout import create_scratchpad_layout
 from .scratchpad_state_io import load_scratchpad_state, save_scratchpad_state
@@ -145,7 +148,7 @@ class ScratchpadWindow:
 
     def _on_key_press(self, event: tk.Event) -> Optional[str]:
         if event.keysym in ("Return", "KP_Enter"):
-            ctrl_pressed = bool(event.state & 4)
+            ctrl_pressed = is_ctrl_pressed(event.state)
             if self._enter_submits:
                 if not ctrl_pressed:
                     self._on_accept()
@@ -164,13 +167,14 @@ class ScratchpadWindow:
         # if self._current_matches and num is not None:
         if num is not None:
         
-            alt_pressed = bool(event.state & 0x0008 or event.state & 0x20000)
+            alt_pressed = is_alt_pressed(event.state)
+            ctrl_pressed = is_ctrl_pressed(event.state)
             if self._shortcut_mode == "alt":
                 should_trigger = alt_pressed
             elif self._shortcut_mode == "numpad":
-                should_trigger = is_kp and not alt_pressed and not (event.state & 4)
+                should_trigger = is_kp and not alt_pressed and not ctrl_pressed
             else:
-                should_trigger = not alt_pressed and not (event.state & 4)
+                should_trigger = not alt_pressed and not ctrl_pressed
 
 
             if should_trigger:
