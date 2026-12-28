@@ -1,5 +1,6 @@
 import tkinter as tk
 from typing import List
+from .ui_font import get_ui_font
 
 
 def highlight_matches(text_area: tk.Text, matches: List[dict]) -> None:
@@ -12,7 +13,7 @@ def highlight_matches(text_area: tk.Text, matches: List[dict]) -> None:
         f.flush()
     text_area.tag_configure(
         "lt_error",
-        font=("Sans", 11, "bold underline"),
+        font=get_ui_font(11, "bold underline"),
         foreground="#ff4444",
     )
     text_area.tag_remove("lt_error", "1.0", "end")
