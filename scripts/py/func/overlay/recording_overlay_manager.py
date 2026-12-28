@@ -16,7 +16,24 @@ def _create_overlay() -> None:
     position = getattr(settings, "RECORDING_OVERLAY_POSITION", "tr")
     idle_mode = getattr(settings, "RECORDING_OVERLAY_IDLE_MODE", "hidden")
     topmost = getattr(settings, "RECORDING_OVERLAY_TOPMOST", True)
-    _overlay_ref = OverlayWindow(top, _cmd_queue, size, position, idle_mode, topmost)
+
+    wake_word_enabled = getattr(settings, "ENABLE_WAKE_WORD", False)
+    wake_word_text = (
+        getattr(settings, "RECORDING_OVERLAY_WAKE_WORD_TEXT", "Teleskop")
+        if wake_word_enabled
+        else ""
+    )
+    wake_word_hint = getattr(settings, "RECORDING_OVERLAY_WAKE_WORD_HINT", "active")
+    _overlay_ref = OverlayWindow(
+        top,
+        _cmd_queue,
+        size,
+        position,
+        idle_mode,
+        topmost,
+        wake_word_text=wake_word_text,
+        wake_word_hint=wake_word_hint,
+    )
 
     def _on_destroy(event: tk.Event) -> None:
         global _overlay_ref, _is_open
