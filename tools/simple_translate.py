@@ -1,5 +1,7 @@
 # tools/simple_translate.py
 
+
+import argparse
 import subprocess
 import sys
 
@@ -10,7 +12,31 @@ from looks_like_secret import looks_like_secret
 
 TRANSLATION_COMMAND = "trans"
 
-def translate_text(text: str, target_lang: str) -> (str | None, str | None):
+
+def translate_with_argos_text(
+    text: str,
+    source_lang: str,
+    target_lang: str,
+) -> tuple[str | None, str | None]:
+
+    """Translates text offline using local Argos Translate."""
+    try:
+        from i18n.argos_engine import translate_with_argos
+    except ImportError as exc:
+        return None, f"Argos engine unavailable: {exc}"
+    lines = translate_with_argos(text, source_lang, target_lang)
+    lines = translate_with_argos(text, source_lang, target_lang)
+    if lines is None:
+        return None, f"Argos translation failed ({source_lang}->{target_lang})."
+    return "\n".join(lines).strip(), None
+
+
+def translate_text(
+    text: str,
+    target_lang: str,
+    engine: str = "trans",
+    source_lang: str = "de",
+) -> tuple[str | None, str | None]:
     """
     Übersetzt Text mit 'translate-shell' (trans).
     Gibt ein Tupel zurück: (ergebnis, fehler).
@@ -19,7 +45,12 @@ def translate_text(text: str, target_lang: str) -> (str | None, str | None):
     if not text.strip():
         return "", None # Leerer Input, kein Fehler
 
+
     if looks_like_secret(text):
+        return text, None
+
+    if engine == "argos":
+        return translate_with_argos_text(text, source_lang, target_lang)
         return text
 
     # '-b' für "brief mode" (nur die Übersetzung)
@@ -52,16 +83,20 @@ def main():
     führt die Übersetzung durch und gibt das Ergebnis aus.
     """
     # Erwartet 3 Argumente: skript.py "text zum übersetzen" ziel-sprache
-    if len(sys.argv) != 3:
-        # Fehlermeldung auf stderr ausgeben, damit sie nicht als Ergebnis interpretiert wird
-        print(f"Usage: python {sys.argv[0]} \"<text_to_translate>\" <target_language>", file=sys.stderr)
-        sys.exit(1)
 
-    text_to_translate = sys.argv[1]
-    target_language = sys.argv[2]
+    parser = argparse.ArgumentParser(description="Translate text via trans or argos.")
+    parser.add_argument("text", help="Text to translate")
+    parser.add_argument("target_language", help="Target language code")
+    parser.add_argument("--engine", choices=("trans", "argos"), default="trans")
+    parser.add_argument("--source-lang", default="de")
+    args = parser.parse_args()
 
-    # Übersetzung durchführen
-    translated_text, error = translate_text(text_to_translate, target_language)
+    translated_text, error = translate_text(
+        args.text,
+        args.target_language,
+        engine=args.engine,
+        source_lang=args.source_lang,
+    )
 
     if error:
         # Fehlerfall: Fehlermeldung auf stderr und mit Fehlercode beenden

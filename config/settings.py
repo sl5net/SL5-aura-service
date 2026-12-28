@@ -115,10 +115,14 @@ SIGNATURE_MAPPING = {
     r"0 a\.d\.": ("SL5net >> Aura", 14401),        # 14401 = 4 h + 1 sec :D autocivp/moddata/autocivP_IconNames_README.txt
     r"Matrix|Discord": ("🗣SL5net ⟫ Aura", 3600),   # 1 Stunde für Chat
     r"Outlook|Mail": ("-- Sent via Aura --", 86400), # 1 Tag für E-Mails
-    r"|gmail": ("", 86400), # 1 Tag für E-Mails
+    r"\|gmail": ("", 86400), # 1 Tag für E-Mails
     r"\.py|Konsole|kate|commander|Google AI Studio|google ai studio|google ai studio": ("", 999999),
     r".*": ("🗣[ SL5net Aura ]", 1800)             # 30 Min Fallback
+
 }
+
+TRANSLATION_ENGINE = "trans"  # "trans" (online) or "argos" (offline)
+TRANSLATION_SHOW_TOOL_NOTE = True
 
 # --- Update Configuration (if DEV_MODE = 0) ---
 # Options:

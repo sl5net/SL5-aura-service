@@ -47,10 +47,6 @@ FUZZY_MAP_pre = [
      {
          'flags': re.IGNORECASE,
          'skip_list': ['LanguageTool'],
-         'exclude_rules': [
-             r'*@while_window:0\s+A\.?D',
-             r'!*plugins/game/0ad*@while_window:0\s+A\.?D',
-         ],
      }),
     
     

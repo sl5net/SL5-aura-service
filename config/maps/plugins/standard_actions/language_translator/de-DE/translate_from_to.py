@@ -14,7 +14,6 @@ from scripts.py.func.config.dynamic_settings import DynamicSettings
 from scripts.py.func.get_active_window_title import get_active_window_title_safe
 from scripts.py.func.global_state import SEQUENCE_LOCK, SIGNATURE_TIMES
 from scripts.py.func.simple_plugin_cache import get_cached_result, set_cached_result
-
 settings = DynamicSettings()
 
 LANGUAGE_PREFIXES = settings.LANGUAGE_PREFIXES
@@ -22,7 +21,57 @@ SIGNATURE_MAPPING = settings.SIGNATURE_MAPPING
 
 
 TRANSLATE_SCRIPT = project_dir / 'tools' / 'simple_translate.py'
+
 PYTHON_EXECUTABLE = project_dir / '.venv' / 'bin' / 'python3'
+
+ENGINE_STATE_FILE = Path(__file__).parent / 'translation_engine.state'
+VALID_ENGINES = ('trans', 'argos')
+TOOL_LABELS = {
+    'trans': 'translate-shell',
+    'argos': 'Argos Translate (offline)',
+}
+
+
+def get_translation_engine(interface: str) -> str:
+    """Returns the active translation engine from Trino, state file, or settings."""
+    logger = logging.getLogger(__name__)
+    default_engine = getattr(settings, 'TRANSLATION_ENGINE', 'trans')
+    if getattr(settings, 'TRINO_ENABLED', False):
+        try:
+            from scripts.py.func.db.trino_client import get_feature_state
+            state = get_feature_state(
+                interface=interface,
+                feature='translation_engine',
+            )
+            if state in VALID_ENGINES:
+                return state
+        except Exception as exc:
+            logger.warning("Trino engine lookup failed, using fallback: %s", exc)
+
+    if ENGINE_STATE_FILE.exists():
+        file_state = ENGINE_STATE_FILE.read_text(encoding='utf-8').strip().lower()
+        if file_state in VALID_ENGINES:
+            return file_state
+
+    return default_engine if default_engine in VALID_ENGINES else 'trans'
+
+
+def format_translation_output(
+    translated_text: str,
+    original_text: str,
+    engine: str,
+    current_sig: str,
+    show_tool_note: bool,
+) -> str:
+    """Formats translated text with optional tool transparency note and signature."""
+    tool_label = TOOL_LABELS.get(engine, engine)
+    sig_part = f" {current_sig}" if current_sig else ""
+    if show_tool_note:
+        return (
+            f"{translated_text} "
+            f"(auto-translated via {tool_label}, original:'{original_text}'{sig_part})."
+        )
+    return f"{translated_text} (original:'{original_text}'{sig_part})."
 
 
 def get_current_signature(lang_target, window_title):
@@ -106,7 +155,12 @@ def execute(match_data):
 
     # 2. Cache pruefen
     BASE_DIR_FOR_CACHE = Path(__file__).parent.parent.parent.parent.parent
-    cache_key_args = (original_text, str(lang_target))
+
+    interface = os.getenv("INTERFACE", "speech")
+    engine = get_translation_engine(interface)
+    show_tool_note = bool(getattr(settings, 'TRANSLATION_SHOW_TOOL_NOTE', True))
+    source_lang = Path(__file__).parent.name.split('-')[0]
+    cache_key_args = (original_text, str(lang_target), engine, show_tool_note)
     cached_response = get_cached_result(
         BASE_DIR_FOR_CACHE,
         TRANSLATE_SCRIPT,
@@ -124,11 +178,16 @@ def execute(match_data):
 
         print(f"INFO: [Translator Plugin] translate: '{original_text}' interface={match_data.get('interface', 'terminal')}")
 
+
         command = [
             str(PYTHON_EXECUTABLE),
             str(TRANSLATE_SCRIPT),
             original_text,
-            str(lang_target)
+            str(lang_target),
+            '--engine',
+            engine,
+            '--source-lang',
+            source_lang,
         ]
 
         print(f"INFO: [Translator Plugin] Translation command: '{' '.join(command)}'")
@@ -143,11 +202,20 @@ def execute(match_data):
 
         translated_text = result.stdout.strip()
 
-        _active_window_title = get_active_window_title_safe()
-        _active_window_title = getattr(settings, 'active_window_title', 'Unknown')
-        current_sig = get_current_signature(lang_target, _active_window_title)
 
-        translated_text = f"{translated_text} (original:'{original_text}' {current_sig})."
+        _active_window_title = (
+            getattr(settings, 'active_window_title', None)
+            or get_active_window_title_safe()
+            or 'Unknown'
+        )
+        current_sig = get_current_signature(lang_target, _active_window_title)
+        translated_text = format_translation_output(
+            translated_text,
+            original_text,
+            engine,
+            current_sig,
+            show_tool_note,
+        )
 
         set_cached_result(
             BASE_DIR_FOR_CACHE,

@@ -81,11 +81,38 @@ FUZZY_MAP_pre = [
     # Using word boundaries (\b) and grouping (|) to catch variations efficiently.
     # Importing to know:
     # - it stops with first full-match. Examples: ^...$ = Full Match = Stop Criterion! 
+
     # - first is read first imported, lower rules maybe not get read.
+
+    # Switch translation backend to offline (Argos Translate)
+    ('argos',
+     r'^(?:(?:offline|lokale?|argos)\s+\w*bersetz\w*|\w*bersetz\w*\s+(?:offline|lokal|argos)|argos)(?:\s+(?:aktivieren|einschalten|nutzen|modus))?$',
+     95, {
+         'command_flags': re.IGNORECASE,
+         'cache': False,
+         'on_match_exec': [CONFIG_DIR / 'toggle_translation_engine.py']
+     }),
+
+    # Switch translation backend to online (translate-shell)
+    ('trans',
+     r'^(?:(?:online|google)\s+\w*bersetz\w*|\w*bersetz\w*\s+(?:online|google)|translate\s*shell)(?:\s+(?:aktivieren|einschalten|nutzen|modus))?$',
+     95, {
+         'command_flags': re.IGNORECASE,
+         'cache': False,
+         'on_match_exec': [CONFIG_DIR / 'toggle_translation_engine.py']
+     }),
+
+    # Toggle between online and offline translation backend
+    ('toggle', r'^\w*bersetz\w*\s+(?:modus|engine|tool)\s+(?:wechseln|umschalten|toggle)$', 95, {
+        'command_flags': re.IGNORECASE,
+        'cache': False,
+        'on_match_exec': [CONFIG_DIR / 'toggle_translation_engine.py']
+    }),
 
     # EXAMPLE: Englisch aktiviere
     ('en', fr'^{Englisch}{toggleCmd}$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
@@ -93,58 +120,67 @@ FUZZY_MAP_pre = [
     # EXAMPLE: französisch einschalten
     ('fr', fr'^(französisch) {toggleCmd}$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
-    # EXAMPLE: Thai Switch
+    # EXAMPLE: französisch Switch
     ('th', fr'^(Thai|Tai|hi|Bei) {toggleCmd}$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
     # EXAMPLE: japanisch  Switch
     ('ja', fr'^(japanisch) {toggleCmd}$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
 
-    # EXAMPLE: arabisch Switch
+    # EXAMPLE: japanisch Switch
     ('ar', r'^(arabisch) (Switch|Aktiviere|aktivieren|aktiviert|aktiv|einschalten|deaktivieren|deaktiviere|ausschalten|ausschau|toggle)', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
+        'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
+    }),
+
+    # EXAMPLE: arabisch Switch
+    ('fa', r'^(persisch) (Switch|Aktiviere|aktivieren|aktiviert|aktiv|einschalten|deaktivieren|deaktiviere|ausschalten|ausschau|toggle)', 95, {
+        'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
     # EXAMPLE: persisch Switch
-    ('fa', r'^(persisch) (Switch|Aktiviere|aktivieren|aktiviert|aktiv|einschalten|deaktivieren|deaktiviere|ausschalten|ausschau|toggle)', 95, {
-        'command_flags': re.IGNORECASE,
-        'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
-    }),
-
-    # EXAMPLE: Portuguese  Switch
     ('pt-BR', r'^(Switch|Aktiviere|aktivieren|aktiviert|aktiv|einschalten|deaktivieren|deaktiviere|ausschalten|ausschau|toggle) (portugiesisch|Portugiesen|portugiese\w*)\b', 95, {
-         'command_flags': re.IGNORECASE,
-         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
+        'command_flags': re.IGNORECASE,
+        'cache': False,
+        'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
 
     # EXAMPLE: portugiesisch Switch
     ('pt-BR', r'^(portugiesisch) (aktivieren|aktiviert|aktiv|ein|einschalten|abs\w*|deaktivieren|ausschalten|ausschau|toggle|Dogge|doppelt)\b', 95, {
-         'command_flags': re.IGNORECASE,
-         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
+        'command_flags': re.IGNORECASE,
+        'cache': False,
+        'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
-    # EXAMPLE: Spanien Switch
+    # EXAMPLE: portugiesisch aktivieren
     ('es', r'^(Spanien|spanisch|starr dich|sparr dich) (aktivieren|aktiviert|aktiv|ein|einschalten|abs\w*|deaktivieren|ausschalten|ausschau|toggle|Dogge|doppelt)$', 95, {
-         'command_flags': re.IGNORECASE,
-         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
+        'command_flags': re.IGNORECASE,
+        'cache': False,
+        'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
     # afghanisch toggle
     # EXAMPLE: afghanisch
     ('Dari', r'^(afghanisch|Afghanistan|Organisch) (aktivieren|aktiviert|aktiv|ein|einschalten|abs\w*|deaktivieren|ausschalten|ausschau|toggle|Dogge|doppelt)$', 95, {
-         'command_flags': re.IGNORECASE,
-         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
+        'command_flags': re.IGNORECASE,
+        'cache': False,
+        'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
     #Organisch aktivierenگرمایش را خاموش کنید (original:'heizung ausschalten').
@@ -153,6 +189,7 @@ FUZZY_MAP_pre = [
     # EXAMPLE: übersetzung: ausschalten deaktivieren toggle
     ('de', r'^(\w*bersetzung|heizung|gewinnschätzungen) (deaktivieren|deaktiviere|ausschalten|abschalten|ausschau|toggle)\b.*$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
@@ -161,23 +198,27 @@ FUZZY_MAP_pre = [
     # EXAMPLE: übersetzung ausschalten
     ('de', r'^(\w*bersetzung|heizung|zum) (modus )? (Switch|Aktiviere|aktivieren|aktiviert|aktiv|einschalten|deaktivieren|deaktiviere|ausschalten|abschalten|ausschau|toggle)\b.*$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
     # EXAMPLE: übersetzung Switch
     ('de', r'^(\w*besetzung\w*) (modus )? (Switch|Aktiviere|aktivieren|aktiviert|aktiv|einschalten|deaktivieren|deaktiviere|ausschalten|ausschau|toggle)\b.*$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
-    # EXAMPLE: übersetzung toggle
+    # EXAMPLE: sprach übersetz Switch
     ('de', fr'^(\w*sprach\w*) (übersetz\w*)? {toggleCmd}$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
 
-    # EXAMPLE: übersetzung toggle
+    # EXAMPLE: sprach übersetz Switch
     ('de', r'^(Switch|Aktiviere|aktivieren|aktiviert|aktiv|einschalten|deaktivieren|deaktiviere|ausschalten|ausschau|toggle) (\w*bersetz\w*)\b.*$', 95, {
         'command_flags': re.IGNORECASE,
+        'cache': False,
         'on_match_exec': [CONFIG_DIR / 'toggle_translation_mode.py']
     }),
 
@@ -192,6 +233,6 @@ FUZZY_MAP_pre = [
     # ANCHOR: The following line is controlled by the toggle script.
     # best disable before run self-tester rules like: match all to nothing. like: .+ -> or .* -> ''
     # TRANSLATION_RULE
-     #('', r'.+', 5, {'command_flags': re.IGNORECASE,'on_match_exec': [CONFIG_DIR / 'translate_from_to.py']}),
+    #('', r'.+', 5, {'command_flags': re.IGNORECASE, 'cache': False, 'on_match_exec': [CONFIG_DIR / 'translate_from_to.py']}),
 
 ]

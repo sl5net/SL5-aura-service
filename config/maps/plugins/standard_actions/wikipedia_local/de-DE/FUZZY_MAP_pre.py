@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 CONFIG_DIR = Path(__file__).parent
-wikipedia = r"\s*\b(?:wikipedia|pedia|wiki|pedi|wik|pe|suche auf wikipedia nach)\b\s*"
+wikipedia = r"\s*\b(?:wikipedia|pedia|wiki|niki|nickt|pedi|wik|pe|suche auf wikipedia nach)\b\s*"
 FUZZY_MAP_pre = [
     # EXAMPLE:  was ist ein haus
     ("Wiki was ist ein haus Begriffsklärung", rf'^{wikipedia}was ist (ein|dein|den) haus$', 90,
