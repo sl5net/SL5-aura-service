@@ -32,18 +32,10 @@ class OverlayWindow:
 
         self.idle_mode = idle_mode
         self.position = position
-        self.wake_word_text = wake_word_text.strip()
-        self.wake_word_hint = wake_word_hint
         self._badge_font = tkfont.Font(
             family="TkDefaultFont", size=max(9, size // 3), weight="bold"
         )
-        pad_x = max(8, size // 3)
-        text_w = (
-            self._badge_font.measure(self.wake_word_text)
-            if self.wake_word_text
-            else 0
-        )
-        self._badge_width = size + pad_x + text_w if self.wake_word_text else size
+        self._set_wake_word_config(wake_word_text, wake_word_hint)
         self._current_width = 0
         self.root.overrideredirect(True)
         self.root.wm_attributes("-topmost", topmost)
@@ -57,13 +49,8 @@ class OverlayWindow:
         )
         self.canvas.pack()
 
-        tooltip_text = (
-            f'Say "{self.wake_word_text}" to toggle' if self.wake_word_text else ""
-        )
-        self._hide_tooltip = (
-            attach_overlay_tooltip(self.canvas, tooltip_text, lambda: self.bounds)
-            if tooltip_text
-            else (lambda: None)
+        self._hide_tooltip = attach_overlay_tooltip(
+            self.canvas, self._get_tooltip_text, lambda: self.bounds
         )
         self._update(self.idle_mode)
         self._poll()
@@ -75,10 +62,51 @@ class OverlayWindow:
                 if cmd == "stop":
                     self.root.destroy()
                     return
-                self._update(cmd)
+                if isinstance(cmd, tuple) and len(cmd) == 3 and cmd[0] == "state":
+                    self._apply_config(cmd[2])
+                    self._update(cmd[1])
+                else:
+                    self._update(cmd)
         except queue.Empty:
             pass
         self.root.after(40, self._poll)
+
+
+    def _set_wake_word_config(
+        self, wake_word_text: str, wake_word_hint: str
+    ) -> None:
+        self.wake_word_text = wake_word_text.strip()
+        self.wake_word_hint = wake_word_hint
+        pad_x = max(8, self.size // 3)
+        text_w = (
+            self._badge_font.measure(self.wake_word_text)
+            if self.wake_word_text
+            else 0
+        )
+        self._badge_width = (
+            self.size + pad_x + text_w if self.wake_word_text else self.size
+        )
+
+    def _get_tooltip_text(self) -> str:
+        return (
+            f'Say "{self.wake_word_text}" to toggle'
+            if self.wake_word_text
+            else ""
+        )
+
+    def _apply_config(self, cfg: dict) -> None:
+        self.idle_mode = cfg.get("idle_mode", self.idle_mode)
+        topmost = bool(cfg.get("topmost", True))
+        try:
+            self.root.wm_attributes("-topmost", topmost)
+        except tk.TclError:
+            pass
+        self._set_wake_word_config(
+            cfg.get("wake_word_text", ""),
+            cfg.get("wake_word_hint", "active"),
+        )
+        if not self.wake_word_text:
+            self._hide_tooltip()
 
     def _should_show_badge(self, actual: str) -> bool:
         if not self.wake_word_text or self.wake_word_hint == "off":

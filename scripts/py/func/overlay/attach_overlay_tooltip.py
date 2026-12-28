@@ -1,11 +1,11 @@
 
 import tkinter as tk
-from typing import Callable, Optional, Tuple
+from typing import Callable, Optional, Tuple, Union
 
 
 def attach_overlay_tooltip(
     widget: tk.Widget,
-    text: str,
+    text: Union[str, Callable[[], str]],
     bounds_provider: Callable[[], Tuple[int, int, int, int]],
     delay_ms: int = 350,
 ) -> Callable[[], None]:
@@ -28,7 +28,8 @@ def attach_overlay_tooltip(
 
     def show() -> None:
         state["after_id"] = None
-        if state["win"] is not None or not widget.winfo_ismapped():
+        resolved_text = text() if callable(text) else text
+        if not resolved_text or state["win"] is not None or not widget.winfo_ismapped():
             return
         tip = tk.Toplevel(widget)
         tip.overrideredirect(True)
@@ -38,7 +39,7 @@ def attach_overlay_tooltip(
             pass
         label = tk.Label(
             tip,
-            text=text,
+            text=resolved_text,
             bg="#262626",
             fg="#F0F0F0",
             padx=8,

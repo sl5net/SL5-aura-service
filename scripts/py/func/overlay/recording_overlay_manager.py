@@ -2,6 +2,7 @@ import queue
 import threading
 import tkinter as tk
 from .overlay_window import OverlayWindow
+from .read_overlay_config import read_overlay_config
 from ..config.dynamic_settings import settings
 from ..gui.tk_root_manager import ensure_tk_root_running, run_on_tk_thread
 _cmd_queue: queue.Queue = queue.Queue()
@@ -14,25 +15,16 @@ def _create_overlay() -> None:
     top = tk.Toplevel(root)
     size = getattr(settings, "RECORDING_OVERLAY_SIZE", 36)
     position = getattr(settings, "RECORDING_OVERLAY_POSITION", "tr")
-    idle_mode = getattr(settings, "RECORDING_OVERLAY_IDLE_MODE", "hidden")
-    topmost = getattr(settings, "RECORDING_OVERLAY_TOPMOST", True)
-
-    wake_word_enabled = getattr(settings, "ENABLE_WAKE_WORD", False)
-    wake_word_text = (
-        getattr(settings, "RECORDING_OVERLAY_WAKE_WORD_TEXT", "Teleskop")
-        if wake_word_enabled
-        else ""
-    )
-    wake_word_hint = getattr(settings, "RECORDING_OVERLAY_WAKE_WORD_HINT", "active")
+    cfg = read_overlay_config(settings)
     _overlay_ref = OverlayWindow(
         top,
         _cmd_queue,
         size,
         position,
-        idle_mode,
-        topmost,
-        wake_word_text=wake_word_text,
-        wake_word_hint=wake_word_hint,
+        cfg["idle_mode"],
+        cfg["topmost"],
+        wake_word_text=cfg["wake_word_text"],
+        wake_word_hint=cfg["wake_word_hint"],
     )
 
     def _on_destroy(event: tk.Event) -> None:
@@ -51,9 +43,12 @@ def start_recording_overlay() -> None:
         _is_open = True
     run_on_tk_thread(_create_overlay)
 def set_overlay_state(state: str) -> None:
-    if getattr(settings, "RECORDING_OVERLAY_ENABLED", False):
+    cfg = read_overlay_config(settings)
+    if cfg["enabled"]:
         start_recording_overlay()
-        _cmd_queue.put(state)
+        _cmd_queue.put(("state", state, cfg))
+    else:
+        stop_recording_overlay()
 
 
 def stop_recording_overlay() -> None:
