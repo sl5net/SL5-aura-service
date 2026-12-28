@@ -2,6 +2,10 @@
 import re # noqa: F401
 from pathlib import Path
 
+from pathlib import Path as p;import os as o # noqa: E702
+with open(('C:/tmp'if o.name=='nt'else'/tmp')+'/sl5_aura/sl5net_aura_project_root',encoding='utf-8') as f:SL5NET_AURA_PROJECT_ROOT=p(f.read().strip()) # noqa: E702
+
+
 # This map uses a hybrid approach:
 # 1. Regex entries are checked first. They are powerful and can be case-insensitive.
 #    Structure: ('replacement', r'regex_pattern', threshold, flags)
@@ -234,5 +238,6 @@ FUZZY_MAP_pre = [
     # best disable before run self-tester rules like: match all to nothing. like: .+ -> or .* -> ''
     # TRANSLATION_RULE
     #('', r'.+', 5, {'command_flags': re.IGNORECASE, 'cache': False, 'on_match_exec': [CONFIG_DIR / 'translate_from_to.py']}),
+
 
 ]

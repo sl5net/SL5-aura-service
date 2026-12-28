@@ -32,6 +32,7 @@ vosk.SetLogLevel(-1)  # sadly it changes nothing (se, 15.12.'25 15:10 Mon )
 # In scripts/py/func/handle_trigger.py
 dictation_session_active = threading.Event()
 active_transcription_thread = None
+active_session_event = None
 
 # Global sequence counter for the current session (must be synchronized)
 
@@ -56,8 +57,6 @@ def finalize_recording_session(logger):
     active_transcription_thread = None
 
 
-
-
 def handle_trigger(
     # scripts/py/func/handle_trigger.py:38
         logger,
@@ -69,7 +68,7 @@ def handle_trigger(
         active_lt_url
 , session_id=None):
     from .transcribe_audio_with_feedback import transcribe_audio_with_feedback
-    global active_transcription_thread
+    global active_transcription_thread, active_session_event
 
     # --- ACTION 1: STOP an ongoing session ---
     # scripts/py/func/handle_trigger.py:154
@@ -95,6 +94,8 @@ def handle_trigger(
 
         # logger.info(f"text_detected: {text_detected}")
 
+        if active_session_event is not None:
+            active_session_event.clear()
         dictation_session_active.clear()
 
         return
@@ -102,8 +103,8 @@ def handle_trigger(
 
     # --- ACTION 2: START a new session ---
 
-    cancel_delayed_unmute()
-    record_pre_session_mute_state(logger)
+    if not cancel_delayed_unmute():
+        record_pre_session_mute_state(logger)
     unmute_microphone()
 
     session_id = object() # Wir verwenden ein Dummy-Objekt als einzigartige ID
@@ -113,6 +114,9 @@ def handle_trigger(
     suspend_flag = TMP_DIR / "sl5_aura" / "aura_vosk_suspended.flag"
     set_overlay_state("suspended" if suspend_flag.exists() else "recording")
     
+    session_event = threading.Event()
+    session_event.set()
+    active_session_event = session_event
     dictation_session_active.set()
 
     # --- Select a model safely ---
@@ -121,6 +125,9 @@ def handle_trigger(
     with MODELS_LOCK:
         if not loaded_models:
             logger.error("Trigger ignored: No models have been loaded yet.")
+            session_event.clear()
+            if active_session_event is session_event:
+                active_session_event = None
             dictation_session_active.clear()
             return
 
@@ -173,7 +180,7 @@ def handle_trigger(
             text_detected = 0
 
             text_chunk_iterator = transcribe_audio_with_feedback(
-                logger, recognizer, lt_language, silence_timeout, dictation_session_active, settings.AUTO_ENTER_AFTER_DICTATION_REGEX_APPS
+                logger, recognizer, lt_language, silence_timeout, session_event, settings.AUTO_ENTER_AFTER_DICTATION_REGEX_APPS
             )
 
             for text_chunk in text_chunk_iterator:
@@ -199,8 +206,8 @@ def handle_trigger(
                             with processing_lock:
                                 active_processing_count -= 1
                                 remaining = active_processing_count
-                            if remaining == 0:
-                                if dictation_session_active.is_set():
+                            if remaining == 0 and active_session_event is session_event:
+                                if session_event.is_set():
                                     state = (
                                         "suspended"
                                         if suspend_flag.exists()
@@ -221,7 +228,7 @@ def handle_trigger(
                     )
                     thread.start()
 
-                if not dictation_session_active.is_set():
+                if not session_event.is_set():
                     logger.info("Stop signal received. Gracefully exiting recording loop.")
                     break
 
@@ -258,14 +265,15 @@ def handle_trigger(
                         del SESSION_LAST_PROCESSED[session_id]
                 # Note: We keep OUT_OF_ORDER_CACHE items until they time out/are picked up
 
-            if settings.DEV_MODE:
-                logger.info("Session thread is finishing. Ensuring state is cleared. text_detected.")
-            finalize_recording_session(logger)
+            if active_session_event is session_event:
+                if settings.DEV_MODE:
+                    logger.info("Session thread is finishing. Ensuring state is cleared. text_detected.")
+                finalize_recording_session(logger)
 
-            dictation_session_active.clear()
-            with processing_lock:
-                if active_processing_count == 0:
-                    set_overlay_state("idle")
+                dictation_session_active.clear()
+                with processing_lock:
+                    if active_processing_count == 0:
+                        set_overlay_state("idle")
 
     # --- Start the session in a new thread ---
     active_transcription_thread=threading.Thread(target=session_thread_target)

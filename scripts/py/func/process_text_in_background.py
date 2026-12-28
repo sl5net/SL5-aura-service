@@ -1579,7 +1579,12 @@ def process_text_in_background(logger,
                         except SilentException:
                             time.sleep(0.005)
                             return '20260709_0439 no text after replacement'
-
+                        except Exception as e:
+                            if 'no text after replacement' in str(e):
+                                time.sleep(0.005)
+                                return '20260709_0439 no text after replacement'
+                            raise
+                        
                 # if not privacy_taint_occurred:
                     # log4DEV(f"new_processed_text: {new_processed_text}"
                     #     f" regex_pre_is_replacing_all_maybe:{regex_pre_is_replacing_all_maybe} "

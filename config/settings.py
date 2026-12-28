@@ -72,7 +72,11 @@ RECORDING_OVERLAY_ENABLED = True
 RECORDING_OVERLAY_TOPMOST = True
 RECORDING_OVERLAY_POSITION = "tr"  # "tr" or "bl"
 RECORDING_OVERLAY_IDLE_MODE = "hidden"  # "hidden" or "pentagon"
+
 RECORDING_OVERLAY_SIZE = 36
+# RECORDING_OVERLAY_WAKE_WORD_HINT = "active"  # "active", "always", or "off"
+RECORDING_OVERLAY_WAKE_WORD_HINT = "always"  # "active", "always", or "off"
+RECORDING_OVERLAY_WAKE_WORD_TEXT = "Teleskop"
 
 
 SHOW_SEARCH_ON_STARTUP = True
