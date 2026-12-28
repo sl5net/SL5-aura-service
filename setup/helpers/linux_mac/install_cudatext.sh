@@ -29,7 +29,7 @@ BIN_LINK="/usr/local/bin/${CANDIDATE_NAME}"
 
 #FALLBACK_URL="https://downloads.sourceforge.net/project/cudatext/release/1.232.2.1/cudatext-linux-gtk3-amd64-1.232.2.1.tar.xz"
 
-PINNED_VERSION="1.232.2.1"
+FALLBACK_URL="https://downloads.sourceforge.net/project/cudatext/release/1.232.2.1/cudatext-linux-gtk3-amd64-1.232.2.1.tar.xz"
 PINNED_VERSION_MACOS="1.236.0.5"
 
 cleanup() {
@@ -138,7 +138,18 @@ else
   TMP_DIR="$(mktemp -d)"
   echo "[INFO] Temporary directory: ${TMP_DIR}"
   
-  CUDATEXT_URL="https://downloads.sourceforge.net/project/cudatext/release/${PINNED_VERSION}/${TAR_NAME_PREFIX}-${PINNED_VERSION}.tar.xz"
+  echo "[INFO] Attempting to resolve latest release URL..."
+  
+  if command -v curl >/dev/null 2>&1; then
+    CUDATEXT_URL="$(curl -fsSL "https://sourceforge.net/projects/cudatext/rss?path=/release" \
+      | grep -o "https://[^<\"]*${TAR_NAME_PREFIX}-[^<\"]*\\.tar\\.xz/download" \
+      | head -n1 || true)"
+  fi
+
+  if [[ -z "${CUDATEXT_URL:-}" ]]; then
+    echo "[WARN] Automatic resolution failed, using fallback URL."
+    CUDATEXT_URL="${FALLBACK_URL}"
+  fi
   
   if [[ -z "${CUDATEXT_URL:-}" ]]; then
     echo "[WARN] Automatic resolution failed, using fallback URL."

@@ -54,6 +54,13 @@ ENC_MAP = {
 }
 
 
+def _safe_get_filename(e):
+    try:
+        return e.get_filename()
+    except AttributeError:
+        return None
+
+
 class Command:
     def __init__(self):
         self.mtimes = {}   # filename -> last known mtime (float)
@@ -83,16 +90,16 @@ class Command:
         self._scan_all(initial=True)
 
     def on_open(self, ed_self):
-        fn = ed_self.get_filename()
+        fn = _safe_get_filename(ed_self)
         _log(f"on_open event: {fn}")
         self._ensure_timer()
-        fn = ed_self.get_filename()
+        fn = _safe_get_filename(ed_self)
         if fn and fn != '?':
             self._remember(fn)
             
             
     def on_save(self, ed_self):
-        fn = ed_self.get_filename()
+        fn = _safe_get_filename(ed_self)
         if fn and fn != '?':
             self._remember(fn)
 
@@ -131,7 +138,7 @@ class Command:
     def _scan_all(self, initial=False):
         for h in ed_handles():
             e = Editor(h)
-            fn = e.get_filename()
+            fn = _safe_get_filename(e)
             if not fn or fn == '?':
                 continue
 
