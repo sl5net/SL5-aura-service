@@ -61,6 +61,7 @@ class ScratchpadWindow:
             root,
             on_accept=self._on_accept,
             on_discard=partial(self._on_escape, None),
+            on_toggle_enter=self._toggle_enter_mode,
         )
         
         self._debounce_id: Optional[str] = None
@@ -70,7 +71,6 @@ class ScratchpadWindow:
         self._current_matches: list = []
 
         self.hint.config(
-            command=self._toggle_enter_mode,
             text="Enter: Inject & Close | Esc: Discard" if self._enter_submits else "Ctrl+Enter: Inject & Close | Esc: Discard",
         )
 

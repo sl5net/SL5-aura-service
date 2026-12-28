@@ -1,14 +1,21 @@
 # scripts/py/func/scratchpad/scratchpad_suggestions_panel.py# ---
 from functools import partial
+
 import tkinter as tk
+
+from .ui_font import get_ui_font
+
 from typing import Callable, List, Optional, Tuple
+
+from .create_action_button import create_action_button
 
 _MODE_BUTTON_STYLE = {
     "bg": "#1e1e1e",
     "fg": "#9cdcfe",
     "activebackground": "#252526",
     "activeforeground": "#ffffff",
-    "font": ("Sans", 9, "bold"),
+
+    "font": get_ui_font(9, "bold"),
     "relief": "flat",
     "padx": 4,
     "pady": 2,
@@ -19,7 +26,7 @@ _ACTION_BUTTON_STYLE = {
     "fg": "#4ec9b0",
     "activebackground": "#3e3e42",
     "activeforeground": "#ffffff",
-    "font": ("Sans", 9),
+    "font": get_ui_font(9),
     "relief": "flat",
     "padx": 5,
     "pady": 2,
@@ -47,13 +54,13 @@ def _pack_wrapping_buttons(
             row_frame = tk.Frame(container, bg="#1e1e1e")
             row_frame.pack(side="top", anchor="w", fill="x")
             row_width = 0
-        btn = tk.Button(row_frame, text=text, command=cmd, **style)
+        btn = create_action_button(row_frame, text=text, command=cmd, **style)
         btn_width = btn.winfo_reqwidth() + 4
         if row_width > 0 and row_width + btn_width > max_width:
             btn.destroy()
             row_frame = tk.Frame(container, bg="#1e1e1e")
             row_frame.pack(side="top", anchor="w", fill="x")
-            btn = tk.Button(row_frame, text=text, command=cmd, **style)
+            btn = create_action_button(row_frame, text=text, command=cmd, **style)
             row_width = 0
         btn.pack(side="left", padx=2, pady=2)
         row_width += btn_width
@@ -90,7 +97,7 @@ def render_suggestions_panel(
                 if shortcut_mode == "alt"
                 else "Inject & Close"
             )
-            inject_btn = tk.Button(
+            inject_btn = create_action_button(
                 actions_container,
                 text=inject_label,
                 command=on_replace_all_and_accept,
@@ -132,7 +139,7 @@ def render_suggestions_panel(
 
     if actions_container is not None:
         for text, cmd, style in header_specs:
-            btn = tk.Button(actions_container, text=text, command=cmd, **style)
+            btn = create_action_button(actions_container, text=text, command=cmd, **style)
             btn.pack(side="left", padx=2, pady=1)
     else:
         button_specs.extend(header_specs)
