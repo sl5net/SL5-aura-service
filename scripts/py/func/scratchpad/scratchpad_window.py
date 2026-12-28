@@ -2,7 +2,8 @@
 import threading
 import time
 import tkinter as tk
-from typing import Optional
+
+from functools import partial
 from .apply_match_replacement import apply_match_replacement
 from .get_languagetool_matches import get_languagetool_matches
 from .highlight_matches import highlight_matches
@@ -53,19 +54,26 @@ class ScratchpadWindow:
         self.server_url = server_url
         self.language = language
 
-        self.text_area, self.panel, self.hint = create_scratchpad_layout(root)
+        self.text_area, self.panel, self.hint = create_scratchpad_layout(
+            root,
+            on_accept=self._on_accept,
+            on_discard=partial(self._on_escape, None),
+        )
         
         self._debounce_id: Optional[str] = None
         self._analysis_generation = 0
         self._shortcut_mode, self._enter_submits = load_scratchpad_state()
         self._suggestion_actions: list = []
         self._current_matches: list = []
+
         self.hint.config(
             command=self._toggle_enter_mode,
             text="Enter: Inject & Close | Esc: Discard" if self._enter_submits else "Ctrl+Enter: Inject & Close | Esc: Discard",
-        )        
-        self._suggestion_actions: list = []
-        self._current_matches: list = []        
+        )
+
+        self.header_actions = tk.Frame(self.hint.master, bg="#1e1e1e")
+        self.header_actions.pack(side="left", padx=(8, 0))
+        self._render_current_panel()
         
         if initial_text:
 
@@ -169,18 +177,15 @@ class ScratchpadWindow:
                 if num == 0 and (self._current_matches or self._shortcut_mode == "alt"):
                     self._on_replace_all_and_accept()
                     return "break"
+
                 if self._current_matches:
-                    if num == 9:
+                    replaceable_matches = sum(1 for m in self._current_matches if m.get("replacements"))
+                    if num == 9 and replaceable_matches > 1:
                         self._on_replace_all()
                         return "break"
                     if 1 <= num <= len(self._suggestion_actions):
                         self._suggestion_actions[num - 1]()
                         return "break"
-                
-                
-                if 1 <= num <= len(self._suggestion_actions):
-                    self._suggestion_actions[num - 1]()
-                    return "break"
         keysym_num = getattr(event, "keysym_num", None)
         char = resolve_keysym_char(event.keysym, event.char, keysym_num)
         
@@ -287,6 +292,7 @@ class ScratchpadWindow:
             self._toggle_shortcut_mode,
             self._shortcut_mode,
             on_replace_all_and_accept=self._on_replace_all_and_accept,
+            actions_container=self.header_actions,
         )
 
 
@@ -315,9 +321,9 @@ class ScratchpadWindow:
         )
         self.text_area.delete("1.0", "end")
         self.text_area.insert("1.0", new_text)
-        # Explicit pause to prevent event race conditions during rapid button replacements
-        time.sleep(0.05)
-        self.refresh_analysis()
+
+        # Non-blocking delay to prevent event race conditions during rapid button replacements
+        self.root.after(50, self.refresh_analysis)
 
     def _on_escape(self, event=None) -> None:
         with open("/tmp/aura_overlay_debug.log", "a") as f:

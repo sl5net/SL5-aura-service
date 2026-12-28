@@ -1,9 +1,14 @@
 # scripts/py/func/scratchpad/scratchpad_layout.py
 import tkinter as tk
-from typing import Tuple
+from typing import Callable, Optional, Tuple
 
 
-def create_scratchpad_layout(root: tk.Tk) -> Tuple[tk.Text, tk.Frame, tk.Button]:
+def create_scratchpad_layout(
+    root: tk.Tk,
+    on_accept: Optional[Callable[[], None]] = None,
+    on_discard: Optional[Callable[[], None]] = None,
+) -> Tuple[tk.Text, tk.Frame, tk.Button]:
+    
     """
     Configures and packs standard UI widgets for the AURA Scratchpad.
     Returns (text_area, suggestions_panel, hint_label).
@@ -12,8 +17,11 @@ def create_scratchpad_layout(root: tk.Tk) -> Tuple[tk.Text, tk.Frame, tk.Button]
     root.geometry("700x480")
     root.configure(bg="#1e1e1e")
 
+    header = tk.Frame(root, bg="#1e1e1e")
+    header.pack(side="top", fill="x", padx=8, pady=(4, 2))
+
     hint = tk.Button(
-        root,
+        header,
         text="Ctrl+Enter: Inject & Close | Esc: Discard",
         bg="#1e1e1e",
         fg="#888888",
@@ -26,7 +34,26 @@ def create_scratchpad_layout(root: tk.Tk) -> Tuple[tk.Text, tk.Frame, tk.Button]
         padx=2,
         pady=1,
     )
-    hint.pack(side="top", anchor="w", padx=8, pady=(4, 2))
+    hint.pack(side="left")
+
+    if on_discard is not None:
+        discard_btn = tk.Button(
+            header,
+            text="Discard",
+            bg="#2d2d2d",
+            fg="#d4d4d4",
+            activebackground="#3e3e42",
+            activeforeground="#ffffff",
+            font=("Sans", 9),
+            relief="flat",
+            cursor="hand2",
+            padx=8,
+            pady=1,
+            command=on_discard,
+        )
+        discard_btn.pack(side="right", padx=(4, 0))
+
+    # Inject action is rendered dynamically in the header_actions frame
     panel_frame = tk.Frame(root, bg="#1e1e1e")
 
     text_area = tk.Text(
