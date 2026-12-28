@@ -27,9 +27,10 @@ BIN_LINK="/usr/local/bin/${CANDIDATE_NAME}"
 
 #FALLBACK_URL="https://downloads.sourceforge.net/project/cudatext/release/1.232.2.1/cudatext-linux-gtk2-amd64-1.232.2.1.tar.xz"
 
-FALLBACK_URL="https://downloads.sourceforge.net/project/cudatext/release/1.232.2.1/cudatext-linux-gtk3-amd64-1.232.2.1.tar.xz"
+#FALLBACK_URL="https://downloads.sourceforge.net/project/cudatext/release/1.232.2.1/cudatext-linux-gtk3-amd64-1.232.2.1.tar.xz"
 
-
+PINNED_VERSION="1.232.2.1"
+PINNED_VERSION_MACOS="1.236.0.5"
 
 cleanup() {
   local rc=$?
@@ -55,12 +56,8 @@ elif [[ "$(uname -s)" == "Darwin" ]]; then
     *) echo "[ERROR] Unsupported macOS architecture: ${ARCH}"; exit 2 ;;
   esac
   TMP_DIR="$(mktemp -d)"
-  CUDATEXT_URL="$(curl -fsSL "https://sourceforge.net/projects/cudatext/rss?path=/release" \
-    | grep -E -o "https://[^<\"]*${TAR_NAME_PREFIX}[^<\"]*\\.zip/download" \
-    | head -n1 || true)"
-  if [[ -z "${CUDATEXT_URL:-}" ]]; then
-    CUDATEXT_URL="https://downloads.sourceforge.net/project/cudatext/release/1.236.0.5/${TAR_NAME_PREFIX}-1.236.0.5.zip"
-  fi
+  
+  CUDATEXT_URL="https://downloads.sourceforge.net/project/cudatext/release/${PINNED_VERSION_MACOS}/${TAR_NAME_PREFIX}-${PINNED_VERSION_MACOS}.zip"
 
 echo "[INFO] Downloading CudaText macOS from: ${CUDATEXT_URL}"
   curl -fSL -o "${TMP_DIR}/cudatext.zip" "${CUDATEXT_URL}"
@@ -141,14 +138,8 @@ else
   TMP_DIR="$(mktemp -d)"
   echo "[INFO] Temporary directory: ${TMP_DIR}"
   
-  echo "[INFO] Attempting to resolve latest release URL..."
+  CUDATEXT_URL="https://downloads.sourceforge.net/project/cudatext/release/${PINNED_VERSION}/${TAR_NAME_PREFIX}-${PINNED_VERSION}.tar.xz"
   
-  if command -v curl >/dev/null 2>&1; then
-    CUDATEXT_URL="$(curl -fsSL "https://sourceforge.net/projects/cudatext/rss?path=/release" \
-      | grep -o "https://[^<\"]*${TAR_NAME_PREFIX}-[^<\"]*\\.tar\\.xz/download" \
-      | head -n1 || true)"
-  fi
-
   if [[ -z "${CUDATEXT_URL:-}" ]]; then
     echo "[WARN] Automatic resolution failed, using fallback URL."
     CUDATEXT_URL="${FALLBACK_URL}"
