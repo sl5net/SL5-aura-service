@@ -29,13 +29,15 @@ def record_pre_session_mute_state(logger=None) -> None:
             _was_muted_before_session = None
 
 
-def cancel_delayed_unmute() -> None:
-    """Cancels any pending delayed unmute timer."""
+def cancel_delayed_unmute() -> bool:
+    """Cancel any pending delayed unmute timer and return True if one was active."""
     global _delayed_unmute_timer
     with _timer_lock:
         if _delayed_unmute_timer is not None and _delayed_unmute_timer.is_alive():
             _delayed_unmute_timer.cancel()
             _delayed_unmute_timer = None
+            return True
+        return False
 
 
 def schedule_delayed_unmute(delay_seconds: float = 0.8, logger=None) -> None:
