@@ -36,9 +36,15 @@ jobs:
             ${{ runner.os }}-models-tools-
 
       - name: Install Xcode Command Line Tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: xcode-select --install || true
 
       - name: Install Homebrew
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           if ! command -v brew &> /dev/null; then
             /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -46,11 +52,15 @@ jobs:
 
       - name: Run macos_setup.sh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: |
           chmod +x ./setup/linux_mac_setup.sh
           ./setup/linux_mac_setup.sh
       - name: Register CudaText binary path for subsequent steps
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: |
           echo "/usr/local/bin" >> "$GITHUB_PATH"
           if command -v brew >/dev/null 2>&1; then
@@ -58,6 +68,9 @@ jobs:
           fi
       #- name: Verify CudaText and Disk Wins plugin setup
       - name: Diagnostic on failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         if: failure()
         run: |
           echo "BRANCH: ${{ github.ref_name }}"
@@ -79,6 +92,9 @@ jobs:
           echo "[OK] CudaText and Disk Wins plugin verification passed."
 
       - name: Test CudaText Disk Wins live auto-reload on macOS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: |
           echo "BRANCH: ${{ github.ref_name }}"
           echo "[CI-DEBUG] Test start at $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
@@ -130,8 +146,9 @@ jobs:
           done
 
       - name: Validate scripts/infra/requirements/requirements.txt syntax
-        
-        
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: |
           python3 -c "
           from pip._internal.req import parse_requirements
@@ -141,6 +158,9 @@ jobs:
           "
 
       - name: Test fresh install of scripts/infra/requirements/requirements.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: |
           python3 -m venv /tmp/test_venv
           /tmp/test_venv/bin/pip install -r scripts/infra/requirements/requirements.txt
@@ -148,9 +168,15 @@ jobs:
 
       - name: Install Development Dependencies
         #run: .venv/bin/pip install -r scripts/infra/requirements/requirements-dev.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: uv pip install --python .venv/bin/python -r scripts/infra/requirements/requirements-dev.txt
 
       - name: Run pre-commit hook (dry-run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: |
           brew install unix2dos 2>/dev/null || true
           #mkdir -p .git/hooks
@@ -161,6 +187,9 @@ jobs:
           echo "pre-commit hook passed"
 
       - name: Test Service Initialization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}        
         run: |
           echo "--> Starting service in background..."
           bash ./scripts/restart_venv_and_run-server.sh > service_output.log 2>&1 &
