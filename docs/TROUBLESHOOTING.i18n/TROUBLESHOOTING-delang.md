@@ -1,3 +1,35 @@
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../TROUBLESHOOTING.md).*
+
+## Problem: Aura reagiert nicht mehr / Heartbeat wird veraltet
+
+**Symptom:** Aura arbeitete, hörte dann aber lautlos auf. Kein Absturzdialog, kein offensichtlicher Fehler.
+
+**Herzschlagalter prüfen:**
+```bash
+echo $(( $(date +%s) - $(cat /tmp/sl5_aura/aura_engine.heartbeat) ))
+```
+Ein Wert über 30 bedeutet, dass der Herzschlag veraltet ist (Aura hängt wahrscheinlich oder ist gestorben).
+
+**Überprüfen Sie, ob der Prozess noch läuft:**
+```bash
+pgrep -af aura_engine.py
+```
+
+**Automatische Vorfall-Schnappschüsse:**
+
+Ein Watchdog überprüft jede Minute den Heartbeat per Cron. Wenn es veraltet ist, wird automatisch ein Snapshot in `incidents/` gespeichert (Protokollende, Prozessstatus, Speicher, Festplatte, Betriebszeit), wobei die letzten 10 Vorfälle gespeichert werden.
+```bash
+ls -la incidents/
+```
+
+**Neustart, falls nicht ausgeführt:**
+```bash
+scripts/restart_venv_and_run-server.sh
+```
+
+**Watchdog-Quelle:** `scripts/monitoring/heartbeat/watchdog_check.sh`
+
+
 # Fehlerbehebung bei SL5 Aura
 
 ## Schnelle Diagnose
@@ -19,7 +51,7 @@ pgrep -a type_watcher
 
 ## Problem: Aura startet nicht
 
-**Symptom:** Kein Startton, kein Prozess in „pgrep“ sichtbar.
+**Symptom:** Kein Startton, kein Prozess sichtbar in `pgrep`.
 
 **Überprüfen Sie das Protokoll:**
 ```bash
@@ -30,17 +62,17 @@ tail -30 log/aura_engine.log
 
 | Fehler im Protokoll | Fix |
 |---|---|
-| `ModuleNotFoundError` | Führen Sie das Setup-Skript erneut aus: „bash setup/manjaro_arch_setup.sh“ |
-| `Kein Modul namens 'objgraph'` | „.venv“ wurde neu erstellt – Neuinstallation: „pip install -r scripts/infra/requirements/requirements.txt“ |
-| `Adresse bereits verwendet` | Alten Prozess beenden: `pkill -9 -f aura_engine` |
-| „Modell nicht gefunden“ | Führen Sie das Setup erneut aus, um fehlende Modelle herunterzuladen |
-| `pygame.mixer nicht verfügbar` | Siehe „Kein Ton beim Start“ unten |
+| `ModuleNotFoundError` | Führen Sie das Setup-Skript erneut aus: `bash setup/manjaro_arch_setup.sh` |
+| `No module named 'objgraph'` | `.venv` wurde neu erstellt – Neuinstallation: `pip install -r scripts/infra/requirements/requirements.txt` |
+| `Address already in use` | Alten Prozess beenden: `pkill -9 -f aura_engine` |
+| `Model not found` | Führen Sie das Setup erneut aus, um fehlende Modelle herunterzuladen |
+| `pygame.mixer not available` | Siehe „Kein Ton beim Start“ unten |
 
 ---
 
 ## Problem: Kein Ton beim Start (pygame.mixer)
 
-**Symptom:** Warnung oder Fehler bezüglich „pygame.mixer“ nicht verfügbar. Aura beginnt
+**Symptom:** Warnung oder Fehler bezüglich `pygame.mixer` nicht verfügbar. Aura beginnt
 spielt aber keine Töne ab.
 
 **Ursache:** Der Pygame-Build Ihres Systems beinhaltet keine Audiounterstützung oder SDL2
@@ -71,7 +103,7 @@ Aura funktioniert weiterhin ohne Ton – dies ist kein schwerwiegender Fehler.
 cat /tmp/aura_stderr.log | tail -30
 ```
 
-**Wenn Sie „Segmentierungsfehler“ oder „doppelt frei“ sehen:**
+**Wenn Sie `Segmentation Fault` oder `double free` sehen:**
 
 Dies ist ein bekanntes Problem auf Systemen mit glibc 2.43+ (CachyOS, neueres Arch).
 
@@ -122,11 +154,11 @@ Wayland-Komponisten.
 
 1. Öffnen Sie **Systemeinstellungen → Verknüpfungen → Benutzerdefinierte Verknüpfungen**
 2. Erstellen Sie eine neue Verknüpfung vom Typ **Befehl/URL**
-3. Stellen Sie den Befehl ein auf:
+3. Setzen Sie den Befehl auf:
    ```bash
    touch /tmp/sl5_record.trigger
    ```
-4. Weisen Sie Ihre bevorzugte Tastenkombination zu (z. B. „F9“ oder „Strg+Alt+Leertaste“)
+4. Weisen Sie Ihre bevorzugte Tastenkombination zu (z. B. `F9` oder `Ctrl+Alt+Space`)
 
 ### Option 2: dotool (Funktioniert auf jedem Wayland-Compositor)
 
@@ -199,12 +231,12 @@ cat log/languagetool_server.log | tail -20
 
 ## Problem: Aura bleibt im DEV_MODE hängen
 
-**Symptom:** Bei „DEV_MODE = 1“ bleibt Aura nach dem ersten Auslöser hängen und stoppt
+**Symptom:** Bei `DEV_MODE = 1` bleibt Aura nach dem ersten Auslöser hängen und stoppt
 antworten.
 
 **Ursache:** Ein hohes Protokollvolumen von mehreren Threads überlastet das Protokollierungssystem.
 
-**Fix:** Fügen Sie einen Protokollfilter in „config/filters/settings_local_log_filter.py“ hinzu:
+**Fix:** Fügen Sie einen Protokollfilter in `config/filters/settings_local_log_filter.py` hinzu:
 
 ```python
 LOG_ONLY = [
@@ -223,12 +255,12 @@ Speichern Sie die Datei – Aura lädt den Filter automatisch neu. Kein Neustart
 
 ## Problem: „plugins.zip“ wächst endlos / hohe CPU-Auslastung
 
-**Symptom:** 100 % CPU, Lüfter auf Hochtouren, „plugins.zip“ wächst ohne anzuhalten.
+**Symptom:** 100 % CPU, Lüfter auf Hochtouren, `plugins.zip` wächst ohne anzuhalten.
 
 **Ursache:** Der Secure Packer packt Dateien in einer Endlosschleife neu.
 
-**Fix:** Stellen Sie sicher, dass „.blob“- und „.zip“-Dateien vom Zeitstempelscan ausgeschlossen sind.
-Überprüfen Sie „scripts/py/func/secure_packer_lib.py“ in Zeile 86:
+**Fix:** Stellen Sie sicher, dass `.blob`- und `.zip`-Dateien vom Zeitstempelscan ausgeschlossen sind.
+Überprüfen Sie `scripts/py/func/secure_packer_lib.py` um Zeile 86:
 
 ```python
 if file.startswith('.') or file.endswith('.pyc') or file.endswith('.blob') or file.endswith('.zip'):
@@ -246,17 +278,17 @@ Wenn diese Zeile fehlt, fügen Sie sie hinzu.
 **Checkliste:**
 
 1. Ist die Regel in der richtigen Datei? (`FUZZY_MAP_pre.py` = vor LanguageTool,
-`FUZZY_MAP.py` = danach)
-2. Wird die Kartendatei gespeichert? Aura wird beim Speichern neu geladen – überprüfen Sie das Protokoll
-„Erfolgreich neu geladen“.
+   `FUZZY_MAP.py` = danach)
+2. Ist die Kartendatei gespeichert? Aura wird beim Speichern neu geladen – überprüfen Sie das Protokoll
+   `Successfully reloaded`.
 3. Stimmt das Muster mit dem überein, was Vosk tatsächlich transkribiert? Überprüfen Sie das Protokoll auf
-die rohe Transkription:
+   die rohe Transkription:
    ```bash
    grep "Yielding chunk" log/aura_engine.log | tail -5
    ```
-4. Ist „only_in_windows“ eingestellt und das falsche Fenster ist aktiv?
+4. Ist `only_in_windows` gesetzt und das falsche Fenster aktiv?
 5. Passt zuerst eine allgemeinere Regel? Regeln werden von oben nach unten verarbeitet –
-Stellen Sie spezifische Regeln vor allgemeine Regeln.
+   Stellen Sie spezifische Regeln vor allgemeine Regeln.
 
 ---
 

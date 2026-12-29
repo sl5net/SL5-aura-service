@@ -108,3 +108,4 @@ feat(dev): Implement robust unused-function checker
 feat: Greatly improve German git command recognition
 feat: Implement instant language switching via model preloading
 feat: Improve installation robustness and handle LT init error
+feat(monitoring): Add heartbeat watchdog with incident snapshots
