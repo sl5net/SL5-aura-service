@@ -1,3 +1,33 @@
+## Problem: Aura Stops Responding / Heartbeat Goes Stale
+
+**Symptom:** Aura was working, then stopped silently. No crash dialog, no obvious error.
+
+**Check heartbeat age:**
+```bash
+echo $(( $(date +%s) - $(cat /tmp/sl5_aura/aura_engine.heartbeat) ))
+```
+A value above 30 means the heartbeat is stale (Aura likely hung or died).
+
+**Check if the process is still running:**
+```bash
+pgrep -af aura_engine.py
+```
+
+**Automatic incident snapshots:**
+
+A watchdog checks the heartbeat every minute via cron. When it goes stale, a snapshot is saved automatically to `incidents/` (log tail, process status, memory, disk, uptime), keeping the last 10 incidents.
+```bash
+ls -la incidents/
+```
+
+**Restart if not running:**
+```bash
+scripts/restart_venv_and_run-server.sh
+```
+
+**Watchdog source:** `scripts/monitoring/heartbeat/watchdog_check.sh`
+
+
 # Troubleshooting SL5 Aura
 
 ## Quick Diagnosis
