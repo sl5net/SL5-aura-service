@@ -39,7 +39,7 @@ rm -f /tmp/sl5_aura/type_watcher.lock /tmp/sl5_aura/type_watcher_keep_alive.lock
 set -e
 
 
-HEARTBEAT_FILE="/tmp/$SCRIPT_firstName.heartbeat"
+HEARTBEAT_FILE="/tmp/sl5_aura/$SCRIPT_firstName.heartbeat"
 SCRIPT_TO_START="$SCRIPT_DIR/../$SCRIPT_firstName.py"
 MAX_STALE_SECONDS=5
 

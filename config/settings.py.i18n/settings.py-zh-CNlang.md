@@ -1,4 +1,4 @@
-> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../settings.md).*
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../settings.py.md).*
 
 # 配置/设置.py
 # ===============================================================================

@@ -191,3 +191,5 @@ settings
 orchestration/logs/
 orchestration/airflow.db
 .key
+incidents/
+scripts/monitoring/state/
