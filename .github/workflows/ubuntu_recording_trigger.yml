@@ -27,6 +27,9 @@ jobs:
 
 
       - name: Validate scripts/infra/requirements/requirements.txt syntax
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 -c "
           from pip._internal.req import parse_requirements
@@ -41,6 +44,9 @@ jobs:
       #    sudo apt-get install -y libgirepository-2.0-dev libcairo2-dev
 
       - name: Install system dependencies for PyGObject/pycairo build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           source setup/helpers/linux_mac/system_deps/system-deps-ubuntu.sh
           sudo apt-get update -y
@@ -48,6 +54,9 @@ jobs:
           
 
       - name: Test fresh install of scripts/infra/requirements/requirements.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 -m venv /tmp/test_venv
           /tmp/test_venv/bin/pip install -r scripts/infra/requirements/requirements.txt
@@ -67,10 +76,16 @@ jobs:
             ${{ runner.os }}-models-tools-
           
       - name: Update apt repositories
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: sudo apt-get update -y
 
       - name: Download assets if cache miss
         if: steps.assets-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           echo "--> Cache not found. Downloading assets from GitHub Release..."
           wget https://github.com/sl5net/SL5-aura-service/releases/download/v0.2.0.1/LanguageTool-6.6.zip
@@ -89,11 +104,17 @@ jobs:
         run: bash ./setup/linux_mac_setup.sh
 
       - name: Install Development Dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 -m pip install --upgrade pip
           .venv/bin/pip install -r scripts/infra/requirements/requirements-dev.txt
 
       - name: Run pre-commit hook (dry-run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get install -y unix2dos 2>/dev/null || true
           #mkdir -p .git/hooks
@@ -104,6 +125,9 @@ jobs:
 
 
       - name: Test Service Initialization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           echo "--> Starting service in background..."
           # Start service and redirect its stderr/stdout to a file for live monitoring
