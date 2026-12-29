@@ -412,7 +412,10 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                                dtype='int16', channels=1, device=device_id,
                                callback=audio_callback):
             logger.info(f"Dictation Session started. Initial timeout: {current_timeout}s.")
+
             graceful_shutdown_initiated = False
+            shutdown_initiated_time = None
+            session_was_wake_or_persistent = ENABLE_WAKE_WORD
             transcribe_audio_with_feedback._debug_count = 0
             while True:
                 try:
@@ -424,7 +427,9 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                         "/tmp")) / "sl5_aura" / "aura_vosk_listen_persistent.flag"
 
                     is_listen_persistent = listen_persistent_flag.exists()
-
+                    if is_listen_persistent:
+                        session_was_wake_or_persistent = True
+     
                     logger.debug(f"Loop Top | Active: {session_active_event.is_set()} | Time Since Activity: {time.time() - last_activity_time:.2f}s")
                     try:
 
@@ -555,14 +560,17 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
 
 
 
+
                         is_wake_phantom = (
                             (lambda t: _is_silence_phantom(
-                                t, time.time() - last_voice_time, wake_phantom_set
+                                t,
+                                (shutdown_initiated_time or time.time()) - last_voice_time,
+                                wake_phantom_set,
                             ))
-                            if (ENABLE_WAKE_WORD or is_listen_persistent)
-                            and not graceful_shutdown_initiated
+                            if session_was_wake_or_persistent
                             else None
                         )
+                        
                         if is_speech_finalized:
                             last_activity_time = time.time()
                             last_partial_text = ""
@@ -633,6 +641,7 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                         # --- ENDE DER ÄNDERUNG ---
 
                         last_activity_time = time.time()
+                        shutdown_initiated_time = last_activity_time
                         graceful_shutdown_initiated = True
 
                         if current_timeout > 2:
@@ -684,9 +693,15 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
 
     finally:
 
-        # The finally block remains as is.
         logger.info("Session has ended. Yielding final safety-net chunk.")
-
+    
         final_chunk = json.loads(recognizer.FinalResult())
-        if final_chunk.get('text').strip():
-            yield final_chunk.get('text')
+        final_text = (final_chunk.get('text') or '').strip()
+        if final_text:
+            silence_seconds = (shutdown_initiated_time or time.time()) - last_voice_time
+            if session_was_wake_or_persistent and _is_silence_phantom(
+                    final_text, silence_seconds, wake_phantom_set
+            ):
+                logger.debug(f"Filtered silence phantom final chunk: '{final_text}'")
+            else:
+                yield final_chunk.get('text')
