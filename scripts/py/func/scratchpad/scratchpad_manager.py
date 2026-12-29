@@ -33,6 +33,20 @@ _generation = 0
 
 
 
+def _restore_and_focus_pad(ref) -> None:
+    """Restore a minimized/hidden pad and raise it across X11, Windows, and macOS."""
+    ref.root.deiconify()
+    ref.root.update_idletasks()
+    ref.root.attributes("-topmost", False)
+    ref.root.attributes("-topmost", True)
+    ref.root.lift()
+    try:
+        ref.root.focus_force()
+    except tk.TclError:
+        pass
+    ref.text_area.focus_set()
+
+
 def _pad_alive_on_tk_thread() -> bool:
     """Must only be called from the Tk thread."""
     
@@ -118,10 +132,7 @@ def _append_locked(text: str, timeout: float) -> bool:
         try:
             if ref.root.winfo_exists():
                 ref.append_text(text)
-                ref.root.attributes("-topmost", True)
-                ref.root.lift()
-                ref.root.focus_force()
-                ref.text_area.focus_set()
+                _restore_and_focus_pad(ref)
                 result["ok"] = True
             else:
                 _log("append: target window no longer exists")
@@ -165,10 +176,7 @@ def deliver_text(text: str, server_url: str, language: str, timeout: float = 2.0
                         ref = _window_ref
                     if ref is not None:
                         ref.append_text(text)
-                        ref.root.attributes("-topmost", True)
-                        ref.root.lift()
-                        ref.root.focus_force()
-                        ref.text_area.focus_set()
+                        _restore_and_focus_pad(ref)
                         result["ok"] = True
                         return
                 _generation += 1
