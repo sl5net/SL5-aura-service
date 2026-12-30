@@ -21,11 +21,19 @@ if [ "$(id -u)" -eq 0 ] && [ "${CI:-}" != "true" ] && [ ! -f "/.dockerenv" ]; th
     exit 1
 fi
 
-# Verify system Python before calling pacman to detect partial-upgrade mismatches early
-if command -v python3 >/dev/null 2>&1 && ! python3 -c "import math, subprocess" >/dev/null 2>&1; then
-    echo "[ERROR] System python3 is broken (likely a partial upgrade / glibc mismatch)." >&2
-    echo "[INFO] Please run a full system upgrade first: sudo pacman -Syu" >&2
-    exit 1
+# Verify system Python to detect partial-upgrade mismatches early
+SYSTEM_PYTHON_OK=0
+if command -v python3 >/dev/null 2>&1 && python3 -c "import math, subprocess" >/dev/null 2>&1; then
+    SYSTEM_PYTHON_OK=1
+else
+    echo "[WARN] System python3 is missing or broken (likely a partial upgrade / glibc mismatch)." >&2
+    echo "[INFO] Recommended fix: sudo pacman -Syu" >&2
+    if command -v uv >/dev/null 2>&1; then
+        echo "[INFO] Continuing with uv-managed Python fallback." >&2
+    else
+        echo "[ERROR] uv is not available for fallback. Please fix system Python with: sudo pacman -Syu" >&2
+        exit 1
+    fi
 fi
 
 # Install only missing base packages to avoid unnecessary partial upgrades on Arch/Manjaro
@@ -54,14 +62,28 @@ set -e
 echo "--- Starting STT Setup for Manjaro/Arch Linux ---"
 
 # --- Python Virtual Environment ---
+if [ -d ".venv" ] && ! ./.venv/bin/python -c "import math, subprocess" >/dev/null 2>&1; then
+    echo "[WARN] Existing '.venv' Python is broken. Recreating virtual environment..." >&2
+    rm -rf ".venv"
+fi
+
 if [ ! -d ".venv" ]; then
-    echo "--> Creating Python virtual environment with system Python in './.venv'"
-    uv venv --python python3 .venv
+    if [ "$SYSTEM_PYTHON_OK" -eq 1 ]; then
+        echo "--> Creating Python virtual environment with system Python in './.venv'"
+        uv venv --python python3 .venv
+    else
+        echo "--> Creating Python 3.12 virtual environment with uv-managed Python in './.venv'"
+        uv venv --managed-python --python 3.12 .venv
+    fi
 else
     echo "--> Virtual environment already exists. Skipping creation."
 fi
 
-eval "$(./.venv/bin/python scripts/py/setup_config.py || python3 scripts/py/setup_config.py)"
+if [ "$SYSTEM_PYTHON_OK" -eq 1 ]; then
+    eval "$(./.venv/bin/python scripts/py/setup_config.py || python3 scripts/py/setup_config.py)"
+else
+    eval "$(./.venv/bin/python scripts/py/setup_config.py)"
+fi
 echo "LANG 1: $SELECTED_LANG | LANG 2: $SECOND_LANG | EXCLUDE_LANGUAGES: $EXCLUDE_LANGUAGES"
   
 
