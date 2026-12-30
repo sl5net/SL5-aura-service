@@ -8,9 +8,18 @@ set -e
 # Immediately terminate entire process group on single Ctrl+C
 trap 'echo -e "\n[INFO] Setup aborted by user."; kill 0 2>/dev/null; exit 130' INT TERM
 
-mkdir -p log/setup
-exec > >(tee -a "log/setup/linux_mac_setup.log") 2>&1
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PROJECT_ROOT=$(cd "${SCRIPT_DIR}/.." && pwd)
+
+if [ "$(id -u)" -eq 0 ] && [ "${CI:-}" != "true" ] && [ ! -f "/.dockerenv" ]; then
+    echo "[ERROR] Do not run this setup script with sudo/root." >&2
+    echo "[INFO] Run it as your normal user: ./setup/linux_mac_setup.sh" >&2
+    echo "[INFO] Child scripts call sudo internally only where required." >&2
+    exit 1
+fi
+
+mkdir -p "${PROJECT_ROOT}/log/setup"
+exec > >(tee -a "${PROJECT_ROOT}/log/setup/linux_mac_setup.log") 2>&1
 OS_TYPE=$(uname -s)
 
 SETUPS_DIR="${SCRIPT_DIR}/helpers/linux_mac/distros"
@@ -61,6 +70,11 @@ elif [ "${OS_TYPE}" = "Linux" ]; then
 else
     echo "[ERROR] Unsupported OS platform: ${OS_TYPE}"
     echo "[INFO] For Windows, please run: setup/windows11_setup.bat or setup/windows11_setup.ps1"
+    exit 1
+fi
+
+if [ ! -f "${TARGET}" ]; then
+    echo "[ERROR] Setup script not found: ${TARGET}" >&2
     exit 1
 fi
 
