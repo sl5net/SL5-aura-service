@@ -1,202 +1,311 @@
-# SL5 Aura 故障排除
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../TROUBLESHOOTING.md).*
 
-## 快速诊断
+□问题:Aura停止回应/心跳Goes Stale
 
-始终从这里开始：
+** 符号:** 奥拉在工作,然后默默地停止了. 没有崩溃对话框, 没有明显的错误 。
 
-__代码_块_0__
+** 检查心跳年龄:**
+```bash
+echo $(( $(date +%s) - $(cat /tmp/sl5_aura/aura_engine.heartbeat) ))
+```
+值超过30表示心跳停滞(奥拉可能挂起或死亡).
+
+** 检查进程是否还在运行:**
+```bash
+pgrep -af aura_engine.py
+```
+
+** 自动事件快照:**
+
+每分钟都有人检查心跳 当它停止时,一个快照会被自动保存到`incidents/`(log 尾巴,进程状态,内存,磁盘,上行时间),保留后十起事件.
+```bash
+ls -la incidents/
+```
+
+** 不运行则重新开始:**
+```bash
+scripts/restart_venv_and_run-server.sh
+```
+
+** 观察犬来源:** `scripts/monitoring/heartbeat/watchdog_check.sh`
+
+
+解决SL5 Aura的麻烦
+
+□快诊.
+
+从这里开始:
+
+```bash
+# Check the main log:
+tail -50 log/aura_engine.log
+
+# Is Aura running?
+pgrep -a -f aura_engine.py
+
+# Is the file watcher running?
+pgrep -a type_watcher
+```
 
 ---
 
-## 问题：Aura 无法启动
+□ 问题: 奥拉没有开始
 
-**症状：** 无启动声音，`pgrep` 中看不到进程。
+** 符号:** 没有启动声音,在`pgrep`中看不到进程.
 
-**检查日志：**
-__代码_块_1__
+** 检查日志:**
+```bash
+tail -30 log/aura_engine.log
+```
 
-**常见原因：**
+** 共同原因:**
 
-|日志中的错误 |修复 |
+QQ 日志错误
 |---|---|
-| `模块未找到错误` |再次运行安装脚本：`bash setup/manjaro_arch_setup.sh` |
-| `没有名为'objgraph'的模块` | `.venv` 已重新创建 — 重新安装：`pip install -r script/infra/requirements/requirements.txt` |
-| `地址已被使用` |终止旧进程：`pkill -9 -f aura_engine` |
-| `找不到模型` |重新运行安装程序以下载丢失的模型 |
-| `pygame.mixer 不可用` |请参阅下面的“启动时没有声音”|
+`ModuleNotFoundError` 再次运行设置脚本: `bash setup/manjaro_arch_setup.sh` QQ
+`No module named 'objgraph'` X`.venv`被再造出——再上架:`pip install -r scripts/infra/requirements/requirements.txt` XXXX
+`Address already in use` 杀旧过程:`pkill -9 -f aura_engine` |.
+`Model not found` 重新运行设置以下载缺失的模型 QQ
+`pygame.mixer not available` 请见下方"启动时无声".
 
 ---
 
-## 问题：启动时没有声音（pygame.mixer）
+□问题:启动时没有声音(pygame.mixer)
 
-**症状：** 有关“pygame.mixer”不可用的警告或错误。光环开始
-但不播放任何声音。
+** 符号:** 关于 `pygame.mixer` 的警告或错误不可用 。 奥拉开始
+但演奏没有声音。
 
-**原因：** 您系统的 pygame 版本不包含音频支持或 SDL2
-音频库丢失。
+** 因为:** 您系统的 pygame 构建不包括音频支持, 或 SDL2
+缺少音频库 。
 
-**修复 Arch/Manjaro：**
-__代码_块_2__
+** 关于拱门/马扎罗的Fix:**
+```bash
+sudo pacman -S sdl2_mixer
+pip install pygame-ce --upgrade
+```
 
-**在 Ubuntu/Debian 上修复：**
-__代码_块_3__
+** 关于Ubuntu/Debian的Fix:**
+```bash
+sudo apt install libsdl2-mixer-2.0-0
+pip install pygame-ce --upgrade
+```
 
-Aura 将在没有声音的情况下继续工作 — 这不是致命错误。
-
----
-
-## 问题：首次听写后 Aura 崩溃
-
-**症状：** 工作一次，然后悄无声息地消失。
-
-**检查标准错误：**
-__代码_块_4__
-
-**如果您看到“分段错误”或“双重释放”：**
-
-这是 glibc 2.43+（CachyOS、较新的 Arch）系统上的一个已知问题。
-
-__代码_块_5__
-
-如果安装了mimalloc，启动脚本会自动使用它。确认它处于活动状态 - 您应该在启动时看到以下内容：
-__代码_块_6__
+奥拉将继续没有声音地工作——这不是致命的错误.
 
 ---
 
-## 问题：触发键不起作用
+□问题:第一次独裁之后的Aura Crashes
 
-**症状：** 您按下热键但没有任何反应 - 没有声音，没有文本。
+** 符号:** 工作一次,然后无声地死去。
 
-**检查文件观察器是否正在运行：**
-__代码_块_7__
+** 检查标准:**
+```bash
+cat /tmp/aura_stderr.log | tail -30
+```
 
-如果没有出现任何内容，请重新启动 Aura：
-__代码_块_8__
+** 如果看到`Segmentation Fault`或`double free`:**
 
-**检查是否正在创建触发器文件：**
-__代码_块_9__
+这是已知的Glibc 2.43+系统的问题 (CachyOS,更新的Arch).
 
-如果该文件从未创建，则您的热键不起作用 - 见下文。
+```bash
+sudo pacman -S mimalloc
+```
 
----
-
-## 问题：热键在 Wayland 上不起作用
-
-**症状：** CopyQ 已安装并配置，但按热键却不起作用
-Wayland 会话中没有任何内容。
-
-**原因：** CopyQ 全局热键在 Wayland 上无法可靠工作，无需
-额外的配置。这会影响 KDE Plasma、GNOME 和其他
-韦兰合成器。
-
-### 选项 1：KDE 系统设置（推荐用于 KDE Plasma）
-
-1. 打开**系统设置→快捷方式→自定义快捷方式**
-2. 创建 **Command/URL** 类型的新快捷方式
-3. 将命令设置为：
-__代码_块_10__
-4. 指定您喜欢的组合键（例如“F9”或“Ctrl+Alt+Space”）
-
-### 选项 2：dotool（适用于任何 Wayland 合成器）
-
-__代码_块_11__
-
-然后使用桌面的快捷方式管理器运行：
-__代码_块_12__
-
-### 选项 3：ydotool
-
-__代码_块_13__
-
-然后配置您的快捷方式来运行：
-__代码_块_14__
-
-### 选项 4：GNOME（使用 dconf / GNOME 设置）
-
-1. 打开 **设置 → 键盘 → 自定义快捷键**
-2. 使用命令添加新的快捷方式：
-__代码_块_15__
-3. 指定组合键
-
-### 选项 5：CopyQ 与 Wayland 修复
-
-如果以以下方式启动，某些 Wayland 合成器允许 CopyQ 工作：
-__代码_块_16__
-
-这迫使 CopyQ 使用支持全局热键的 XWayland。
+imalloc如果安装,则会被起始脚本自动使用. 请确认它是否有效, 您应该在启动时看到 :
+```
+Info: Using mimalloc for improved memory management (/usr/lib/libmimalloc.so).
+```
 
 ---
 
-## 问题：文本出现但没有更正
+□ 有问题:触发键无所事事
 
-**症状：** 听写可以工作，但所有内容都保持小写，没有语法修复。
+** 符号:** 你按热键,但什么都没有发生——没有声音,没有文字.
 
-**检查LanguageTool是否正在运行：**
-__代码_块_17__
+** 检查文件监视器是否运行:**
+```bash
+pgrep -a type_watcher
+```
 
-如果返回错误，则 LanguageTool 未运行。光环应该启动它
-自动 — 检查日志中是否有与 LanguageTool 相关的错误：
+如果没有出现, 请重新启动 Aura :
+```bash
+./scripts/restart_venv_and_run-server.sh
+```
 
-__代码_块_18__
+** 检查是否正在创建触发文件 : **
+```bash
+ls -la /tmp/sl5_record.trigger
+```
 
-**检查LanguageTool日志：**
-__代码_块_19__
-
----
-
-## 问题：Aura 在 DEV_MODE 中挂起
-
-**症状：** 当“DEV_MODE = 1”时，Aura 在第一次触发后挂起并停止
-回应。
-
-**原因：** 来自多个线程的高日志量会导致日志系统超载。
-
-**修复：** 在`config/filters/settings_local_log_filter.py`中添加日志过滤器：
-
-__代码_块_20__
-
-保存文件 - Aura 自动重新加载过滤器。无需重新启动。
+如果文件从未创建, 您的热键无法工作 —— 见下文 。
 
 ---
 
-## 问题：plugins.zip 无限增长/CPU 占用过高
+□ 问题:热键不在Wayland上工作
 
-**症状：** CPU 100%，风扇全速运转，`plugins.zip`不断增长。
+** symptom:** CopyQ 已安装并配置,但按下热键确实
+韦兰会议上什么都没有
 
-**原因：** 安全加壳器正在无限循环中重新打包文件。
+** 因为:** CopyQ 全球热门在Wayland上不可靠
+额外配置。 这影响了 KDE Plasma, GNOME 和其他
+韦兰堆肥.
 
-**修复：** 确保“.blob”和“.zip”文件从时间戳扫描中排除。
-检查第 86 行附近的 `scripts/py/func/secure_packer_lib.py`：
+& #% 选项1: KDE 系统设置( 为 KDE Plasma 推荐)
 
-__代码_块_21__
+1. 打开 ** 系统设置 * 快捷键 * 自定义快捷键 **
+2. 创建新快捷键 **Command/URL**
+3. 将命令设定为 :
+   ```bash
+   touch /tmp/sl5_record.trigger
+   ```
+4. 指定您首选的密钥组合( 如 `F9` 或 `Ctrl+Alt+Space`)
 
-如果缺少此行，请添加它。
+备选2:工具(在任何Wayland堆肥上的工作)
+
+```bash
+# Install dotool:
+sudo pacman -S dotool        # Arch/Manjaro
+# or
+sudo apt install dotool      # Ubuntu (if available)
+```
+
+然后使用您的桌面快捷方式管理器来运行 :
+```bash
+touch /tmp/sl5_record.trigger
+```
+
+备选案文3:ydotool
+
+```bash
+sudo pacman -S ydotool
+sudo systemctl enable --now ydotool
+```
+
+然后配置要运行的快捷键 :
+```bash
+touch /tmp/sl5_record.trigger
+```
+
+QQ 选项 4: GNOME( 使用 dconf / GNOME 设置)
+
+1. 打开 ** 设置 → 键盘 → 自定义快捷键 **
+2. 添加命令的新快捷键 :
+   ```bash
+   touch /tmp/sl5_record.trigger
+   ```
+3. 指定密钥组合
+
+备选5:用Wayland修复复制Q
+
+一些Wayland堆肥器允许CopyQ工作,如果开始使用:
+```bash
+QT_QPA_PLATFORM=xcb copyq
+```
+
+这迫使 CopyQ 使用支持全球热键的 XWayland 。
 
 ---
 
-## 问题：规则未触发
+□ 问题:文本外观,但没有更正
 
-**症状：** 您口述触发短语，但规则不执行任何操作。
+** 符号:** 拼写是可行的,但一切都是小写,没有语法修正。
 
-**清单：**
+** 检查语言工具是否运行 : **
+```bash
+curl -s http://127.0.0.1:8082/v2/languages | head -5
+```
 
-1. 规则是否位于正确的文件中？ (`FUZZY_MAP_pre.py` = 在 LanguageTool 之前，
-`FUZZY_MAP.py` = 之后）
-2. 地图文件是否保存？保存时 Aura 会重新加载 — 检查日志
-‘重新加载成功’。
-3. 该模式与 Vosk 实际转录的内容相符吗？检查日志
-原始转录：
-__代码_块_22__
-4. 是否设置了“only_in_windows”并且激活了错误的窗口？
-5. 是否先匹配更通用的规则？规则是从上到下处理的 -
-将具体规则放在一般规则之前。
+如果返回出错, LanguageTools 未运行 。 Aura应该开始
+自动 – 检查日志中与语言工具相关的错误 :
+
+```bash
+grep -i "languagetool\|LT\|8082" log/aura_engine.log | tail -10
+```
+
+** 检查语言工具日志 : **
+```bash
+cat log/languagetool_server.log | tail -20
+```
 
 ---
 
-## 收集错误报告日志
+□问题:Aura挂在DEV MODE中
 
-报告问题时，请包括：
+** 符号:** 使用`DEV_MODE = 1`,Aura在第一个触发后挂起并停止
+反应
 
-__代码_块_23__
+** 因为:** 由多线程产生的高日志量使伐木系统超负荷.
 
-发布至：[GitHub Issues](https://github.com/sl5net/SL5-aura-service/issues)
+** 文件编号:** 在 `config/filters/settings_local_log_filter.py` 中添加日志过滤器 :
+
+```python
+LOG_ONLY = [
+    r"Successfully",
+    r"CRITICAL",
+    r"📢📢📢 #",
+    r"window_title",
+    r":st:",
+]
+LOG_EXCLUDE = []
+```
+
+保存文件——Aura自动重新装入过滤器. 不需要重启 。
+
+---
+
+□问题:插件.zip 无限地增长/ 高CPU
+
+**同声道:**100%的CPU,全速的粉丝,`plugins.zip`生长而未停止.
+
+** 因为:** 安全包装器正在以无限回路重新包装文件.
+
+** 文件编号:** 确保`.blob`和`.zip`文件被排除在时间戳扫描之外.
+请检查access-date=中的日期值 (帮助) `scripts/py/func/secure_packer_lib.py`绕行86号线:
+
+```python
+if file.startswith('.') or file.endswith('.pyc') or file.endswith('.blob') or file.endswith('.zip'):
+    continue
+```
+
+如果缺少此行,请添加.
+
+---
+
+□ 问题:规则不开火
+
+** 符号:** 你指使一个触发语 但规则一无所为
+
+** 核对清单:**
+
+1. 规则在正确的文件中? (`FUZZY_MAP_pre.py` = 语言工具之前,
+   `FUZZY_MAP.py` = 后).
+2. 地图文件已保存吗 ? Aura 重新装入保存时—— 检查日志
+   `Successfully reloaded`.
+3. 这个图案是否与沃斯克实际的译名相符? 检查日志为
+   原始记录:
+   ```bash
+   grep "Yielding chunk" log/aura_engine.log | tail -5
+   ```
+4. `only_in_windows`是否设定,错误的窗口是否激活?
+5. 一条比较通俗的规则是先匹配的吗? 规则从上到下处理。
+   将具体规则置于一般规则之前。
+
+---
+
+□ 收集错误报告日志
+
+在报告某一问题时,请包括:
+
+```bash
+# Last 100 lines of main log:
+tail -100 log/aura_engine.log
+
+# Crash output:
+cat /tmp/aura_stderr.log
+
+# System info:
+uname -a
+python3 --version
+```
+
+邮寄至:[GitHub Issues](https://github.com/sl5net/SL5-aura-service/issues)

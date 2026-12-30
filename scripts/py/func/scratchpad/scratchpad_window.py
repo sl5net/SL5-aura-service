@@ -19,6 +19,14 @@ from .scratchpad_state_io import load_scratchpad_state, save_scratchpad_state
 from .get_scratchpad_initial_lt_mode import (
     get_scratchpad_initial_lt_mode,
 )
+from .history import (
+    delete_history_entry,
+    find_similar_history,
+    get_hardware_profile,
+    get_latest_history_entry,
+    render_history_panel,
+    save_history_entry,
+)
 from .scratchpad_suggestions_panel import render_suggestions_panel
 from ..config.dynamic_settings import settings
 from ..gui.tk_root_manager import run_on_tk_thread
@@ -65,10 +73,15 @@ class ScratchpadWindow:
         )
         
         self._debounce_id: Optional[str] = None
+        self._history_debounce_id: Optional[str] = None
         self._analysis_generation = 0
+        self._history_generation = 0
+        self._history_enabled = bool(getattr(settings, "SCRATCHPAD_HISTORY_ENABLED", False))
+        self._history_profile = get_hardware_profile()
         self._shortcut_mode, self._enter_submits = load_scratchpad_state()
         self._suggestion_actions: list = []
         self._current_matches: list = []
+        self.history_panel = tk.Frame(root, bg="#1e1e1e")
 
         self.hint.config(
             text="Enter: Inject & Close | Esc: Discard" if self._enter_submits else "Ctrl+Enter: Inject & Close | Esc: Discard",
@@ -94,10 +107,12 @@ class ScratchpadWindow:
         with open("/tmp/aura_overlay_debug.log", "a") as f:
             f.write(f"tcl encoding system={self.root.tk.call('encoding', 'system')}\n")
             f.flush()
-            
+
         self.text_area.edit_modified(False)
-        
-        # Event-Bindings
+        if self._history_enabled:
+            self.refresh_history_suggestions()
+
+            # Event-Bindings
         self.text_area.bind("<<Modified>>", self._on_text_modified)
         self.text_area.bind("<KeyPress>", self._on_key_press)
         self.text_area.bind("<Control-BackSpace>", self._delete_word)
@@ -215,6 +230,8 @@ class ScratchpadWindow:
             self.refresh_analysis()
         else:
             self.text_area.edit_modified(False)
+        if self._history_enabled:
+            self.refresh_history_suggestions()
 
     def get_text(self) -> str:
         return self.text_area.get("1.0", "end-1c")
@@ -223,14 +240,110 @@ class ScratchpadWindow:
         if not self.text_area.edit_modified():
             return
         self.text_area.edit_modified(False)
-        
+
         if self._debounce_id is not None:
             self.root.after_cancel(self._debounce_id)
         self._debounce_id = self.root.after(1000, self._trigger_debounced_refresh)
 
+        if self._history_enabled:
+            if self._history_debounce_id is not None:
+                self.root.after_cancel(self._history_debounce_id)
+            delay_ms = 50 if not self.get_text().strip() else int(self._history_profile["debounce_ms"])
+            self._history_debounce_id = self.root.after(delay_ms, self._trigger_debounced_history)
+
     def _trigger_debounced_refresh(self) -> None:
         self._debounce_id = None
         self.refresh_analysis()
+
+    def _trigger_debounced_history(self) -> None:
+        self._history_debounce_id = None
+        self.refresh_history_suggestions()
+
+    def _compute_history_slot_limit(self, text: str) -> int:
+        if not text.strip():
+            return 1
+        win_h = self.root.winfo_height()
+        if win_h <= 1:
+            win_h = 480
+        try:
+            res = self.text_area.count("1.0", "end-1c", "displaylines")
+            display_lines = int(res[0]) if res else max(1, len(text.splitlines()))
+        except Exception:
+            display_lines = max(1, len(text.splitlines()))
+        used_ratio = (display_lines * 20) / max(1, win_h - 90)
+        if used_ratio > 0.55:
+            return 0
+        if used_ratio > 0.35:
+            return 1
+        return 3
+
+    def refresh_history_suggestions(self) -> None:
+        if not self._history_enabled:
+            return
+        self._history_generation += 1
+        gen = self._history_generation
+        text = self.get_text()
+        slot_limit = self._compute_history_slot_limit(text)
+        min_score = float(getattr(settings, "SCRATCHPAD_HISTORY_MIN_SIMILARITY", 55))
+        threading.Thread(
+            target=self._run_history_async,
+            args=(text, slot_limit, min_score, gen),
+            daemon=True,
+        ).start()
+
+    def _run_history_async(self, text: str, slot_limit: int, min_score: float, gen: int) -> None:
+        is_empty = not text.strip()
+        if slot_limit <= 0:
+            suggestions = []
+        elif is_empty:
+            latest = get_latest_history_entry()
+            suggestions = [latest] if latest else []
+        else:
+            suggestions = find_similar_history(
+                text,
+                limit=slot_limit,
+                min_score=min_score,
+                profile=self._history_profile,
+            )
+
+        if gen != self._history_generation:
+            return
+
+        def _apply_history_updates() -> None:
+            try:
+                if not self.root.winfo_exists():
+                    return
+                render_history_panel(
+                    self.history_panel,
+                    suggestions,
+                    self._on_apply_history_suggestion,
+                    self._on_delete_history_entry,
+                    is_empty_pad=is_empty,
+                )
+                if suggestions:
+                    self.history_panel.pack(
+                        side="bottom", fill="x", padx=8, pady=(0, 8), before=self.text_area
+                    )
+                else:
+                    self.history_panel.pack_forget()
+            except tk.TclError:
+                pass
+
+        run_on_tk_thread(_apply_history_updates)
+
+    def _on_apply_history_suggestion(self, text: str) -> None:
+        self.text_area.delete("1.0", "end")
+        self.text_area.insert("1.0", text)
+        self.text_area.mark_set(tk.INSERT, "end")
+        self.text_area.see("end")
+        self.text_area.edit_modified(False)
+        if get_scratchpad_initial_lt_mode(settings) != "skip":
+            self.refresh_analysis()
+        self.refresh_history_suggestions()
+
+    def _on_delete_history_entry(self, entry_id: int) -> None:
+        delete_history_entry(entry_id)
+        self.refresh_history_suggestions()
 
     def refresh_analysis(self) -> None:
         self._analysis_generation += 1
@@ -348,10 +461,14 @@ class ScratchpadWindow:
                 f.flush()
 
     def _on_accept(self) -> None:
+        final_text = self.get_text()
         with open("/tmp/aura_overlay_debug.log", "a") as f:
             f.write(f"_on_accept called, target_window_id={self.target_window_id}\n")
             f.flush()
-        inject_text_to_window(self.get_text(), self.target_window_id)
+        if self._history_enabled and final_text.strip():
+            max_entries = int(getattr(settings, "SCRATCHPAD_HISTORY_MAX_ENTRIES", 500))
+            save_history_entry(final_text, max_entries=max_entries)
+        inject_text_to_window(final_text, self.target_window_id)
         self.root.destroy()
         
         

@@ -345,10 +345,6 @@ LANGUAGETOOL_BASE_URL = f"http://127.0.0.1:{LANGUAGETOOL_PORT}"
 LANGUAGETOOL_CHECK_URL = f"{LANGUAGETOOL_BASE_URL}/v2/check"
 LANGUAGETOOL_RELATIVE_PATH = "LanguageTool-6.6/languagetool-server.jar"
 
-# Scratchpad Review Mode (Eloquent-style buffer with interactive corrections)
-# experimental (s, 11.9.'26 21:34 Fri)
-
-
 # Bypassed during AURA_SELF_TEST_RUNNING or CLI/test output_dir_override (works with DEV_MODE = 1)
 # Full-match rules in FUZZY_MAP_pre bypass Scratchpad and inject directly (e.g. commands/forms).
 # Normal dictation, FUZZY_MAP rules, and non-fullmatch text route to Scratchpad.
@@ -358,6 +354,12 @@ SCRATCHPAD_REVIEW_MODE_ENABLED = True
 
 # Initial LanguageTool mode for Scratchpad: "sync" | "async" | "skip"
 SCRATCHPAD_INITIAL_LT_MODE = "async"
+
+# Optional SQLite history suggestions in Scratchpad
+SCRATCHPAD_HISTORY_ENABLED = True
+# SCRATCHPAD_HISTORY_ENABLED = False
+SCRATCHPAD_HISTORY_MAX_ENTRIES = 500
+SCRATCHPAD_HISTORY_MIN_SIMILARITY = 55
 
 
 NOTIFY_SEND_PATH = "/usr/bin/notify-send"

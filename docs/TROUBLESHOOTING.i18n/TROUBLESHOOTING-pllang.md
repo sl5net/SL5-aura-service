@@ -1,10 +1,51 @@
-# Rozwiązywanie problemów z SL5 Aura
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../TROUBLESHOOTING.md).*
+
+# # Problem: Aura Stops Responding / Heartbeat Goes Stale
+
+* * Symptom: * Aura pracowała, a potem przestała po cichu. Żadnego okna awaryjnego, żadnego oczywistego błędu.
+
+* * Sprawdź wiek bicia serca: * *
+```bash
+echo $(( $(date +%s) - $(cat /tmp/sl5_aura/aura_engine.heartbeat) ))
+```
+Wartość powyżej 30 oznacza, że bicie serca jest nieregularne (Aura prawdopodobnie powieszony lub zmarł).
+
+* * Sprawdź, czy proces jest nadal uruchomiony: * *
+```bash
+pgrep -af aura_engine.py
+```
+
+* * Automatyczne migawki incydentów: * *
+
+Strażnik co minutę sprawdza bicie serca przez cron. Kiedy jest nieświeży, migawka jest zapisywana automatycznie do `incidents/` (log ogon, stan procesu, pamięć, dysk, czas trwania), zachowując ostatnie 10 zdarzeń.
+```bash
+ls -la incidents/
+```
+
+* * Przywróć jeśli nie uruchomisz: * *
+```bash
+scripts/restart_venv_and_run-server.sh
+```
+
+* * Źródło Watchdoga: * * `scripts/monitoring/heartbeat/watchdog_check.sh`
+
+
+# Troubleshooting SL5 Aura
 
 ## Szybka diagnoza
 
 Zawsze zaczynaj tutaj:
 
-__KOD_BLOKU_0__
+```bash
+# Check the main log:
+tail -50 log/aura_engine.log
+
+# Is Aura running?
+pgrep -a -f aura_engine.py
+
+# Is the file watcher running?
+pgrep -a type_watcher
+```
 
 ---
 
@@ -13,17 +54,19 @@ __KOD_BLOKU_0__
 **Objaw:** Brak dźwięku uruchamiania, brak widocznego procesu w `pgrep`.
 
 **Sprawdź dziennik:**
-__KOD_BLOKU_1__
+```bash
+tail -30 log/aura_engine.log
+```
 
 **Częste przyczyny:**
 
 | Błąd w logu | Napraw |
 |---|---|
 | `ModuleNotFoundError` | Uruchom ponownie skrypt instalacyjny: `bash setup/manjaro_arch_setup.sh` |
-| `Brak modułu o nazwie 'objgraph'` | Odtworzono plik .venv — zainstaluj ponownie: `pip install -r scripts/infra/requirements/requirements.txt` |
-| `Adres już używany` | Zabij stary proces: `pkill -9 -f aura_engine` |
-| `Nie znaleziono modelu` | Uruchom ponownie instalację, aby pobrać brakujące modele |
-| `pygame.mixer niedostępny` | Zobacz „Brak dźwięku podczas uruchamiania” poniżej |
+| `No module named 'objgraph'` | `.venv` został odtworzony — zainstaluj ponownie: `pip install -r scripts/infra/requirements/requirements.txt` |
+| `Address already in use` | Zabij stary proces: `pkill -9 -f aura_engine` |
+| `Model not found` | Uruchom ponownie instalację, aby pobrać brakujące modele |
+| `pygame.mixer not available` | Zobacz „Brak dźwięku podczas uruchamiania” poniżej |
 
 ---
 
@@ -35,11 +78,17 @@ ale nie odtwarza żadnych dźwięków.
 **Przyczyna:** Kompilacja pygame w Twoim systemie nie obsługuje dźwięku ani SDL2
 brakuje bibliotek audio.
 
-**Poprawka na Arch/Manjaro:**
-__KOD_BLOKU_2__
+**Poprawka w Arch/Manjaro:**
+```bash
+sudo pacman -S sdl2_mixer
+pip install pygame-ce --upgrade
+```
 
 **Poprawka w Ubuntu/Debianie:**
-__KOD_BLOKU_3__
+```bash
+sudo apt install libsdl2-mixer-2.0-0
+pip install pygame-ce --upgrade
+```
 
 Aura będzie nadal działać bez dźwięku — nie jest to błąd krytyczny.
 
@@ -50,16 +99,22 @@ Aura będzie nadal działać bez dźwięku — nie jest to błąd krytyczny.
 **Objaw:** Działa raz, a następnie cicho gaśnie.
 
 **Sprawdź stderr:**
-__KOD_BLOKU_4__
+```bash
+cat /tmp/aura_stderr.log | tail -30
+```
 
-**Jeśli widzisz „Błąd segmentacji” lub „Podwójnie wolne”:**
+**Jeśli widzisz `Segmentation Fault` lub `double free`:**
 
 Jest to znany problem w systemach z glibc 2.43+ (CachyOS, nowszy Arch).
 
-__KOD_BLOKU_5__
+```bash
+sudo pacman -S mimalloc
+```
 
 mimalloc jest automatycznie używany przez skrypt startowy, jeśli jest zainstalowany. Potwierdź, że jest aktywny — powinieneś zobaczyć to przy uruchomieniu:
-__KOD_BLOKU_6__
+```
+Info: Using mimalloc for improved memory management (/usr/lib/libmimalloc.so).
+```
 
 ---
 
@@ -68,13 +123,19 @@ __KOD_BLOKU_6__
 **Objaw:** Naciskasz klawisz skrótu, ale nic się nie dzieje — brak dźwięku, brak tekstu.
 
 **Sprawdź, czy przeglądarka plików jest uruchomiona:**
-__KOD_BLOKU_7__
+```bash
+pgrep -a type_watcher
+```
 
 Jeśli nic się nie pojawi, uruchom ponownie Aurę:
-__KOD_BLOKU_8__
+```bash
+./scripts/restart_venv_and_run-server.sh
+```
 
 **Sprawdź, czy tworzony jest plik wyzwalacza:**
-__KOD_BLOKU_9__
+```bash
+ls -la /tmp/sl5_record.trigger
+```
 
 Jeśli plik nigdy nie zostanie utworzony, oznacza to, że klawisz skrótu nie działa — patrz poniżej.
 
@@ -94,34 +155,52 @@ Kompozytorzy Waylanda.
 1. Otwórz **Ustawienia systemu → Skróty → Skróty niestandardowe**
 2. Utwórz nowy skrót typu **Polecenie/URL**
 3. Ustaw polecenie na:
-__KOD_BLOKU_10__
-4. Przypisz preferowaną kombinację klawiszy (np. `F9` lub `Ctrl+Alt+Spacja`)
+   ```bash
+   touch /tmp/sl5_record.trigger
+   ```
+4. Przypisz preferowaną kombinację klawiszy (np. `F9` lub `Ctrl+Alt+Space`)
 
 ### Opcja 2: dotool (działa na każdym kompozytorze Waylanda)
 
-__KOD_BLOKU_11__
+```bash
+# Install dotool:
+sudo pacman -S dotool        # Arch/Manjaro
+# or
+sudo apt install dotool      # Ubuntu (if available)
+```
 
 Następnie użyj menedżera skrótów na pulpicie, aby uruchomić:
-__KOD_BLOKU_12__
+```bash
+touch /tmp/sl5_record.trigger
+```
 
 ### Opcja 3: ydotool
 
-__KOD_BLOKU_13__
+```bash
+sudo pacman -S ydotool
+sudo systemctl enable --now ydotool
+```
 
 Następnie skonfiguruj skrót do uruchomienia:
-__KOD_BLOKU_14__
+```bash
+touch /tmp/sl5_record.trigger
+```
 
 ### Opcja 4: GNOME (przy użyciu ustawień dconf / GNOME)
 
 1. Otwórz **Ustawienia → Klawiatura → Skróty niestandardowe**
 2. Dodaj nowy skrót za pomocą polecenia:
-__KOD_BLOKU_15__
+   ```bash
+   touch /tmp/sl5_record.trigger
+   ```
 3. Przypisz kombinację klawiszy
 
 ### Opcja 5: CopyQ z poprawką Waylanda
 
 Niektóre kompozytorzy Waylanda umożliwiają działanie CopyQ, jeśli zostaną uruchomione z:
-__KOD_BLOKU_16__
+```bash
+QT_QPA_PLATFORM=xcb copyq
+```
 
 Zmusza to CopyQ do korzystania z XWayland, który obsługuje globalne skróty klawiszowe.
 
@@ -132,28 +211,43 @@ Zmusza to CopyQ do korzystania z XWayland, który obsługuje globalne skróty kl
 **Objaw:** Dyktowanie działa, ale wszystko pozostaje zapisane małymi literami, bez poprawek gramatycznych.
 
 **Sprawdź, czy LanguageTool jest uruchomiony:**
-__KOD_BLOKU_17__
+```bash
+curl -s http://127.0.0.1:8082/v2/languages | head -5
+```
 
 Jeśli zwróci błąd, oznacza to, że LanguageTool nie działa. Aura powinna to rozpocząć
 automatycznie — sprawdź dziennik pod kątem błędów związanych z LanguageTool:
 
-__KOD_BLOKU_18__
+```bash
+grep -i "languagetool\|LT\|8082" log/aura_engine.log | tail -10
+```
 
 **Sprawdź dziennik LanguageTool:**
-__KOD_BLOKU_19__
+```bash
+cat log/languagetool_server.log | tail -20
+```
 
 ---
 
 ## Problem: Aura zawiesza się w trybie DEV_MODE
 
-**Objaw:** Przy `DEV_MODE = 1`, Aura zawiesza się po pierwszym uruchomieniu i zatrzymuje się
+**Objaw:** W przypadku `DEV_MODE = 1` Aura zawiesza się po pierwszym uruchomieniu i zatrzymuje się
 odpowiadanie.
 
 **Przyczyna:** Duża liczba logów z wielu wątków przeciąża system rejestrowania.
 
 **Poprawka:** Dodaj filtr dziennika w `config/filters/settings_local_log_filter.py`:
 
-__KOD_BLOKU_20__
+```python
+LOG_ONLY = [
+    r"Successfully",
+    r"CRITICAL",
+    r"📢📢📢 #",
+    r"window_title",
+    r":st:",
+]
+LOG_EXCLUDE = []
+```
 
 Zapisz plik — Aura automatycznie przeładuje filtr. Nie ma potrzeby ponownego uruchamiania.
 
@@ -161,42 +255,57 @@ Zapisz plik — Aura automatycznie przeładuje filtr. Nie ma potrzeby ponownego 
 
 ## Problem: plik plugins.zip rośnie w nieskończoność / Wysoki procesor
 
-**Objaw:** 100% procesora, wentylatory pracują na pełnych obrotach, plik `plugins.zip` rośnie bez przerwy.
+**Objaw:** 100% procesora, wentylatory pracują na pełnych obrotach, `plugins.zip` rośnie bez przerwy.
 
 **Przyczyna:** Bezpieczny program pakujący przepakowuje pliki w nieskończonej pętli.
 
-**Poprawka:** Upewnij się, że pliki `.blob` i `.zip` są wykluczone ze skanowania sygnatury czasowej.
+**Poprawka:** Upewnij się, że pliki `.blob` i `.zip` są wykluczone ze skanowania znacznika czasu.
 Sprawdź `scripts/py/func/secure_packer_lib.py` wokół linii 86:
 
-__KOD_BLOKU_21__
+```python
+if file.startswith('.') or file.endswith('.pyc') or file.endswith('.blob') or file.endswith('.zip'):
+    continue
+```
 
 Jeśli brakuje tej linii, dodaj ją.
 
 ---
 
-## Problem: Reguły nie uruchamiają się
+# # Problem: zasady nie zwalniają
 
-**Objaw:** Dyktujesz frazę wyzwalającą, ale reguła nic nie daje.
+* * Symptom: * Dyktuje pan zdanie, ale zasada nic nie robi.
 
-**Lista kontrolna:**
+* * Lista kontrolna:
 
-1. Czy reguła znajduje się we właściwym pliku? (`FUZZY_MAP_pre.py` = przed LanguageTool,
-`FUZZY_MAP.py` = po)
-2. Czy plik mapy został zapisany? Aura ładuje się ponownie po zapisaniu — sprawdź dziennik
-`Załadowano ponownie pomyślnie`.
-3. Czy wzór odpowiada temu, co faktycznie transkrybuje Vosk? Sprawdź dziennik
-surowa transkrypcja:
-__KOD_BLOKU_22__
-4. Czy ustawiono opcję „tylko_w_oknach” i aktywne jest niewłaściwe okno?
-5. Czy najpierw dopasowuje się bardziej ogólną regułę? Reguły są przetwarzane od góry do dołu —
-przedkładać szczegółowe zasady nad ogólne.
+1. Czy reguła jest w odpowiednim pliku? (`FUZZY_MAP_pre.py` = przed LanguageTool,
+   `FUZZY_MAP.py` = po)
+2. Czy plik mapy został zapisany? Aura reloads on save - sprawdź dziennik
+   `Successfully reloaded`.
+3. Czy wzór pasuje do tego, co Vosk faktycznie transkrybuje? Sprawdź dziennik
+   transkrypcja surowa:
+   ```bash
+   grep "Yielding chunk" log/aura_engine.log | tail -5
+   ```
+4. Czy ustawiono `only_in_windows` i czy jest aktywne niewłaściwe okno?
+5. Czy bardziej ogólna zasada pasuje najpierw? Zasady są przetwarzane od góry do dołu -
+   stawiać szczególne zasady przed zasadami ogólnymi.
 
 ---
 
-## Zbieranie dzienników w celu raportowania błędów
+# # Zbieranie dzienników dla raportów błędów
 
-Zgłaszając problem, podaj:
+Przy zgłaszaniu danej kwestii proszę podać:
 
-__KOD_BLOKU_23__
+```bash
+# Last 100 lines of main log:
+tail -100 log/aura_engine.log
 
-Wyślij do: [GitHub Issues](https://github.com/sl5net/SL5-aura-service/issues)
+# Crash output:
+cat /tmp/aura_stderr.log
+
+# System info:
+uname -a
+python3 --version
+```
+
+Poczta do: [GitHub Issues](https://github.com/sl5net/SL5-aura-service/issues)

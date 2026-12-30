@@ -1,8 +1,40 @@
-# Solução de problemas do SL5 Aura
+> ℹ️ *This is a machine-translated document. In case of discrepancies, refer to the [original document](../TROUBLESHOOTING.md).*
 
-## Diagnóstico Rápido
+# # Problema: Aura pára de responder / batimentos cardíacos vai em vão
 
-Sempre comece aqui:
+** Sintoma: ** Aura estava a trabalhar, depois parou em silêncio. Sem diálogo de falha, sem erro óbvio.
+
+** Verificar a idade do batimento cardíaco: **
+```bash
+echo $(( $(date +%s) - $(cat /tmp/sl5_aura/aura_engine.heartbeat) ))
+```
+Um valor acima de 30 significa que o batimento cardíaco está velho (Aura provavelmente pendurado ou morto).
+
+** Verifique se o processo ainda está em execução:**
+```bash
+pgrep -af aura_engine.py
+```
+
+** Imagens automáticas de incidentes:**
+
+Um cão de guarda verifica o batimento cardíaco a cada minuto através do Cron. Quando ele fica velho, um instantâneo é salvo automaticamente para `incidents/` (tail log, status do processo, memória, disco, uptime), mantendo os últimos 10 incidentes.
+```bash
+ls -la incidents/
+```
+
+** Reiniciar se não estiver em execução:**
+```bash
+scripts/restart_venv_and_run-server.sh
+```
+
+** Fonte do cão de guarda:** `scripts/monitoring/heartbeat/watchdog_check.sh`
+
+
+# Resolução de problemas SL5 Aura
+
+# # Diagnóstico Rápido
+
+Comece sempre aqui:
 
 ```bash
 # Check the main log:
@@ -17,129 +49,119 @@ pgrep -a type_watcher
 
 ---
 
-## Problema: Aura não inicia
+# # Problema: Aura Não Começa
 
-**Sintoma:** Nenhum som de inicialização, nenhum processo visível em `pgrep`.
+** Sintoma: ** Nenhum som inicial, nenhum processo visível no `pgrep`.
 
-**Verifique o registro:**
+** Verifique o registo: **
 ```bash
 tail -30 log/aura_engine.log
 ```
 
-**Causas comuns:**
+** Causas comuns:**
 
-| Erro no registro | Correção |
+• Erro no log □ Corrigir
 |---|---|
-| `ModuleNotFoundError` | Execute o script de configuração novamente: `bash setup/manjaro_arch_setup.sh` |
-| `Nenhum módulo chamado 'objgraph'` | `.venv` foi recriado - reinstalação: `pip install -r scripts/infra/requirements/requirements.txt` |
-| `Endereço já em uso` | Elimine o processo antigo: `pkill -9 -f aura_engine` |
-| `Modelo não encontrado` | Execute novamente a configuração para baixar modelos ausentes |
-| `pygame.mixer não disponível` | Consulte "Sem som na inicialização" abaixo |
+* `ModuleNotFoundError` * Executar script de configuração novamente: `bash setup/manjaro_arch_setup.sh` *
+`No module named 'objgraph'` `.venv` foi recriado — reinstalação: `pip install -r scripts/infra/requirements/requirements.txt`
+; `Address already in use` ; Matar processo antigo : `pkill -9 -f aura_engine`
+□ `Model not found` □ Re-run setup to download missing models
+`pygame.mixer not available` Veja abaixo "No Sound on Startup"
 
 ---
 
-## Problema: Sem som na inicialização (pygame.mixer)
+# # # Problema: Sem som na inicialização (pygame.mixer)
 
-**Sintoma:** Aviso ou erro sobre `pygame.mixer` não disponível. Aura começa
-mas não reproduz sons.
+** Sintoma: ** Aviso ou erro sobre `pygame.mixer` não disponível. Aura começa
+mas não toca sons.
 
-**Causa:** A versão pygame do seu sistema não inclui suporte de áudio ou SDL2
-faltam bibliotecas de áudio.
+**Causa:** A compilação de pigames do seu sistema não inclui suporte de áudio ou SDL2
+Faltam bibliotecas de áudio.
 
-**Correção no Arch/Manjaro:**
+**Fix on Arch/Manjaro:**
 ```bash
 sudo pacman -S sdl2_mixer
 pip install pygame-ce --upgrade
 ```
 
-**Correção no Ubuntu/Debian:**
-__CODE_BLOCO_3__
-
-Aura continuará a funcionar sem som – este não é um erro fatal.
-
----
-
-## Problema: Aura trava após o primeiro ditado
-
-**Sintoma:** Funciona uma vez e depois morre silenciosamente.
-
-**Verifique stderr:**
+**Fix on Ubuntu/Debian:**
 ```bash
 sudo apt install libsdl2-mixer-2.0-0
 pip install pygame-ce --upgrade
 ```
 
-**Se você vir `Segmentation Fault` ou `double free`:**
+Aura continuará a trabalhar sem som — este não é um erro fatal.
 
-Este é um problema conhecido em sistemas com glibc 2.43+ (CachyOS, Arch mais recente).
+---
 
-__CODE_BLOCO_5__
+# # Problema: Aura bate após a primeira ditação
 
-mimalloc é usado automaticamente pelo script de início, se instalado. Confirme se está ativo – você deverá ver isto na inicialização:
+** Sintoma: ** Trabalha uma vez e depois morre em silêncio.
+
+** Verificar stderr: **
 ```bash
 cat /tmp/aura_stderr.log | tail -30
 ```
 
----
+** Se vir `Segmentation Fault` ou `double free`:**
 
-## Problema: a chave de gatilho não faz nada
+Este é um problema conhecido em sistemas com glibc 2.43+ (CachyOS, novo Arco).
 
-**Sintoma:** Você pressiona a tecla de atalho, mas nada acontece: nenhum som, nenhum texto.
-
-**Verifique se o inspetor de arquivos está em execução:**
 ```bash
 sudo pacman -S mimalloc
 ```
 
-Se nada aparecer, reinicie o Aura:
+mimalloc é usado automaticamente pelo script inicial se instalado. Confirme se está ativo — você deve ver isso na inicialização:
 ```
 Info: Using mimalloc for improved memory management (/usr/lib/libmimalloc.so).
 ```
 
-**Verifique se o arquivo acionador está sendo criado:**
-__CODE_BLOCO_9__
-
-Se o arquivo nunca for criado, sua tecla de atalho não está funcionando – veja abaixo.
-
 ---
 
-## Problema: a tecla de atalho não funciona no Wayland
+# # Problema: Chave do gatilho não faz nada
 
-**Sintoma:** CopyQ está instalado e configurado, mas pressionar a tecla de atalho não
-nada em uma sessão de Wayland.
+** Sintoma: ** Você aperta a tecla de atalho, mas nada acontece — nenhum som, nenhum texto.
 
-**Causa:** As teclas de atalho globais do CopyQ não funcionam de maneira confiável no Wayland sem
-configuração adicional. Isso afeta o KDE Plasma, GNOME e outros
-Compositores Wayland.
-
-### Opção 1: Configurações do sistema KDE (recomendado para KDE Plasma)
-
-1. Abra **Configurações do sistema → Atalhos → Atalhos personalizados**
-2. Crie um novo atalho do tipo **Command/URL**
-3. Defina o comando para:
+** Verifique se o observador de arquivos está em execução:**
 ```bash
 pgrep -a type_watcher
 ```
-4. Atribua sua combinação de teclas preferida (por exemplo, `F9` ou `Ctrl+Alt+Space`)
 
-### Opção 2: dotool (Funciona em qualquer compositor Wayland)
-
+Se nada aparecer, reinicie Aura:
 ```bash
 ./scripts/restart_venv_and_run-server.sh
 ```
 
-Em seguida, use o gerenciador de atalhos da sua área de trabalho para executar:
+** Verifique se o arquivo gatilho está sendo criado:**
 ```bash
 ls -la /tmp/sl5_record.trigger
 ```
 
-### Opção 3: ydotool
+Se o arquivo nunca for criado, sua tecla de atalho não está funcionando — veja abaixo.
 
+---
+
+# # Problema: tecla de atalho não trabalhando em Wayland
+
+**Symptom:** CopyQ está instalado e configurado, mas pressionando a tecla de atalho faz
+Nada numa sessão do Wayland.
+
+**Causa:** As teclas de atalho globais do CopyQ não funcionam de forma confiável em Wayland sem
+configuração adicional. Isto afecta o KDE Plasma, o GNOME e outros
+Compositores Wayland.
+
+## # Opção 1: Configurações do Sistema do KDE (Recomendado para o Plasma do KDE)
+
+1. Abrir ** Configurações do sistema → Atalhos → Atalhos personalizados **
+2. Criar um novo atalho do tipo **Command/URL**
+3. Definir o comando como:
    ```bash
    touch /tmp/sl5_record.trigger
    ```
+4. Atribuir a sua combinação de teclas preferida (por exemplo, `F9` ou `Ctrl+Alt+Space`)
 
-Em seguida, configure seu atalho para executar:
+Opção 2: dotool (Funciona em qualquer compositor Wayland)
+
 ```bash
 # Install dotool:
 sudo pacman -S dotool        # Arch/Manjaro
@@ -147,108 +169,74 @@ sudo pacman -S dotool        # Arch/Manjaro
 sudo apt install dotool      # Ubuntu (if available)
 ```
 
-### Opção 4: GNOME (usando configurações dconf / GNOME)
-
-1. Abra **Configurações → Teclado → Atalhos personalizados**
-2. Adicione um novo atalho com o comando:
+Em seguida, use o gerenciador de atalhos do seu desktop para executar:
 ```bash
 touch /tmp/sl5_record.trigger
 ```
-3. Atribua uma combinação de teclas
 
-### Opção 5: CopyQ com correção do Wayland
+Opção 3: ydotool
 
-Alguns compositores Wayland permitem que o CopyQ funcione se iniciado com:
 ```bash
 sudo pacman -S ydotool
 sudo systemctl enable --now ydotool
 ```
 
-Isso força o CopyQ a usar o XWayland, que oferece suporte a teclas de atalho globais.
-
----
-
-## Problema: o texto aparece, mas sem correções
-
-**Sintoma:** O ditado funciona, mas tudo permanece em letras minúsculas, sem correções gramaticais.
-
-**Verifique se o LanguageTool está em execução:**
+Em seguida, configure seu atalho para executar:
 ```bash
 touch /tmp/sl5_record.trigger
 ```
 
-Se isso retornar um erro, o LanguageTool não está em execução. Aura deveria começar
-automaticamente — verifique o log em busca de erros relacionados ao LanguageTool:
+## # Opção 4: GNOME (usando configurações dconf / GNOME)
 
+1. Abrir **Configurações → Teclado → Atalhos personalizados **
+2. Adicionar um novo atalho com o comando:
    ```bash
    touch /tmp/sl5_record.trigger
    ```
+3. Atribuir uma combinação de teclas
 
-**Verifique o registro do LanguageTool:**
+Opção 5: CopyQ com correção Wayland
+
+Alguns compositores Wayland permitem que o CopyQ funcione se iniciado com:
 ```bash
 QT_QPA_PLATFORM=xcb copyq
 ```
 
+Isso força o CopyQ a usar o XWayland, que suporta teclas de atalho globais.
+
 ---
 
-## Problema: Aura trava em DEV_MODE
+# # Problema: O texto aparece mas sem correções
 
-**Sintoma:** Com `DEV_MODE = 1`, o Aura trava após o primeiro disparo e para
-respondendo.
+** Sintoma: ** Ditação funciona, mas tudo permanece minúscula, sem correções gramaticais.
 
-**Causa:** O alto volume de log de vários threads sobrecarrega o sistema de log.
-
-**Correção:** Adicione um filtro de log em `config/filters/settings_local_log_filter.py`:
-
+** Verifique se a ferramenta de linguagem está em execução:**
 ```bash
 curl -s http://127.0.0.1:8082/v2/languages | head -5
 ```
 
-Salve o arquivo — o Aura recarrega o filtro automaticamente. Não é necessário reiniciar.
-
----
-
-## Problema: plugins.zip cresce infinitamente/alta CPU
-
-**Sintoma:** CPU 100%, ventiladores em velocidade máxima, `plugins.zip` cresce sem parar.
-
-**Causa:** O empacotador seguro está reempacotando os arquivos em um loop infinito.
-
-**Correção:** Certifique-se de que os arquivos `.blob` e `.zip` sejam excluídos da verificação de carimbo de data/hora.
-Verifique `scripts/py/func/secure_packer_lib.py` na linha 86:
+Se isto retornar um erro, o Linguagem não está sendo executado. Aura deve começar.
+automaticamente — verifique o registro de erros relacionados ao LanguageTool:
 
 ```bash
 grep -i "languagetool\|LT\|8082" log/aura_engine.log | tail -10
 ```
 
-Se esta linha estiver faltando, adicione-a.
-
----
-
-## Problema: regras não são acionadas
-
-**Sintoma:** Você dita uma frase-gatilho, mas a regra não faz nada.
-
-**Lista de verificação:**
-
-1. A regra está no arquivo correto? (`FUZZY_MAP_pre.py` = antes do LanguageTool,
-`FUZZY_MAP.py` = depois)
-2. O arquivo do mapa foi salvo? Aura recarrega ao salvar – verifique o log para
-`Recarregado com sucesso`.
-3. O padrão corresponde ao que Vosk realmente transcreve? Verifique o registro para
-a transcrição bruta:
+** Verificar o log da ferramenta de idioma:**
 ```bash
 cat log/languagetool_server.log | tail -20
 ```
-4. `only_in_windows` está definido e a janela errada está ativa?
-5. Uma regra mais geral corresponde primeiro? As regras são processadas de cima para baixo -
-colocar regras específicas antes das gerais.
 
 ---
 
-## Coletando logs para relatórios de bugs
+# # Problema: Aura está em DEV MODE
 
-Ao relatar um problema, inclua:
+** Sintoma: ** Com `DEV_MODE = 1`, Aura pendura após o primeiro gatilho e pára
+A responder.
+
+**Causa:** Alto volume de log de múltiplos threads sobrecarrega o sistema de registro.
+
+**Fix:** Adicionar um filtro de log no `config/filters/settings_local_log_filter.py`:
 
 ```python
 LOG_ONLY = [
@@ -261,4 +249,63 @@ LOG_ONLY = [
 LOG_EXCLUDE = []
 ```
 
-Postar em: [GitHub Issues](https://github.com/sl5net/SL5-aura-service/issues)
+Salve o arquivo — Aura recarrega o filtro automaticamente. Não é necessário reiniciar.
+
+---
+
+# # Problema: plugins.zip Cresce infinitamente / CPU alta
+
+**Symptom:** 100% CPU, ventiladores em velocidade máxima, `plugins.zip` cresce sem parar.
+
+**Causa:** O empacotador seguro está reembalando arquivos em um loop infinito.
+
+**Fix:** Certifique-se de arquivos `.blob` e `.zip` estão excluídos da digitalização timestamp.
+Verifique `scripts/py/func/secure_packer_lib.py` em torno da linha 86:
+
+```python
+if file.startswith('.') or file.endswith('.pyc') or file.endswith('.blob') or file.endswith('.zip'):
+    continue
+```
+
+Se esta linha está faltando, adicione-a.
+
+---
+
+# # Problema: Regras Não Disparando
+
+** Sintoma: ** Você dita uma frase de gatilho mas a regra não faz nada.
+
+** Lista de verificação: **
+
+1. A regra está no arquivo correto? (`FUZZY_MAP_pre.py` = antes da ferramenta de linguagem,
+   `FUZZY_MAP.py` = após)
+2. O ficheiro do mapa está gravado? Aura recarrega ao salvar — verifique o registro
+   `Successfully reloaded`.
+3. O padrão corresponde ao que o Vosk realmente transcreve? Verificar o registo
+   A transcrição em bruto:
+   ```bash
+   grep "Yielding chunk" log/aura_engine.log | tail -5
+   ```
+4. O `only_in_windows` está definido e a janela errada está ativa?
+5. Será que uma regra mais geral combina primeiro? As regras são processadas de cima a baixo —
+   colocar regras específicas antes das regras gerais.
+
+---
+
+# # Coletando Registros para Relatórios de Erros
+
+Ao comunicar um problema, incluir:
+
+```bash
+# Last 100 lines of main log:
+tail -100 log/aura_engine.log
+
+# Crash output:
+cat /tmp/aura_stderr.log
+
+# System info:
+uname -a
+python3 --version
+```
+
+Post para: [GitHub Issues](https://github.com/sl5net/SL5-aura-service/issues)
