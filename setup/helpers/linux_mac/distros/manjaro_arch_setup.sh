@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# setup/manjaro_arch_setup.sh
+# setup/helpers/linux_mac/distros/manjaro_arch_setup.sh
 # Run this setup script from the project's root directory.
 #
 
@@ -14,7 +14,32 @@ if [ ! -f "scripts/infra/requirements/requirements.txt" ]; then
     exit 1
 fi
 
-sudo pacman -S --noconfirm --needed base-devel python python-pip uv gobject-introspection cairo
+if [ "$(id -u)" -eq 0 ] && [ "${CI:-}" != "true" ] && [ ! -f "/.dockerenv" ]; then
+    echo "[ERROR] Do not run this setup script with sudo/root." >&2
+    echo "[INFO] Run it as your normal user: ./setup/linux_mac_setup.sh" >&2
+    echo "[INFO] The script calls sudo internally only where required." >&2
+    exit 1
+fi
+
+# Verify system Python before calling pacman to detect partial-upgrade mismatches early
+if command -v python3 >/dev/null 2>&1 && ! python3 -c "import math, subprocess" >/dev/null 2>&1; then
+    echo "[ERROR] System python3 is broken (likely a partial upgrade / glibc mismatch)." >&2
+    echo "[INFO] Please run a full system upgrade first: sudo pacman -Syu" >&2
+    exit 1
+fi
+
+# Install only missing base packages to avoid unnecessary partial upgrades on Arch/Manjaro
+MISSING_BASE_PKGS=()
+for pkg in base-devel python python-pip uv gobject-introspection cairo; do
+    if ! pacman -Q "$pkg" >/dev/null 2>&1; then
+        MISSING_BASE_PKGS+=("$pkg")
+    fi
+done
+if [ "${#MISSING_BASE_PKGS[@]}" -gt 0 ]; then
+    echo "[INFO] Missing base packages: ${MISSING_BASE_PKGS[*]}"
+    echo "[WARN] On Arch/Manjaro, run 'sudo pacman -Syu' before installing packages to avoid partial upgrades."
+    sudo pacman -S --noconfirm --needed "${MISSING_BASE_PKGS[@]}"
+fi
 
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
@@ -68,8 +93,22 @@ sudo pacman -S --noconfirm --needed sdl2 sdl2_mixer sdl2_ttf sdl2_image
 
 
 # --- 3. Python Requirements ---
-echo "--> Installing Python requirements into the virtual environment"
-uv pip install --python .venv/bin/python -r scripts/infra/requirements/requirements.txt
+     #DNS_OK=0
+     #for attempt in 1 2 3; do
+     #    if getent hosts pypi.org >/dev/null 2>&1; then
+     #        DNS_OK=1
+     #        break
+     #    fi
+     #    echo "[WARN] Cannot resolve pypi.org (attempt $attempt/3). Retrying in 2s..." >&2
+     #    sleep 2
+     #done
+     #if [ "$DNS_OK" -eq 0 ]; then
+     #    echo "[ERROR] Network/DNS error: unable to resolve pypi.org." >&2
+     #    echo "[INFO] Check your internet connection/DNS and re-run setup." >&2
+     #    exit 1
+     #fi
+     #echo "--> Installing Python requirements into the virtual environment"
+     #uv pip install --python .venv/bin/python -r scripts/infra/requirements/requirements.txt
 # --- 4. Project Structure and Configuration ---
 echo "--> Setting up project directories and initial files…"
 # THIS IS THE KEY CHANGE. We call the Python script and pass the current

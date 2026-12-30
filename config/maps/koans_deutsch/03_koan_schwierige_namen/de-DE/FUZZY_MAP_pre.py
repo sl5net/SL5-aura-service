@@ -27,7 +27,7 @@ FUZZY_MAP_pre = [
 
 
     # EXAMPLE: Tante
-    ('Tante Emmelie', r'^(Tante|tandy|Und|an der|and in|und wie) (Emmelie|emil\w*|Amélie|vivien)*$'),
+    # ('Tante Emmelie', r'^(Tante|tandy|Und|an der|and in|und wie) (Emmelie|emil\w*|Amélie|vivien)*$'),
 
 
     # Exakter Match (präzise aber fragil):
