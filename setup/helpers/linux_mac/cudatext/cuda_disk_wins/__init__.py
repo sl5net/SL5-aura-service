@@ -140,7 +140,15 @@ class Command:
             pass
 
     def _scan_all(self, initial=False):
-        for h in ed_handles():
+        handles = list(ed_handles())
+        tag = "initial" if initial else "timer"
+        logged = getattr(self, "_scan_logged", set())
+        if tag not in logged:
+            logged.add(tag)
+            self._scan_logged = logged
+            names = [_safe_get_filename(Editor(h)) for h in handles]
+            _log(f"_scan_all ({tag}) handles={handles} names={names!r}")
+        for h in handles:
             e = Editor(h)
             fn = _safe_get_filename(e)
             if not fn or fn == '?':
@@ -148,8 +156,8 @@ class Command:
 
             try:
                 disk_mtime = os.path.getmtime(fn)
-            except OSError:
-                # file deleted/unavailable right now - just skip
+            except OSError as ex:
+                _log(f"getmtime OSError for {fn!r}: {ex}")
                 continue
 
             known = self.mtimes.get(fn)
