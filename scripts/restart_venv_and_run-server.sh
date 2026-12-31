@@ -76,12 +76,32 @@ else
     find . -type d -name "__pycache__" -prune -exec rm -rf {} +
     find . -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
 
-    python3 -m venv .venv
-    source .venv/bin/activate
+    if [ "$detected_os" = "windows" ]; then
+        VENV_ACTIVATE="$SL5NET_AURA_PROJECT_ROOT/.venv/Scripts/activate"
+        VENV_PYTHON="$SL5NET_AURA_PROJECT_ROOT/.venv/Scripts/python.exe"
+    else
+        VENV_ACTIVATE="$SL5NET_AURA_PROJECT_ROOT/.venv/bin/activate"
+        VENV_PYTHON="$SL5NET_AURA_PROJECT_ROOT/.venv/bin/python"
+    fi
+
+    if [ ! -x "$VENV_PYTHON" ]; then
+        if command -v uv >/dev/null 2>&1; then
+            if command -v python3 >/dev/null 2>&1 && python3 -c "import math, subprocess" >/dev/null 2>&1; then
+                uv venv --python python3 .venv
+            else
+                uv venv --managed-python --python 3.12 .venv
+            fi
+        else
+            python3 -m venv .venv
+        fi
+    fi
+
+    [ -f "$VENV_ACTIVATE" ] && source "$VENV_ACTIVATE"
     end_aura_enginePY="$SL5NET_AURA_PROJECT_ROOT/scripts/py/end_aura_engine.py"
     echo end_aura_enginePY=$end_aura_enginePY
-#    python3 "$end_aura_enginePY" &
-    "$SL5NET_AURA_PROJECT_ROOT/.venv/bin/python3" "$end_aura_enginePY"
+    if [ -x "$VENV_PYTHON" ]; then
+        "$VENV_PYTHON" "$end_aura_enginePY"
+    fi
 
 
 

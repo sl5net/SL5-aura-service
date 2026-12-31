@@ -25,6 +25,7 @@ def end_service_script(service_name: str, exclude_pid: Optional[int] = None) -> 
             _kill_single_process(proc, service_name)    
     
 if __name__ == '__main__':
+    import os
     service_name = 'aura_engine.py'
-    end_service_script(service_name)
+    end_service_script(service_name, exclude_pid=os.getpid())
 

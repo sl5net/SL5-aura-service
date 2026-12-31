@@ -67,6 +67,7 @@ Write-Host "[INFO] Stopping running Aura processes..."
 Stop-Process -Name "aura_engine" -Force -ErrorAction SilentlyContinue
 
 Write-Host "[INFO] Removing autostart configurations..."
+
 if ($env:APPDATA) {
     $BatFile = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Startup\aura_engine.bat"
     if (Test-Path $BatFile) {
@@ -86,7 +87,7 @@ if (-not $KeepMaps -and (Test-Path $MapsDir)) {
     }
 }
 
-Write-Host "[INFO] Removing application files and virtual environments..."
+Write-Host "[INFO] Removing application files and virtual environments…"
 $ParentName = Split-Path (Split-Path $ProjectRoot -Parent) -Leaf
 $RepoName = Split-Path $ProjectRoot -Leaf
 if ($Purge -and $ParentName -eq "opt" -and $RepoName -eq "sl5-aura-service") {

@@ -1,6 +1,16 @@
+
+import os
 import shutil
 import subprocess
 import sys
+
+
+def _is_wayland_session() -> bool:
+    return (
+        os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland"
+        or bool(os.environ.get("WAYLAND_DISPLAY"))
+    )
+
 from typing import Any, Dict, List, Optional
 import requests
 
@@ -64,6 +74,8 @@ def get_active_window_id() -> Optional[str]:
     """
     try:
         if sys.platform.startswith("linux"):
+            if _is_wayland_session():
+                return None
             if shutil.which("xdotool"):
                 out = subprocess.check_output(
                     ["xdotool", "getactivewindow"],
