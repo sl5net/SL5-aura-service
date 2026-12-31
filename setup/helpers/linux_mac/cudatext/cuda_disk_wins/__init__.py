@@ -86,6 +86,7 @@ class Command:
         self._scan_all(initial=True)
 
     def on_start2(self, ed_self=None):
+        _log("on_start2 event")
         timer_proc(TIMER_START, 'module=cuda_disk_wins;cmd=on_timer;', TIMER_INTERVAL)
         self._scan_all(initial=True)
 
@@ -104,6 +105,9 @@ class Command:
             self._remember(fn)
 
     def on_timer(self, tag='', info=''):
+        if not getattr(self, '_timer_logged', False):
+            _log("on_timer first tick")
+            self._timer_logged = True
         if self.enabled:
             self._scan_all()
 
@@ -151,6 +155,7 @@ class Command:
             known = self.mtimes.get(fn)
             if known is None:
                 self.mtimes[fn] = disk_mtime
+                _log(f"Tracking file: {fn} (mtime={disk_mtime})")
                 continue
 
             if disk_mtime > known + 0.001:
