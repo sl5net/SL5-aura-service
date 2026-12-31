@@ -366,6 +366,7 @@ sed -i '/^tqdm/d' scripts/infra/requirements/requirements.txt
 
 sed -i '/^colorama/d' scripts/infra/requirements/requirements.txt
 sed -i '/^pillow/Id' scripts/infra/requirements/requirements.txt
+sed -i '/^rapidfuzz/Id' scripts/infra/requirements/requirements.txt
 
 # Re-add them with loose versioning
 echo "numpy<2.4" >> scripts/infra/requirements/requirements.txt
@@ -373,6 +374,7 @@ echo "psutil>=7.0.0" >> scripts/infra/requirements/requirements.txt
 echo "requests>=2.28.0" >> scripts/infra/requirements/requirements.txt
 echo "tqdm>=4.60.0" >> scripts/infra/requirements/requirements.txt
 echo "colorama>=0.4.0" >> scripts/infra/requirements/requirements.txt
+echo "rapidfuzz>=3.0.0,<4.0.0" >> scripts/infra/requirements/requirements.txt
 echo "pygame-ce" >> scripts/infra/requirements/requirements.txt
 
 # C) PLATFORM-SPECIFIC FIXES
@@ -394,7 +396,7 @@ echo "pycaw==20240210; sys_platform == 'win32'" >> scripts/infra/requirements/re
 echo "wikipedia-api" >> scripts/infra/requirements/requirements.txt
 echo "bs4" >> scripts/infra/requirements/requirements.txt
 
-echo "pyperclip" >> scripts/infra/requirements/requirements.txt
+grep -qi '^pyperclip' scripts/infra/requirements/requirements.txt || echo "pyperclip" >> scripts/infra/requirements/requirements.txt
 echo "cologne_phonetics" >> scripts/infra/requirements/requirements.txt
 echo "jellyfish" >> scripts/infra/requirements/requirements.txt
 
