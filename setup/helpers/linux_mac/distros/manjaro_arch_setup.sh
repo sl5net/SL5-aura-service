@@ -115,22 +115,22 @@ sudo pacman -S --noconfirm --needed sdl2 sdl2_mixer sdl2_ttf sdl2_image
 
 
 # --- 3. Python Requirements ---
-     #DNS_OK=0
-     #for attempt in 1 2 3; do
-     #    if getent hosts pypi.org >/dev/null 2>&1; then
-     #        DNS_OK=1
-     #        break
-     #    fi
-     #    echo "[WARN] Cannot resolve pypi.org (attempt $attempt/3). Retrying in 2s..." >&2
-     #    sleep 2
-     #done
-     #if [ "$DNS_OK" -eq 0 ]; then
-     #    echo "[ERROR] Network/DNS error: unable to resolve pypi.org." >&2
-     #    echo "[INFO] Check your internet connection/DNS and re-run setup." >&2
-     #    exit 1
-     #fi
-     #echo "--> Installing Python requirements into the virtual environment"
-     #uv pip install --python .venv/bin/python -r scripts/infra/requirements/requirements.txt
+DNS_OK=0
+for attempt in 1 2 3; do
+    if getent hosts pypi.org >/dev/null 2>&1; then
+        DNS_OK=1
+        break
+    fi
+    echo "[WARN] Cannot resolve pypi.org (attempt $attempt/3). Retrying in 2s…" >&2
+    sleep 2
+done
+if [ "$DNS_OK" -eq 0 ]; then
+    echo "[ERROR] Network/DNS error: unable to resolve pypi.org." >&2
+    echo "[INFO] Check your internet connection/DNS and re-run setup." >&2
+    exit 1
+fi
+echo "--> Installing Python requirements into the virtual environment"
+uv pip install --python .venv/bin/python -r scripts/infra/requirements/requirements.txt
 # --- 4. Project Structure and Configuration ---
 echo "--> Setting up project directories and initial files…"
 # THIS IS THE KEY CHANGE. We call the Python script and pass the current
