@@ -468,7 +468,11 @@ class ScratchpadWindow:
         if self._history_enabled and final_text.strip():
             max_entries = int(getattr(settings, "SCRATCHPAD_HISTORY_MAX_ENTRIES", 500))
             save_history_entry(final_text, max_entries=max_entries)
-        inject_text_to_window(final_text, self.target_window_id)
+
+        target_window_id = self.target_window_id
+        self.root.withdraw()
+        self.root.update_idletasks()
         self.root.destroy()
+        inject_text_to_window(final_text, target_window_id)
         
         
