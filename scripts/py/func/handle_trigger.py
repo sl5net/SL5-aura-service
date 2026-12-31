@@ -22,7 +22,6 @@ from .microphone_status_too_log import log_microphone_status
 from .model_manager import MODELS_LOCK
 from .overlay.recording_overlay_manager import set_overlay_state
 from .process_text_in_background import process_text_in_background
-
 PRE_RECORDING_TIMEOUT = settings.PRE_RECORDING_TIMEOUT
 SPEECH_PAUSE_TIMEOUT = settings.SPEECH_PAUSE_TIMEOUT
 SAMPLE_RATE = settings.SAMPLE_RATE
@@ -39,9 +38,7 @@ active_session_event = None
 global text_detected
 
 # File: scripts/py/func/handle_trigger.py
-
 # … existing imports
-
 # Global sequence counter for the current session (must be synchronized)
 # global session_chunk_counter
 # session_chunk_counter = 0
@@ -99,7 +96,6 @@ def handle_trigger(
         dictation_session_active.clear()
 
         return
-
 
     # --- ACTION 2: START a new session ---
 
@@ -246,17 +242,6 @@ def handle_trigger(
 
                 log_microphone_status(logger)
 
-                # devices = sd.query_devices()
-                # for idx, device in enumerate(devices):
-                #     logger.info(f"🎤 {idx}: {device['name']} (input channels: {device['max_input_channels']}){temp}")
-                # Standard-Input-Device check:
-                # default_input_index = sd.default.device[0]
-                # default_input_device = sd.query_devices(default_input_index)
-                # logger.info(f"🎤Standard: {default_input_device['name']} (Index: {default_input_index})")
-
-
-
-
         finally:
             # --- CLEANUP LOCK STATE ---
             if session_id is not None:
@@ -278,7 +263,3 @@ def handle_trigger(
     # --- Start the session in a new thread ---
     active_transcription_thread=threading.Thread(target=session_thread_target)
     active_transcription_thread.start()
-
-
-
-

@@ -13,6 +13,8 @@ from .render_processing_badge import render_processing_badge
 from .render_recording_dot import render_recording_dot
 from .render_suspended_pause import render_suspended_pause
 from .open_help_link import open_help_link
+from .toggle_recording_trigger import toggle_recording_trigger
+from .open_help_link import open_help_link
 
 
 class OverlayWindow:
@@ -50,13 +52,19 @@ class OverlayWindow:
         )
         self.canvas.pack()
         self.canvas.config(cursor="hand2")
-        self.canvas.bind("<Button-1>", lambda _e: open_help_link(), add="+")
+        self.canvas.bind("<Button-1>", self._on_canvas_click, add="+")
 
         self._hide_tooltip = attach_overlay_tooltip(
             self.canvas, self._get_tooltip_text, lambda: self.bounds
         )
         self._update(self.idle_mode)
         self._poll()
+
+    def _on_canvas_click(self, event: tk.Event) -> None:
+        if event.x < self.size:
+            toggle_recording_trigger()
+        else:
+            open_help_link()
 
     def _poll(self):
         try:
