@@ -154,8 +154,6 @@ class Command:
             if not fn or fn == '?':
                 continue
 
-
-
             try:
                 disk_mtime = os.path.getmtime(fn)
             except OSError as ex:
@@ -214,3 +212,4 @@ class Command:
         _log(f"File reloaded from disk: {fn}")
         msg_status('Disk Wins: "%s" changed on disk -> reloaded (unsaved editor changes discarded)'
                    % os.path.basename(fn))
+# updated 31.12.'26 14:45 Thu
