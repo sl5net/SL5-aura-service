@@ -227,3 +227,4 @@ class Command:
         _log(f"File reloaded from disk: {fn}")
         msg_status('Disk Wins: "%s" changed on disk -> reloaded (unsaved editor changes discarded)'
                    % os.path.basename(fn))
+# updated 31.12.'26 14:45 Thu
