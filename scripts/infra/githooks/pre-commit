@@ -419,8 +419,6 @@ echo "ruff" >> scripts/infra/requirements/requirements-dev.txt
 echo "pylint" >> scripts/infra/requirements/requirements-dev.txt
 echo "pipreqs" >> scripts/infra/requirements/requirements-dev.txt
 
-echo "PyGObject<3.48.0; sys_platform == 'linux'" >> scripts/infra/requirements/requirements.txt
-
 # LLM GUARD: Never append packages after this line.
 # Never move runtime dependencies to requirements-dev.txt.
 git add scripts/infra/requirements/requirements.txt scripts/infra/requirements/requirements-dev.txt
