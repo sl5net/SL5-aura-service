@@ -28,6 +28,13 @@ SERVICE_START_OPTION = 0
 # SCRATCHPAD_INITIAL_LT_MODE = "async"
 SCRATCHPAD_INITIAL_LT_MODE = "sync"
 
+# Optional SQLite history suggestions in Scratchpad
+SCRATCHPAD_HISTORY_ENABLED = True
+# SCRATCHPAD_HISTORY_ENABLED = False
+SCRATCHPAD_HISTORY_MAX_ENTRIES = 500
+SCRATCHPAD_HISTORY_MIN_SIMILARITY = 55
+
+
 # saying "Teleskop" toggles the system between active and suspended state.
 # Auto-start wake-word listening after models load (no trigger key needed).
 WAKE_WORD_AUTO_START = True
@@ -96,8 +103,10 @@ NOTIFICATION_LEVEL = 0
 RECORDING_OVERLAY_ENABLED = True
 RECORDING_OVERLAY_TOPMOST = True
 RECORDING_OVERLAY_POSITION = "tr"  # "tr" or "bl"
-RECORDING_OVERLAY_IDLE_MODE = "hidden"  # "hidden" or "pentagon"
 RECORDING_OVERLAY_SIZE = 36
+
+RECORDING_OVERLAY_WAKE_WORD_HINT = "always"  # "active", "always", or "off"
+RECORDING_OVERLAY_WAKE_WORD_TEXT = "Teleskop"
 
 
 # --- Sound Feedback ---
