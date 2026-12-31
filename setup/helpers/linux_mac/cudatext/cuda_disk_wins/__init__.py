@@ -154,6 +154,8 @@ class Command:
             if not fn or fn == '?':
                 continue
 
+
+
             try:
                 disk_mtime = os.path.getmtime(fn)
             except OSError as ex:
