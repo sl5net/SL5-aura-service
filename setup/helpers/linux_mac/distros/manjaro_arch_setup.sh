@@ -109,7 +109,7 @@ if [ "$JAVA_OK" -eq 0 ]; then
 fi
 echo "--> Installing other core dependencies…"
 sudo pacman -S --noconfirm --needed \
-    inotify-tools wget unzip portaudio xdotool
+    inotify-tools wget unzip portaudio xdotool wl-clipboard
 
 sudo pacman -S --noconfirm --needed sdl2 sdl2_mixer sdl2_ttf sdl2_image
 

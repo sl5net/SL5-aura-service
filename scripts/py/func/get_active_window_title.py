@@ -516,7 +516,20 @@ def get_clipboard_text_linux():
 
 def set_clipboard_text_linux(text):
     if not sys.platform.startswith('linux'): return
+    import os
     env = get_linux_x11_env()
+
+    is_wayland = (
+        os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland"
+        or bool(os.environ.get("WAYLAND_DISPLAY"))
+    )
+    if is_wayland and shutil.which("wl-copy"):
+        try:
+            p = subprocess.Popen(["wl-copy"], stdin=subprocess.PIPE)
+            p.communicate(input=text.encode('utf-8'))
+            return
+        except Exception as e:
+            print(f'212 {e}')
 
     if shutil.which("xclip"):
         try:

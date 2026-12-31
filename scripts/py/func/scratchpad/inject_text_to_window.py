@@ -46,6 +46,6 @@ def inject_text_to_window(text: str, target_window_id: Optional[str] = None) -> 
         set_clipboard_text_linux(text)
     if target_window_id:
         restore_window_focus(target_window_id)
-        time.sleep(0.08)
+    time.sleep(0.08)
     send_paste_event()
     return True

@@ -75,7 +75,7 @@ fi
 echo "--> Installing other core dependencies…"
 sudo apt-get install -y \
     inotify-tools wget unzip portaudio19-dev python3-pip \
-    ffmpeg libnotify-bin xclip xvfb espeak-ng xdotool ripgrep \
+    ffmpeg libnotify-bin xclip wl-clipboard xvfb espeak-ng xdotool ripgrep \
     libharfbuzz-gobject0 libgirepository1.0-dev libcairo2-dev
 # --- 2. Python Virtual Environment ---
 # (This section remains unchanged)
