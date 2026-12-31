@@ -56,6 +56,19 @@ ENC_MAP = {
 
 def _safe_get_filename(e):
     try:
+        if 'PROP_FN' in globals():
+            fn = e.get_prop(PROP_FN, '')
+            if fn:
+                return fn
+    except Exception:
+        pass
+    try:
+        fn = getattr(e, 'path', None)
+        if fn:
+            return fn
+    except Exception:
+        pass
+    try:
         return e.get_filename()
     except AttributeError:
         return None
