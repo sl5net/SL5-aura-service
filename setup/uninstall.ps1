@@ -63,10 +63,11 @@ if ($Purge) {
     if ($AnsMaps -in @("n", "no")) { $KeepMaps = $false }
 }
 
-Write-Host "[INFO] Stopping running Aura processes…"
+Write-Host "[INFO] Stopping running Aura processes..."
 Stop-Process -Name "aura_engine" -Force -ErrorAction SilentlyContinue
 
-Write-Host "[INFO] Removing autostart configurations…"
+Write-Host "[INFO] Removing autostart configurations..."
+
 if ($env:APPDATA) {
     $BatFile = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Startup\aura_engine.bat"
     if (Test-Path $BatFile) {
