@@ -15,10 +15,14 @@ import webrtcvad  # NEU: Import für Voice Activity Detection
 from scripts.py.func import global_state
 
 from .audio_manager import mute_microphone, unmute_microphone
-from .config.dynamic_settings import settings
 from .log_memory_details import log4DEV
 from .manage_audio_routing import manage_audio_routing
 from .notify import notify
+
+# from .config.dynamic_settings import settings
+from scripts.py.func.config.dynamic_settings import DynamicSettings
+settings = DynamicSettings()
+
 
 SAMPLE_RATE = settings.SAMPLE_RATE
 
@@ -479,13 +483,10 @@ def transcribe_audio_with_feedback(logger, recognizer, LT_LANGUAGE
                         is_suspended = suspend_flag.exists()
 
 
-
-                        #Wie ist das bitteWie ist das bitteAktuell in Tübingen sind es 0 Grad, gefühlt wie -0 Grad. Die Vorhersage meldet: Wolkenlos.
                         modus = 'toggle'
                         if modus == 'toggle' and ENABLE_WAKE_WORD:
 
-                            WAKE_WORD = 'teleskop'
-
+                            WAKE_WORD = (settings.RECORDING_OVERLAY_WAKE_WORD_TEXT or 'teleskop').lower()
 
                             if any(w in partial_text.lower() for w in [WAKE_WORD, "tedesco", "cellist", "tennis" ]):
                                 if time.time() - last_toggle > 2.0:  # 2 sec cooldown
