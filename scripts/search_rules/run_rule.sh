@@ -1,7 +1,6 @@
 #!/bin/bash
 # scripts/search_rules/run_rule.sh
 
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SL5NET_AURA_PROJECT_ROOT="${SL5NET_AURA_PROJECT_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 PYTHONPATH="$SL5NET_AURA_PROJECT_ROOT${PYTHONPATH:+:$PYTHONPATH}"

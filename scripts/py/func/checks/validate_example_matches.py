@@ -35,11 +35,22 @@ def _extract_command_flags(entry):
 
 
 def _iter_example_texts(content):
-    for line in content.splitlines():
+    lines = content.splitlines()
+    for idx, line in enumerate(lines):
         stripped = line.strip()
-        if stripped.startswith(EXAMPLE_PREFIX):
-            yield stripped[len(EXAMPLE_PREFIX):].strip()
-
+        if not stripped.startswith(EXAMPLE_PREFIX):
+            continue
+        # Only count this EXAMPLE if it actually precedes a rule tuple
+        # (skipping blank lines in between). This keeps stray comments
+        # above helper variables (e.g. "gitGit = ...") from being
+        # counted, which previously shifted the positional pairing
+        # with active_entries in check_example_matches().
+        next_idx = idx + 1
+        while next_idx < len(lines) and not lines[next_idx].strip():
+            next_idx += 1
+        if next_idx >= len(lines) or not lines[next_idx].strip().startswith("("):
+            continue
+        yield stripped[len(EXAMPLE_PREFIX):].strip()
 
 def check_example_matches(file_path, content, map_entries, logger):
     examples = list(_iter_example_texts(content))

@@ -1,4 +1,4 @@
-
+# scripts/py/func/rule_exclusion.py
 from dataclasses import dataclass, replace
 from functools import lru_cache
 

@@ -5,6 +5,8 @@ config/maps/.*
 
 gitDiff.txt
 
+tools/diagnose/*.txt
+
 .stfolder/
 .stignore
 backup/
