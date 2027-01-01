@@ -210,10 +210,10 @@ FUZZY_MAP_pre = [
     # EXAMPLE: Klitschko mit
     ('git commit ', r'^\s*Klitschko mit\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: Einen Kometen
+    # EXAMPLE: kate Commit
     ('git commit ', r'^\s*kate Commit\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
-    # EXAMPLE: kate Commit
+    # EXAMPLE: Einen Kometen
     ('git commit ', r'^\s*Einen Kometen\s*$', 80, # min_accuracy
       {'command_flags': re.IGNORECASE, 'only_in_windows': ['Konsole', 'konsole', 'Terminal', 'Console', 'gnome-terminal', 'xterm', 'tilix', 'terminator', 'iTerm2', 'iTerm', 'Alacritty', 'kitty', 'Warp', 'Ghostty']}),
     # EXAMPLE: Klitschko mit
