@@ -450,6 +450,8 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
         _excl_target = hierarchical_key or modname.split("config.maps.", 1)[-1].replace(".", "/")
         _rules_exclude = getattr(settings, "RULES_EXCLUDE", ())
         if is_target_excluded(_excl_target, _rules_exclude, get_active_runtime_exclusions()):
+            with SEQUENCE_LOCK.lock:
+                global_state.TICK_HOOKS.pop(modname, None)
             if modname in sys.modules:
                 del sys.modules[modname]
                 import gc

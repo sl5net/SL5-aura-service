@@ -1,0 +1,1 @@
+{"time_now": "Es ist {time} Uhr.", "invalid_time": "Ich konnte die Weckzeit nicht verstehen.", "alarm_set": "Wecker gestellt auf {label} Uhr.", "no_alarms": "Es sind keine Wecker aktiv.", "active_alarms": "Aktive Wecker: {labels}.", "alarms_cleared": "Alle Wecker gelöscht.", "unit_prefixes": {"sek": "seconds", "min": "minutes", "std": "hours", "stunde": "hours"}}

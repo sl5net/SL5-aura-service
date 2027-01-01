@@ -230,6 +230,14 @@ def auto_reload_modified_maps(logger,run_mode_override):
 
                     importlib.reload(module_to_reload)
 
+                    if module_name is not None:
+                        from . import global_state
+                        with global_state.SEQUENCE_LOCK.lock:
+                            if hasattr(module_to_reload, 'on_tick') and callable(module_to_reload.on_tick):
+                                global_state.TICK_HOOKS[module_name] = module_to_reload.on_tick
+                            else:
+                                global_state.TICK_HOOKS.pop(module_name, None)
+
 
 
 
