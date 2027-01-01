@@ -4,6 +4,7 @@ HOOK_PLUGIN_LOAD = 'on_plugin_load'
 HOOK_FILE_LOAD   = 'on_file_load'
 HOOK_RELOAD      = 'on_reload'
 HOOK_UPSTREAM    = 'on_folder_change'
+HOOK_TICK        = 'on_tick'
 
 on_folder_change() and 
 on_reload() to trigger logic after hot-reloads. Use this to "daisy chain" execution to parent scripts like secure_packer.py for complex packages.
@@ -68,3 +69,24 @@ def on_reload():
                 module.on_reload()
         except Exception as e:
             logger.error(f"❌ Failed to run packer: {e}")
+```
+
+## Startup Hooks: `on_plugin_load()` and `on_file_load()`
+
+*   **Trigger:** Executed once per Aura process during `load_maps_for_language()` (guarded by a PID lock file in `state_manager.py`).
+*   **Automatic Startup:** Since `main.py` triggers an initial `'Program loaded'` pass right after models load, `on_plugin_load()` runs automatically on Aura startup.
+
+## Periodic Hook: `on_tick()`
+
+*   **Trigger:** Called periodically (~5-second interval) from the main loop in `scripts/py/func/main.py` via `run_tick_hooks()`.
+*   **Use Cases:** Alarms, timers, reminders, or lightweight periodic status checks.
+*   **Safety & Lifecycle:**
+    *   Wrapped in `try/except` so plugin errors never interrupt trigger processing.
+    *   Automatically skipped during self-tests (`AURA_SELF_TEST_RUNNING=1` or `core_logic_self_test_FILE_is_running`).
+    *   Respects `PLUGINS_ENABLED`, `RULES_EXCLUDE`, and hot-reloads via `map_reloader.py`.
+    *   **Important:** Keep `on_tick()` fast and non-blocking; spawn a background thread if an operation may block.
+
+## Plugin Persistence & Cross-Platform TTS
+
+*   **Data Storage:** Store persistent plugin state under `data/<plugin_name>/` (resolved via `get_aura_project_root()`).
+*   **Spoken Output (TTS):** Use `speak_inclusive_fallback(text_to_speak, language_code)` from `scripts/py/func/audio_manager.py` (supports Linux `espeak`/`espeak-ng`, Windows PowerShell SAPI, and macOS `say` asynchronously).
