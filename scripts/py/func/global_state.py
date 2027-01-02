@@ -40,6 +40,9 @@ ACTIVE_RULE_EXCLUSIONS: list[Any] = []
 EXCLUSION_EVENT_CONTEXT: dict[str, Any] = {}
 ALWAYS_EXCLUDE_WHILE_WINDOW_RULES: dict[str, list[str]] = {}
 ALWAYS_EXCLUDE_RULES_WHILE_WINDOW_BY_SOURCE: dict[str, list[str]] = {}
+TICK_HOOKS: dict[str, Any] = {}
+LAST_TICK_RUN: float = 0.0
+LAST_DICTATION_TS: float = 0.0
 
 # Small ring keeping last recognitions (kept small; protect with lock if mutated from multiple threads)
 _last_recognitions = []

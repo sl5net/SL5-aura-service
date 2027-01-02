@@ -20,6 +20,7 @@ from .press_trigger_button import press_trigger_button
 # from .check_memory_critical import check_memory_critical
 # from .notify import notify
 from .prioritize_model import prioritize_model
+from .run_tick_hooks import run_tick_hooks
 
 
 def main(logger, loaded_models, config, suspicious_events, recording_time, active_lt_url):
@@ -80,6 +81,7 @@ def main(logger, loaded_models, config, suspicious_events, recording_time, activ
 
             # runs every 5s OR when a trigger happens
             Path(heartbeat_file).write_text(str(int(time.time())))
+            run_tick_hooks(logger, TMP_DIR)
             # active_threads = [t for t in active_threads if t.is_alive()]
 
 

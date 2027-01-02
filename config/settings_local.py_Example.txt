@@ -110,6 +110,7 @@ RECORDING_OVERLAY_WAKE_WORD_TEXT = "Teleskop"
 RECORDING_OVERLAY_WAKE_WORD_TEXT = "Mondlandung"
 # RECORDING_OVERLAY_WAKE_WORD_TEXT = "Auri"
 # RECORDING_OVERLAY_WAKE_WORD_TEXT = "Sebastian"
+RECORDING_OVERLAY_IDLE_MODE = "pentagon"  # "hidden" or "pentagon"
 
 
 
@@ -245,5 +246,8 @@ DEV_MODE_zip_processing = False
 DEV_MODE_show_window_title_stuff = False
 DEV_MODE_show_when_private_map_found = False
 
-# Trigger variant mode: "aura_and_auri" | "auri_only"
-AURA_VARIANT_MODE = "aura_and_auri"
+    storage_dir = Path(root) / "data" / "_alarm_clock"
+
+# Alarm prefix mode: "auto" (prefix required while dictating), "always", or "never"
+ALARM_PREFIX_MODE = "auto"
+ALARM_IDLE_TIMEOUT_SEC = 120
