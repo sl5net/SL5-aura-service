@@ -43,6 +43,7 @@ from .global_state import (
 )
 from .log_memory_details import log4DEV
 from .map_reloader import auto_reload_modified_maps
+from .should_skip_idle_rule import should_skip_idle_rule
 from .normalize_punctuation import normalize_punctuation
 from .notify import notify
 from .process_text_in_background_helper.load_module_from_path import (
@@ -931,6 +932,9 @@ def apply_all_rules_may_until_stable(processed_text, fuzzy_map_pre, logger,
 
             # regex_pre_is_replacing_all_maybeTEST1 = match_phrase.startswith('^') and match_phrase.endswith('$')
             #regex_pre_is_replacing_all_maybe = regex_pre_is_replacing_all_maybeTEST1
+
+            if should_skip_idle_rule(options_dict):
+                continue
 
             # Flag to track if a match (regex or fuzzy) was found for the current iteration
             current_rule_matched = False
@@ -2032,9 +2036,18 @@ def process_text_in_background(logger,
             # print(f':st: \nprocess_text_in_background:1672 raw_text:{raw_text}')
 
 
-            execute_only = SEQUENCE_LOCK.execute_only_event.is_set()
-            if not privacy_taint_occurred and custom_rules is None and not execute_only:
 
+            execute_only = SEQUENCE_LOCK.execute_only_event.is_set()
+            if (
+                not execute_only
+                and custom_rules is None
+                and os.getenv("AURA_SELF_TEST_RUNNING") != "1"
+                and raw_text != "Program loaded"
+                and len(new_current_text.split()) >= 3
+            ):
+                with SEQUENCE_LOCK.lock:
+                    global_state.LAST_DICTATION_TS = time.time()
+            if not privacy_taint_occurred and custom_rules is None and not execute_only:
                 handle_tts_fallback(new_current_text, lang_for_tts, logger)
 
 
@@ -2527,10 +2540,14 @@ def apply_all_rules_until_stable(text, rules_map, logger_instance, interface, ru
 
 
 
+            if should_skip_idle_rule(options_dict):
+                continue
+
+            if should_skip_idle_rule(options_dict):
+                continue
+
             # 1. Flags extrahieren für den Cache-Key
             command_flags = options_dict.get('command_flags', re.IGNORECASE)
-
-
             # from scripts.py.func.config.regex_cache import get_cached_regex
             compiled_regex = get_cached_regex(regex_pattern, command_flags)
 
@@ -2548,7 +2565,7 @@ def apply_all_rules_until_stable(text, rules_map, logger_instance, interface, ru
             # log4DEV(f"CACHE_LOOKUP: input='{current_text}' | source='{_source_path}'", logger_instance)
             # log4DEV(f"CACHE_HIT: cached='{_cached}' | changed={_cached != current_text}", logger_instance)
             _cache_hit = False
-            if _source_path:
+            if _source_path and not (options_dict and options_dict.get("only_when_idle")):
                 _cached_res = get_cached_result(current_text, lang_code or "", _source_path, options_dict, str(win_title or ''))
                 if _cached_res is not None:
                     _cached, _is_full = _cached_res if isinstance(_cached_res, tuple) else (_cached_res, False)
