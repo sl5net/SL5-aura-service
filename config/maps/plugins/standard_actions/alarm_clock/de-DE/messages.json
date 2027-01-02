@@ -1,1 +1,4 @@
-{"time_now": "Es ist {time} Uhr.", "invalid_time": "Ich konnte die Weckzeit nicht verstehen.", "alarm_set": "Wecker gestellt auf {label} Uhr.", "no_alarms": "Es sind keine Wecker aktiv.", "active_alarms": "Aktive Wecker: {labels}.", "alarms_cleared": "Alle Wecker gelöscht.", "unit_prefixes": {"sek": "seconds", "min": "minutes", "std": "hours", "stunde": "hours"}}
+{"time_now": "Es ist {time} Uhr.", "invalid_time": "Ich konnte die Weckzeit nicht verstehen.", "alarm_set": "Wecker gestellt auf {label} Uhr.", "no_alarms": "Es sind keine Wecker aktiv.", "active_alarms": "Aktive Wecker: {labels}.", "alarms_cleared": "Alle Wecker gelöscht.", "unit_prefixes": {"sek": "seconds", "min": "minutes", "std": "hours", "stunde": "hours"},"number_words": {"eine": 1, "einer": 1, "eins": 1, "einem": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "fünfzehn": 15, "zwanzig": 20, "dreißig": 30},"hour_words": ["uhr"]}
+
+
+

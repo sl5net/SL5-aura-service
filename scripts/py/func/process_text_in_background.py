@@ -483,6 +483,11 @@ def load_maps_for_language(lang_code, logger, run_mode_override=None):
 
             execute_hook(logger, module, 'on_plugin_load', hierarchical_key)
             execute_hook(logger, module, 'on_file_load', module.__package__)
+            with SEQUENCE_LOCK.lock:
+                if hasattr(module, 'on_tick') and callable(module.on_tick):
+                    global_state.TICK_HOOKS[modname] = module.on_tick
+                else:
+                    global_state.TICK_HOOKS.pop(modname, None)
 
             # hook_name = 'on_package_when_first_speak_trigger_is_pressed'
             # if hasattr(module, hook_name):

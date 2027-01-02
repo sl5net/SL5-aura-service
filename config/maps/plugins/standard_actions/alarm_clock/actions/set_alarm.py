@@ -5,9 +5,9 @@ from typing import Any
 from scripts.py.func import global_state
 from scripts.py.func.audio_manager import speak_inclusive_fallback
 
-from ..helpers.load_alarms import load_alarms
-from ..helpers.parse_alarm_time import parse_alarm_time
-from ..helpers.save_alarms import save_alarms
+from config.maps.plugins.standard_actions.alarm_clock.helpers.load_alarms import load_alarms
+from config.maps.plugins.standard_actions.alarm_clock.helpers.parse_alarm_time import parse_alarm_time
+from config.maps.plugins.standard_actions.alarm_clock.helpers.save_alarms import save_alarms
 
 
 def execute(match_data: dict[str, Any]) -> str:
